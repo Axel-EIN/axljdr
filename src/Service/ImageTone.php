@@ -56,13 +56,32 @@ class ImageTone
             }
 
             if ($buckets === []) {
-                $buckets[] = ['weight' => count($pixels), 'sums' => array_map(fn ($channel) => array_sum(array_column($pixels, $channel)), [0, 1, 2])];
+                return $this->hex($this->average($pixels));
             }
 
             $dominant = array_reduce($buckets, fn ($best, $bucket) => $bucket['weight'] > ($best['weight'] ?? 0) ? $bucket : $best, []);
 
-            return vsprintf('#%02x%02x%02x', array_map(fn ($sum) => (int) round($sum / $dominant['weight']), $dominant['sums']));
+            return $this->hex(array_map(fn ($sum) => $sum / $dominant['weight'], $dominant['sums']));
         });
+    }
+
+    public function bottomColor(?string $path): ?string
+    {
+        return $this->measured('bottom_color', $path, null, function (array $pixels) {
+            $bottomThirdStart = intdiv(self::SAMPLE * 2, 3) * self::SAMPLE;
+
+            return $this->hex($this->average(array_slice($pixels, $bottomThirdStart)));
+        });
+    }
+
+    private function average(array $pixels): array
+    {
+        return array_map(fn ($channel) => array_sum(array_column($pixels, $channel)) / count($pixels), [0, 1, 2]);
+    }
+
+    private function hex(array $rgb): string
+    {
+        return vsprintf('#%02x%02x%02x', array_map(fn ($value) => (int) round($value), $rgb));
     }
 
     private function hue(array $pixel, int $max, int $spread): float

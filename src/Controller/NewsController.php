@@ -22,8 +22,6 @@ class NewsController extends AbstractController
 
     private const DISCOVERY_MARGIN = 2;
 
-    private const PER_ROW = ['tablet' => 5, 'mobile' => 3];
-
     private const DISCOVERIES = [
         ['title' => 'Personnages', 'empty' => 'Aucun personnage découvert', 'variant' => 'portrait', 'key' => 'character', 'max' => 4],
         ['title' => 'Lieux', 'empty' => 'Aucun lieu découvert', 'variant' => 'icon', 'key' => 'location', 'max' => 3],
@@ -55,7 +53,7 @@ class NewsController extends AbstractController
                 ['label' => 'Règles', 'route' => 'rules', 'params' => ['_fragment' => 'rule']],
             ]],
             'sections' => [
-            'articles' => ['max' => 6, 'perRow' => ['desktop' => 6, 'tablet' => 3, 'mobile' => 3], 'newest' => true, 'pools' => [
+            'articles' => ['max' => 6, 'perRow' => ['tablet' => 3, 'mobile' => 3], 'newest' => true, 'pools' => [
                 'lore' => ['keys' => ['lore'], 'quota' => 2],
                 'archive' => ['keys' => ['archive'], 'quota' => 1],
                 'base' => ['keys' => ['rule'], 'criteria' => ['base' => true], 'quota' => 2],
@@ -65,7 +63,7 @@ class NewsController extends AbstractController
         ['title' => 'Bibliothèques', 'icon' => 'fa-book', 'library_image' => 'spell', 'variant' => 'rule',
             'link' => ['label' => 'Toutes les bibliothèques', 'route' => 'rules', 'params' => ['_fragment' => 'library']],
             'sections' => [
-            'library' => ['max' => 7, 'perRow' => ['desktop' => 7, 'tablet' => 4, 'mobile' => 4], 'newest' => true, 'pools' => [
+            'library' => ['max' => 7, 'perRow' => ['tablet' => 4, 'mobile' => 4], 'newest' => true, 'pools' => [
                 'magic' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'MAGIE'], 'quota' => 1],
                 'kiho' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'KIHO'], 'quota' => 1],
                 'tattoo' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'TATOUAGE'], 'quota' => 1],
@@ -165,11 +163,10 @@ class NewsController extends AbstractController
                     ? $newsFeed->freshPlayersThenOthers($max)
                     : $newsFeed->latestAmong($group['keys'], $max, $group['criteria'] ?? []);
 
-                $perRow = ['desktop' => $max, 'tablet' => (int) ceil($max / 2)];
-                $sections = $elements === [] ? [] : [['max' => $max, 'perRow' => $perRow, 'elements' => $elements]];
+                $sections = $elements === [] ? [] : [['max' => $max, 'elements' => $elements]];
             }
 
-            $sections = array_map(fn ($section) => $section + ['perRow' => ['desktop' => $section['max']] + ($group['perRow'] ?? self::PER_ROW)], $sections);
+            $sections = array_map(fn ($section) => ['perRow' => $this->perRow($section['max'], $section['perRow'] ?? $group['perRow'] ?? [])] + $section, $sections);
 
             if (!empty($sections)) {
                 $group['columns'] ??= array_sum(array_column($sections, 'max'));
@@ -178,6 +175,13 @@ class NewsController extends AbstractController
         }
 
         return $groups;
+    }
+
+    private function perRow(int $max, array $perRow): array
+    {
+        $half = (int) ceil($max / 2);
+
+        return ['desktop' => $max] + $perRow + ['tablet' => $half, 'mobile' => $half];
     }
 
     private function groupSections(NewsFeed $newsFeed, array $sections): array

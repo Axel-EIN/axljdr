@@ -1,0 +1,13 @@
+<span class="xp-bar {{ classes|default('') }}" style="--rank-color: var(--color-rank-{{ progress.rank }});"
+      title="{{ progress.next ? (progress.next - xp) ~ ' XP avant le rang ' ~ (progress.rank + 1) : 'Rang maximum' }}">
+  <span class="xp-bar-rank"><span class="xp-bar-rank-label">Rang</span><span class="xp-bar-rank-value">{{ progress.rank }}</span></span>
+  <span class="xp-bar-track">
+    {% for segment in 1..constant('App\\Service\\XpRanker::RANK_SEGMENTS') %}
+      {% if segment <= progress.segments %}
+        <span class="xp-bar-segment filled animation-light-on" style="--i: {{ segment }};"></span>
+      {% else %}
+        <span class="xp-bar-segment"></span>
+      {% endif %}
+    {% endfor %}
+  </span>
+</span>

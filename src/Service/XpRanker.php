@@ -5,13 +5,22 @@ use App\Entity\Avantage;
 use App\Entity\FichePersonnage;
 use App\Entity\Personnage;
 use App\Entity\Episode;
+use App\Entity\Ring;
 use App\Repository\PersonnageRepository;
 
 class XpRanker
 {
     public const SPECIALISATION_COST = 2;
 
-    private const TRAITS = ['constitution', 'volonte', 'reflexes', 'intuition', 'agilite', 'intelligence', 'forceStat', 'perception', 'vide'];
+    public const FREE_TRAIT_RANK = 2;
+
+    private const TRAIT_COST_FACTOR = 4;
+
+    private const VOID_COST_FACTOR = 6;
+
+    private const RANK_THRESHOLDS = [1 => 0, 2 => 60, 3 => 140, 4 => 240, 5 => 360];
+
+    public const RANK_SEGMENTS = 10;
 
     private $characterRepository;
 
@@ -73,13 +82,16 @@ class XpRanker
             ];
         }
 
+        $traits = array_keys(Ring::TRAIT_LABELS);
+
         return [
             'creation' => $this->creation($sheet),
             'disadvantages' => $this->disadvantagesGain($sheet),
             'progression' => $this->progression($sheet->getPersonnage()),
             'total' => $this->total($sheet->getPersonnage()),
             'traits' => $this->traitsCost($sheet),
-            'trait' => array_combine(self::TRAITS, array_map(fn (string $trait) => $this->traitCost($sheet, $trait), self::TRAITS)),
+            'trait' => array_combine($traits, array_map(fn (string $trait) => $this->traitCost($sheet, $trait), $traits)),
+            'factor' => array_combine($traits, array_map(fn (string $trait) => $this->traitFactor($trait), $traits)),
             'skills' => $this->skillsCost($sheet),
             'advantages' => $this->advantagesCost($sheet),
             'spent' => $this->spent($sheet),
@@ -96,21 +108,24 @@ class XpRanker
 
     private function traitsCost(FichePersonnage $sheet): int
     {
-        return array_sum(array_map(fn (string $trait) => $this->traitCost($sheet, $trait), self::TRAITS));
+        return array_sum(array_map(fn (string $trait) => $this->traitCost($sheet, $trait), array_keys(Ring::TRAIT_LABELS)));
     }
 
     private function traitCost(FichePersonnage $sheet, string $trait): int
     {
         $effective = $sheet->attributEffectif($trait);
-        $free = 2 + $sheet->bonusAttribut($trait);
+        $free = self::FREE_TRAIT_RANK + $sheet->bonusAttribut($trait);
 
         if ($effective <= $free) {
             return 0;
         }
 
-        $factor = $trait === 'vide' ? 6 : 4;
+        return (int) round($this->traitFactor($trait) * ($effective * ($effective + 1) / 2 - $free * ($free + 1) / 2));
+    }
 
-        return (int) round($factor * ($effective * ($effective + 1) / 2 - $free * ($free + 1) / 2));
+    private function traitFactor(string $trait): int
+    {
+        return $trait === 'vide' ? self::VOID_COST_FACTOR : self::TRAIT_COST_FACTOR;
     }
 
     private function skillsCost(FichePersonnage $sheet): int
@@ -185,13 +200,28 @@ class XpRanker
 
     public function rank(int $total): int
     {
-        foreach ([5 => 360, 4 => 240, 3 => 140, 2 => 60] as $rank => $threshold) {
+        $rank = 1;
+
+        foreach (self::RANK_THRESHOLDS as $candidate => $threshold) {
             if ($total >= $threshold) {
-                return $rank;
+                $rank = $candidate;
             }
         }
 
-        return 1;
+        return $rank;
+    }
+
+    public function rankProgress(int $total): array
+    {
+        $rank = $this->rank($total);
+        $floor = self::RANK_THRESHOLDS[$rank];
+        $next = self::RANK_THRESHOLDS[$rank + 1] ?? null;
+
+        return [
+            'rank' => $rank,
+            'next' => $next,
+            'segments' => $next === null ? self::RANK_SEGMENTS : intdiv(self::RANK_SEGMENTS * ($total - $floor), $next - $floor),
+        ];
     }
 
     public function rankEpisodeCharacters(Episode $episode)

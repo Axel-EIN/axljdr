@@ -96,3 +96,18 @@ document.querySelectorAll('.picture-scroller').forEach(function (scroller) {
     Array.from(track.children).forEach(function (item) { observer.observe(item); });
 
 });
+
+if ('IntersectionObserver' in window) {
+    const viewObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.remove('pending');
+                viewObserver.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: '0px 0px -15% 0px' });
+
+    document.querySelectorAll('.animate-on-view.pending').forEach(function (element) {
+        viewObserver.observe(element);
+    });
+}

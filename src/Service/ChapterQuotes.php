@@ -17,15 +17,8 @@ class ChapterQuotes
 
     public function all(): array
     {
-        $citations = $this->chapterRepository->createQueryBuilder('chapter')
-            ->select('chapter.citation')
-            ->where('chapter.citation IS NOT NULL')
-            ->orderBy('chapter.id')
-            ->getQuery()
-            ->getSingleColumnResult();
-
         $quotes = [];
-        foreach ($citations as $citation) {
+        foreach ($this->chapterRepository->findCitations() as $citation) {
             $quote = $this->parse($citation);
             if ($quote !== null) {
                 $quotes[] = $quote;

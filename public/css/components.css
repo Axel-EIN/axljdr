@@ -189,6 +189,8 @@
         width: 64px;
         border-radius: 5px;
         box-shadow: 1px 1px 8px 2px var(--color-black50);
+
+        &.outlined { box-shadow: var(--outline-shadow), 1px 1px 8px 2px var(--color-black50); }
     }
 }
 

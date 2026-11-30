@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Clan;
 use App\Entity\Ecole;
 use App\Entity\Classe;
+use App\Entity\Ring;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -41,17 +42,7 @@ class AdminDojoType extends AbstractType
                 'label' => 'Trait bonus (+1)',
                 'placeholder' => 'Aucun bonus',
                 'required' => false,
-                'choices' => [
-                    'Constitution'  => 'constitution',
-                    'Volonté'       => 'volonte',
-                    'Réflexes'      => 'reflexes',
-                    'Intuition'     => 'intuition',
-                    'Agilité'       => 'agilite',
-                    'Intelligence'  => 'intelligence',
-                    'Force'         => 'forceStat',
-                    'Perception'    => 'perception',
-                    'Vide'          => 'vide',
-                ],
+                'choices' => array_flip(Ring::TRAIT_LABELS),
             ])
             ->add('competences', TextareaType::class, [ 'required' => false, 'constraints' => [ new Length( [ 'max' => 600 ] ) ] ])
             ->add('equipements', TextareaType::class, [ 'required' => false, 'constraints' => [ new Length( [ 'max' => 600 ] ) ] ])

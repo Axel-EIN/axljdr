@@ -54,7 +54,7 @@ html, body {
   font-size: 16px;
   font-family: 'Barlow';
   line-height: var(--leading-base);
-  color: var(--color-grayslate);
+  color: var(--color-graystone);
 
   @media (max-width: 991.98px) {
     font-size: 15px;
@@ -198,4 +198,10 @@ strong, .bold, .extrabold {
     -1px -1px 0 var(--color-flashred),
     1px -1px 0 var(--color-flashred),
     -1px 1px 0 var(--color-flashred);
+}
+
+.waiting-text {
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 0;
 }

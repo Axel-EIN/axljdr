@@ -14,7 +14,7 @@
         {{ include('/parts/flash-messages.html.twig') }}
         <a class="season-bar-link prev{{ previous_season is empty ? ' invisible' : '' }}"
            {% if previous_season is not empty %}href="{{ path('story_season', {id: previous_season.id}) }}" title="Voir saison précédente"{% endif %}>
-            <i class="fa-solid fa-caret-left"></i>
+            <i class="fa-solid fa-caret-left" aria-hidden="true"></i>
             <span class="season-bar-link-label">Saison {{ previous_season.numero ?? '' }}</span>
         </a>
 
@@ -32,7 +32,7 @@
         <a class="season-bar-link next{{ next_season is empty ? ' invisible' : '' }}"
            {% if next_season is not empty %}href="{{ path('story_season', {id: next_season.id}) }}" title="Voir saison suivante"{% endif %}>
             <span class="season-bar-link-label">Saison {{ next_season.numero ?? '' }}</span>
-            <i class="fa-solid fa-caret-right"></i>
+            <i class="fa-solid fa-caret-right" aria-hidden="true"></i>
         </a>
     </div>
 </section>

@@ -173,7 +173,7 @@
 
     if (world) {
       if (isNaN(locX) || isNaN(locY)) {
-        scale = boundScale(frame.clientWidth / mapW);
+        scale = minScale();
         x = -mapW * scale / 2;
         y = -mapH * scale / 2;
       } else {

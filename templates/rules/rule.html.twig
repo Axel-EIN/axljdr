@@ -5,6 +5,11 @@
     <link rel="stylesheet" href="{{asset('css/components/rule-lore-part.css')}}" />
 {% endblock %}
 
+{% block body %}
+    {{ include('rule-lore-library/reading-progress.html.twig', {record: rule}) }}
+    {{ parent() }}
+{% endblock %}
+
 {% block element_content %}
 
     <div class="col-12">

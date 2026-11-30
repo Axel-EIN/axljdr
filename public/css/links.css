@@ -34,8 +34,28 @@ a {
     &:hover { color: var(--color-linkgm-hover); }
 }
 
-.link-disabled {
-    pointer-events: none;
+.ink-underline {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: var(--ink-underline-left, -0.15rem);
+        right: var(--ink-underline-right, -0.15rem);
+        bottom: var(--ink-underline-bottom, -0.1rem);
+        height: 0.3rem;
+        background-color: var(--ink-underline-color, var(--color-primary));
+        mask: var(--ink-stroke-mask);
+        scale: 0 1;
+        transition: scale var(--motion-hover);
+    }
+
+    &:hover,
+    &:focus-visible {
+        &::after { scale: var(--ink-underline-hover-scale, 1) 1; }
+    }
+
+    &.active::after { scale: 1 1; }
 }
 
 /* BACK OFFICE MJ LINKS TABS */

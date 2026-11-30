@@ -603,7 +603,7 @@
           <tbody>
             {% set filled_slots = [] %}
             {% set empty_slots = [] %}
-            {% for i in 1..20 %}
+            {% for i in 1..constant('App\\Entity\\FichePersonnage::SKILL_SLOTS') %}
               {% set skill = attribute(sheet, 'competence' ~ i) %}
               {% set val  = attribute(sheet, 'valeur' ~ i) %}
               {% set specs = attribute(sheet, 'specialisations' ~ i) %}
@@ -812,7 +812,7 @@
           <div class="row no-gutters magic-rings">
             {% for ring, icon in rings %}
               <div class="col-6 col-lg knownspells-column">
-                <h6 class="element-header text-{{ ring }}-lighten bg-{{ ring }}-darken extrabold">
+                <h6 class="element-header extrabold">
                   <img class="img-24" src="{{ asset(icon) }}" />{{ ring|lower|capitalize }}
                 </h6>
                 <ul class="spell-list" data-spell-list="{{ ring }}">
@@ -842,7 +842,7 @@
           <div class="row no-gutters magic-rings">
             {% for ring, icon in {TERRE: FLAT_TERRE, AIR: FLAT_AIR, FEU: FLAT_FEU, EAU: FLAT_EAU, VIDE: FLAT_VIDE} %}
               <div class="col-6 col-lg knownspells-column">
-                <h6 class="element-header text-{{ ring }}-lighten bg-{{ ring }}-darken extrabold">
+                <h6 class="element-header extrabold">
                   <img class="img-24" src="{{ asset(icon) }}" />{{ ring|lower|capitalize }}
                 </h6>
                 <ul class="spell-list" data-spell-list="KIHO_{{ ring }}">
@@ -970,7 +970,7 @@
 
             {% set combat_skill_value = 0 %}
             {% if sheet.compCombatActuelle %}
-              {% for i in 1..20 %}
+              {% for i in 1..constant('App\\Entity\\FichePersonnage::SKILL_SLOTS') %}
                 {% set slot_skill = attribute(sheet, 'competence' ~ i) %}
                 {% if slot_skill and slot_skill.id == sheet.compCombatActuelle.id %}
                   {% set combat_skill_value = attribute(sheet, 'valeur' ~ i) ?? 0 %}
@@ -1780,7 +1780,7 @@
           if (spell.niveau !== null) {
               const rank = document.createElement('span');
               const color = ring.replace('KIHO_', '');
-              rank.className = 'bold text-rank reduced bg-' + (color === 'UNIVERSEL' ? 'black' : color);
+              rank.className = 'bold text-rank reduced bg-' + (color === 'UNIVERSEL' ? 'black' : color.toLowerCase());
               rank.textContent = spell.niveau;
               li.appendChild(rank);
           }

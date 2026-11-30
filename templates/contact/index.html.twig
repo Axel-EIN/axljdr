@@ -1,25 +1,17 @@
-{% extends 'base.html.twig' %}
+{% extends 'other.html.twig' %}
 
-{% block title %}Contactez-Nous {{ parent() }}{% endblock %}
+{% set page_title = 'Contactez-Nous' %}
 
-{% block body %}
+{% block content %}
+  <p class="text-center">Contactez-nous avec le formulaire suivant.</p>
 
-<main class="container-fluid">
-    <section class="container">
-
-        {{ include('parts/breadcrumbs.html.twig', {items: [{label: "Contactez-Nous"}]}) }}
-
-        <h1 class="pt-3 mb-3">
-            <span class="bold">Contactez-l'Administrateur</span>
-        </h1>
-
-        <p>Vous pouvez également nous contacter via le formulaire suivant.</p>
-
-        {{ include('parts/flash-messages.html.twig') }}
-
-        {{ form(form) }}
-
-    </section>
-</main>
-
+  <div class="form-narrow">
+    {{ form_start(form) }}
+      {{ form_row(form.email) }}
+      {{ form_row(form.objet) }}
+      {{ form_row(form.message, {attr: {rows: 6}}) }}
+      {{ form_row(form.website) }}
+      {{ include('/btns/btn-form.html.twig', {button_label: 'Envoyer'}) }}
+    {{ form_end(form) }}
+  </div>
 {% endblock %}

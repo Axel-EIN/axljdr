@@ -1,58 +1,259 @@
 .episodes-line {
+  --card: 17rem;
+
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  margin-bottom: 1rem;
 
-  .episodes-carousel {
+  .level-count {
+    margin: 0 0 -0.5rem;
+    color: var(--color-white50);
+    font-family: 'Barlow';
+    font-size: var(--fontsize-small);
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+
+  .level-stage {
     position: relative;
     display: flex;
-    flex-direction: row;
-    justify-content: center;
     align-items: center;
+    width: min(100%, 62rem);
 
-    .vignette-episode {
-      filter: brightness(0.66) saturate(0);
-      transition: var(--motion-hover);
-      width: 120px;
-      border: solid var(--color-primary40) 1px;
+    .level-arrow {
+      position: absolute;
+      z-index: 20;
+      top: 50%;
+      width: 2.5rem;
+      height: 5rem;
+      padding: 0;
+      border: 0;
+      translate: 0 -50%;
+      background-color: var(--color-white);
+      mask: url('../../assets/ui/level-arrow.svg') center / contain no-repeat;
+      filter: drop-shadow(0 0 0.5rem var(--color-black));
+      cursor: pointer;
+      transition: background-color var(--motion-hover), scale var(--motion-hover), opacity var(--motion-hover);
 
-      &:hover { z-index: 100; }
-      &.active {
-        z-index: 3;
-        width: 150px;
-        border: solid var(--color-primary) 1px;
+      &[data-direction="-1"] { left: 0.5rem; }
+
+      &[data-direction="1"] {
+        right: 0.5rem;
+        rotate: 0 1 0 180deg;
       }
 
-      &:hover .title { visibility: visible; }
-      &.active .title { visibility: hidden; }
-
-      .title {
-        visibility: hidden;
-        position: absolute;
-        z-index: 100;
-        bottom: -1.75rem;
-        left: 50%;
-        transform: translate(-50%);
-        overflow-x: visible;
-        white-space: nowrap;
-        color: var(--color-white);
-        font-weight: bold;
-        font-size: var(--fontsize-small);
+      &:hover:not(:disabled) {
         background-color: var(--color-primary);
-        border-radius: 4px;
-        padding: 4px 8px;
+        scale: 1.12;
       }
 
-      &:hover, &.active {
-        filter: brightness(1);
+      &:disabled {
+        opacity: 0.2;
+        cursor: default;
       }
 
-      .arrow-down {
-        left: 50%;
-        transform: translate(-50%, 0%);
+      @media (max-width: 767.98px) {
+        width: 1.75rem;
+        height: 3.5rem;
+
+        &[data-direction="-1"] { left: 0.25rem; }
+
+        &[data-direction="1"] { right: 0.25rem; }
       }
     }
+
+    .level-track {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin: 0;
+      padding: 2rem calc(50% - var(--card) / 2);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      list-style: none;
+      mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      cursor: grab;
+
+      &::-webkit-scrollbar { display: none; }
+
+      &.dragging {
+        scroll-behavior: auto;
+        cursor: grabbing;
+      }
+
+      .level-card {
+        --offset: 0;
+        --tilt: 0;
+        --distance: 0;
+
+        position: relative;
+        z-index: calc(10 - round(var(--distance)));
+        flex: none;
+        width: var(--card);
+        transform:
+          perspective(50rem)
+          translateX(calc(var(--offset) * -22%))
+          rotateY(calc(var(--tilt) * -42deg))
+          scale(calc(1 - min(var(--distance), 2) * 0.13));
+        filter: brightness(calc(1 - min(var(--distance), 2) * 0.3)) grayscale(min(var(--distance), 1));
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -0.45rem;
+          background-color: var(--color-primary);
+          mask: url('../../assets/ui/level-frame.svg') center / 100% 100% no-repeat;
+          opacity: 0;
+          scale: 1.06;
+          pointer-events: none;
+          transition: opacity 0.25s ease, scale 0.25s ease;
+
+          @media (prefers-reduced-motion: reduce) { transition: none; }
+        }
+
+        &.selected::after {
+          opacity: 1;
+          scale: 1;
+        }
+
+        &:not(.selected, .locked):hover .level-link img { filter: brightness(1.5); }
+
+        .level-link {
+          position: relative;
+          display: block;
+          aspect-ratio: 16 / 9;
+          overflow: hidden;
+          background-color: var(--color-blackonyx);
+          box-shadow: 0 1rem 1.5rem rgb(0 0 0 / 60%);
+          outline: none;
+          user-select: none;
+          -webkit-user-drag: none;
+
+          &:focus-visible {
+            outline: 2px dashed var(--color-white);
+            outline-offset: 0.6rem;
+          }
+
+          &[aria-disabled] { cursor: default; }
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+          }
+
+          .level-number {
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0.75rem;
+            color: var(--color-white);
+            font-size: var(--fontsize-huge);
+            font-weight: bold;
+            line-height: 1;
+            text-shadow: 0 0 0.75rem var(--color-black), 0 0 0.25rem var(--color-black);
+
+            .level-number-hash { font-size: 0.6em; }
+
+            @media (max-width: 767.98px) { font-size: var(--fontsize-pluser); }
+          }
+        }
+
+        &.locked {
+          &.selected::after { background-color: var(--color-white50); }
+
+          .level-link img { filter: grayscale(1) opacity(0.45); }
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) { scroll-behavior: auto; }
+
+      @media (max-width: 767.98px) { mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    }
+  }
+
+  .level-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    margin: -0.75rem 0 1rem;
+    text-align: center;
+
+    .level-caption-number {
+      color: var(--color-primarylight);
+      font-family: 'Barlow';
+      font-size: var(--fontsize-small);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .level-caption-title {
+      color: var(--color-white);
+      font-family: 'Present';
+      font-size: var(--fontsize-larger);
+      line-height: 1;
+      text-shadow: 0 0.25rem 1rem var(--color-black);
+
+      @media (max-width: 767.98px) { font-size: var(--fontsize-pluser); }
+    }
+
+    &.changed {
+      .level-caption-number {
+        animation: level-caption-in 0.3s ease-out;
+
+        @media (prefers-reduced-motion: reduce) { animation: none; }
+      }
+
+      .level-caption-title {
+        animation: level-caption-in 0.3s ease-out;
+
+        @media (prefers-reduced-motion: reduce) { animation: none; }
+      }
+    }
+  }
+
+  .level-pips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    max-width: 100%;
+
+    .level-pip {
+      width: 0.55rem;
+      aspect-ratio: 1;
+      rotate: 45deg;
+      border: 1px solid var(--color-white50);
+      transition: background-color var(--motion-hover), scale var(--motion-hover);
+
+      &.current { border-color: var(--color-primary); }
+
+      &.locked { border-style: dashed; }
+
+      &.selected {
+        background-color: var(--color-white);
+        scale: 1.3;
+
+        &.current { background-color: var(--color-primary); }
+      }
+    }
+  }
+
+  @media (max-width: 767.98px) { --card: 13rem; }
+
+  @media (max-width: 480px) { --card: 11.5rem; }
+}
+
+@keyframes level-caption-in {
+  from {
+    opacity: 0;
+    translate: 0 0.4rem;
   }
 }
 

@@ -20,7 +20,7 @@
             }) }}
 
             <h2 class="heading-cardtitle">Familles</h2>
-            <div class="card-text">
+            <div class="card-text" style="--clan-color: {{ clan.couleur }}">
 
                 {% for family in clan.familles %}
                     <hr{% if not loop.first %} class="my-5"{% endif %}>
@@ -36,7 +36,7 @@
 
                             {% if family.chef is not empty and element_listed(family.chef) %}
                                 <a class="family-daimyo hover-zoom" href="{{ path('characters_profile', {id: family.chef.id} ) }}" title="{{ family.chef.nomComplet }}">
-                                    <span class="text-muted">Daimyo</span>
+                                    <span>Daimyo</span>
                                     <img class="character-portrait medium" src="{{ asset(family.chef.icone|default(NA_PERSO_PORTRAIT)) }}" alt="Icône du personnage" />
                                 </a>
                             {% endif %}
@@ -45,8 +45,7 @@
                         <div class="family-header">
                             <h3><span class="bold">{{ family.nom }}</span></h3>
                             {% if family.bonusStatNom %}
-                                {% set labels = {'constitution':'Constitution','volonte':'Volonté','reflexes':'Réflexes','intuition':'Intuition','agilite':'Agilité','intelligence':'Intelligence','forceStat':'Force','perception':'Perception','vide':'Vide'} %}
-                                <span class="bold" style="color: {{ clan.couleur }}">Trait bonus : {{ labels[family.bonusStatNom] ?? family.bonusStatNom }} +1</span>
+                                <span class="bold family-bonus">Trait bonus : {{ trait_label(family.bonusStatNom) }} +1</span>
                             {% endif %}
                         </div>
 
@@ -153,7 +152,7 @@
     {{ include('/parts/picture-grid.html.twig', {
         variant: 'portrait',
         title: 'Personnages',
-        items: clan.personnages, route: 'characters_profile', hide_dead: true,
+        items: clan.personnages, route: 'characters_profile', hide_dead: true, hide_missing: true,
         wrapper: col_side,
         per_row: {desktop: portraits_per_row, tablet: 4, mobile: 2},
         empty_message: "Il n'y a pas encore de personnage rattaché à ce clan.",

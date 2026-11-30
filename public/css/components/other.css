@@ -11,6 +11,7 @@
 }
 
 .form-narrow {
+  width: 100%;
   max-width: 34rem;
   margin: 0 auto;
 }

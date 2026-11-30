@@ -57,7 +57,7 @@
 {% block section_content1 %}
     {% set pcs = pcs|filter(p => element_listed(p)) %}
     {% for character in pcs %}
-        {{ include('/characters/character-card.html.twig', {character}) }}
+        {{ include('/characters/character-card.html.twig', {character, cascade_index: loop.index}) }}
     {% endfor %}
     {% if pcs is empty %}
         <div class="col-12"><p class="text-muted font-italic">Aucun personnage joueur ne correspond à ce filtre.</p></div>
@@ -69,12 +69,12 @@
     <div class="col-12">
         {% set listed_clans = FACTIONS|map(c => c.nom) %}
         {% set groups = FACTIONS|map(c => {title: c.titre, faction: true, characters: npcs|filter(p => p.clan is not empty and p.clan.nom == c.nom)})
-            |merge([{title: 'Autres', faction: false, characters: npcs|filter(p => p.clan is empty or p.clan.nom not in listed_clans)}]) %}
+            |merge([{title: 'Les Autres', faction: false, characters: npcs|filter(p => p.clan is empty or p.clan.nom not in listed_clans)}]) %}
 
         {% for group in groups|filter(g => g.characters|length > 0) %}
             {% set group_clan = group.faction ? (group.characters|first).clan : null %}
             {% set scroller_id = 'pnj-' ~ loop.index %}
-            <div class="npc-clan-group">
+            <div class="npc-clan-group animate-on-view">
                 <h3 class="heading-amerigo category-section-sub-heading relative">
                     <img class="img-40 mr-2" src="{{ asset(group_clan ? image_small(group_clan.mon|default(NA_MON)) : NA_MON) }}" alt="Mon de la faction" />
                     {{ group.title }}
@@ -84,7 +84,7 @@
                     {% block track %}
                         <div class="row scroller-track characters-track {{ group.faction ? 'compact' }}">
                             {% for character in group.characters %}
-                                {{ include('/characters/character-card.html.twig', {character, hide_clan: group.faction, compact: group.faction}) }}
+                                {{ include('/characters/character-card.html.twig', {character, hide_clan: group.faction, compact: group.faction, cascade_index: loop.index, stagger: '40ms'}) }}
                             {% endfor %}
                         </div>
                     {% endblock %}

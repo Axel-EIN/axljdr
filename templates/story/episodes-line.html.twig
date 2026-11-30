@@ -1,37 +1,52 @@
-<div class="episodes-line">
-  <span class="text-light">Il y a <span class="bold text-accent-light">{{ episode.chapitreParent.episodes|length }} ÉPISODES</span> dans ce chapitre.</span>
-  <div class="episodes-carousel mt-2 d-none d-lg-flex">
-    {% for listed_episode in episode.chapitreParent.episodes %}
-      {% if episode_visible(listed_episode) %}
-        <div class="vignette-episode {% if listed_episode.id == episode.id %}active{% endif %}">
-          <span class="title">{{listed_episode.titre}}</span>
-          <div class="ratio-169">
-            <a class="{% if listed_episode.id == episode.id %}link-disabled{% endif %}" href="{{ path('story_episode', { id : listed_episode.id, '_fragment': 'read-head' } ) }}" >
-              <img class="ratio-cropped" src="{{ asset(image_small(listed_episode.image|default(NA_SESSION))) }}" loading="lazy" alt="Image d'un épisode" />
-            </a>
-          </div>
-          {% if listed_episode.id == episode.id %}<i class="absolute arrow-down fa-sharp fa-solid fa-sort-down fa-2xl text-primary"></i>{% endif %}
-        </div>
-      {% endif %}
-    {% endfor %}
-  </div>
-
-  <div class="dropdown d-lg-none mt-2">
-    <a  class="banner-nav-toggle chevron-toggle text-white py-2 px-3 d-inline-flex align-items-center"
-        style="background-color: {{ episode.chapitreParent.couleur }}"
-        data-toggle="dropdown" href="#" role="button"
-        aria-expanded="false" aria-label="Choisir un autre épisode">
-      <span class="bold">#{{ episode.numeroSaison }} {{ episode.titre }}</span>
-      <i class="fas fa-chevron-down ml-2"></i>
-    </a>
-    <div class="dropdown-menu dropdown-dark">
-      {% for listed_episode in episode.chapitreParent.episodes %}
-        {% if listed_episode.id != episode.id and episode_visible(listed_episode) %}
-          <a class="dropdown-item" href="{{ path('story_episode', { id: listed_episode.id, '_fragment': 'read-head' } ) }}">
-            #{{ listed_episode.numeroSaison }} {{ listed_episode.titre }}
+{% set listed = episode.chapitreParent.episodes|filter(e => e.id == episode.id or episode_visible(e) or element_state(e) == 'locked') %}
+{% set count = listed|length %}
+{% set current_index = 0 %}
+{% set locked_ids = [] %}
+{% for listed_episode in listed %}
+  {% if listed_episode.id == episode.id %}
+    {% set current_index = loop.index %}
+  {% elseif not episode_visible(listed_episode) %}
+    {% set locked_ids = locked_ids|merge([listed_episode.id]) %}
+  {% endif %}
+{% endfor %}
+<nav class="episodes-line" aria-label="Épisodes du chapitre {{ episode.chapitreParent.numero }}">
+  <p class="level-count">Chapitre {{ episode.chapitreParent.numero }} · {{ count }} épisode{{ count > 1 ? 's' }}</p>
+  <div class="level-stage">
+    {% if count > 1 %}
+      <button type="button" class="level-arrow" data-direction="-1" aria-label="Épisode précédent" disabled></button>
+    {% endif %}
+    <ol class="level-track">
+      {% for listed_episode in listed %}
+        {% set current = listed_episode.id == episode.id %}
+        {% set locked = listed_episode.id in locked_ids %}
+        <li class="level-card animation-pop{{ current ? ' current selected' }}{{ locked ? ' locked' }}"
+            data-number="Épisode {{ listed_episode.numero }} · #{{ listed_episode.numeroSaison }}"
+            data-title="{{ listed_episode.titre }}"
+            style="--i: {{ (loop.index - current_index)|abs }}; --stagger: 90ms;">
+          <a class="level-link"
+             {% if locked %}tabindex="-1" aria-disabled="true"{% else %}href="{{ path('story_episode', {id: listed_episode.id, '_fragment': 'read-head'}) }}"{% endif %}
+             {% if current %}aria-current="page"{% endif %}>
+            <img src="{{ asset(image_small(listed_episode.image|default(NA_SESSION))) }}" loading="lazy" alt="" />
+            <span class="level-number" aria-hidden="true"><span class="level-number-hash">#</span>{{ listed_episode.numeroSaison }}</span>
+            {% if locked %}{{ include('parts/icon-lock.html.twig', {classes: 'reveal-on-hover'}) }}{% endif %}
+            <span class="sr-only">Épisode {{ listed_episode.numero }}{{ locked ? ', verrouillé' }} : {{ listed_episode.titre }}</span>
           </a>
-        {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+    {% if count > 1 %}
+      <button type="button" class="level-arrow" data-direction="1" aria-label="Épisode suivant" disabled></button>
+    {% endif %}
+  </div>
+  <div class="level-caption" aria-hidden="true">
+    <span class="level-caption-number">Épisode {{ episode.numero }} · #{{ episode.numeroSaison }}</span>
+    <span class="level-caption-title">{{ episode.titre }}</span>
+  </div>
+  {% if count > 1 %}
+    <div class="level-pips" aria-hidden="true">
+      {% for listed_episode in listed %}
+        <span class="level-pip{{ listed_episode.id == episode.id ? ' current selected' }}{{ listed_episode.id in locked_ids ? ' locked' }}"></span>
       {% endfor %}
     </div>
-  </div>
-</div>
+  {% endif %}
+</nav>

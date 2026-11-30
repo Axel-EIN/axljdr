@@ -10,127 +10,130 @@
 {% if control_panel and not compact %}
   <div class="control-panel-bar {{ control_panel.variant }}">
     <a href="{{ path('back_office') }}">
-      <i class="fas {{ control_panel.icon }}"></i>
-      &nbsp;&nbsp;
+      <i class="fas {{ control_panel.icon }}" aria-hidden="true"></i>
       {{ control_panel.label }}
     </a>
   </div>
 {% endif %}
 
 {% set nav_sections = [
-  { label: 'ACCUEIL',      route: 'news',       active_routes: ['news'] },
-  { label: 'AVENTURE',    route: 'story',       active_routes: ['story', 'story_season', 'story_episode'] },
-  { label: 'PERSONNAGES', route: 'characters',  active_routes: ['characters', 'characters_profile', 'characters_sheet', 'characters_sheet_edit'] },
-  { label: 'UNIVERS',      route: 'world',      active_routes: ['world', 'world_clan', 'world_archive', 'world_location', 'world_lore'] },
-  { label: 'RÈGLES',      route: 'rules',       active_routes: ['rules', 'rules_rule', 'rules_library', 'rules_object', 'rules_class', 'rules_dojo'] },
-  { label: 'CARTE',       route: 'map',         active_routes: ['map'] },
+  { label: 'Accueil',     route: 'news',       active_routes: ['news'] },
+  { label: 'Aventure',    route: 'story',      active_routes: ['story', 'story_season', 'story_episode'] },
+  { label: 'Personnages', route: 'characters', active_routes: ['characters', 'characters_profile', 'characters_sheet', 'characters_sheet_edit'] },
+  { label: 'Univers',     route: 'world',      active_routes: ['world', 'world_clan', 'world_archive', 'world_location', 'world_lore'] },
+  { label: 'Règles',      route: 'rules',      active_routes: ['rules', 'rules_rule', 'rules_library', 'rules_object', 'rules_class', 'rules_dojo'] },
+  { label: 'Carte',       route: 'map',        active_routes: ['map'] },
 ] %}
 {% set current_route = app.request.get('_route') %}
 {% set active_section = nav_sections|filter(s => current_route in s.active_routes)|first %}
+{% set active_route = active_section ? active_section.route %}
 
-<header class="container-fluid navigation-bar{% if compact %} compact{% endif %}">
+<header class="navigation-bar{% if compact %} compact{% endif %}">
   <div class="container">
-    <nav class="navbar navbar-expand-lg">
+    <nav class="nav-row" aria-label="Navigation principale">
 
-      <a id="logo" class="navbar-brand hover-shine" href="{{ path('news') }}">
-        <img  class="img-fluid" src="{{ asset(LOGO) }}" alt="Logo AXL-JDR" title="Retour à l'Accueil" />
+      <a class="nav-brand" href="{{ path('news') }}" title="Retour à l'Accueil">
+        {{ include('parts/brand-emblem.html.twig', {size: compact ? 'sm', name_from: 'xl'}) }}
       </a>
 
       <div class="nav-mobile-menu dropdown{{ compact ? '' : ' d-lg-none' }}">
         <button
-          class="nav-link nav-mobile-toggle-full chevron-toggle{% if active_section %} active{% endif %}" type="button"
-          data-toggle="dropdown" aria-expanded="false" aria-label="Ouvrir le menu des sections"
+          class="nav-link chevron-toggle{% if active_section %} active{% endif %}" type="button"
+          data-toggle="dropdown" aria-expanded="false"
         >
-          {{ active_section.label|default('MENU') }}
-          <i class="fas fa-chevron-down"></i>
+          {{ active_section.label|default('Menu') }}
+          <span class="sr-only">, ouvrir le menu des sections</span>
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
         </button>
 
         <div class="dropdown-menu dropdown-dark">
           {% for section in nav_sections %}
-            <a class="dropdown-item{% if current_route in section.active_routes %} active{% endif %}" href="{{ path(section.route) }}">{{ section.label }}</a>
+            {% set active = section.route == active_route %}
+            <a class="dropdown-item{% if active %} active{% endif %}" href="{{ path(section.route) }}"{% if active %} aria-current="page"{% endif %}>{{ section.label }}</a>
           {% endfor %}
         </div>
       </div>
 
-      {% if with_search %}
-        <button
-          class="search-toggle d-lg-none" type="button"
-          data-toggle="collapse" data-target="#search-mobile" aria-controls="search-mobile" aria-expanded="false" aria-label="Ouvrir la recherche"
-        >
-          <i class="fas fa-magnifying-glass"></i>
-        </button>
-      {% endif %}
+      <ul class="nav-sections d-none{{ compact ? '' : ' d-lg-flex' }}">
+        {% for section in nav_sections %}
+          {% set active = section.route == active_route %}
+          <li>
+            <a  href="{{ path(section.route) }}"
+                class="nav-link{% if active %} active{% endif %}"
+                {% if active %}aria-current="page"{% endif %}
+            >
+              {{ section.label }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
 
-      <div class="navbar-collapse d-lg-flex {{ compact ? 'justify-content-lg-end' : 'justify-content-lg-between' }} align-items-lg-center w-100" id="navbarNav">
-
-        <ul class="navbar-nav d-none{{ compact ? '' : ' d-lg-flex' }}">
-          {% for section in nav_sections %}
-            <li class="nav-item">
-              <a  href="{{ path(section.route) }}"
-                  class="nav-link{% if current_route in section.active_routes %} active{% endif %}"
-              >
-                {{ section.label }}
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-
+      <div class="nav-tools">
         {% if with_search %}
-          {{ include('parts/search-bar.html.twig', {variant: 'in-header d-none d-lg-flex mx-4'}) }}
+          <button
+            class="search-toggle" type="button"
+            data-toggle="collapse" data-target="#nav-search" aria-controls="nav-search" aria-expanded="false" aria-label="Ouvrir la recherche"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.4 15.4 21 21" />
+            </svg>
+          </button>
         {% endif %}
 
         {% if app.user %}
           {% set main_character = navigating_character() %}
-          <div id="user-zone" class="connected">
+          <div class="nav-user">
+            <a class="nav-user-avatar" href="{{ path('account') }}" title="Mon compte" tabindex="-1" aria-hidden="true">
+              {{ include('parts/avatar.html.twig', {user: app.user, character: true, size: 44}) }}
+            </a>
 
-            <div class="user-infos">
-              <span class="bold">{{ app.user.pseudo }}</span>
+            <div class="nav-user-infos">
+              <span class="nav-user-name">{{ app.user.pseudo }}</span>
 
               {% if main_character %}
-                <a class="main-character" href="{{ path('characters_profile', {id: main_character.id}) }}">
-                  <img class="img-24" src="{{ asset(image_small(main_character.clan ? main_character.clan.mon|default(NA_MON) : NA_MON)) }}" alt="Mon du clan" />
-                  ({{ main_character.nomComplet }})
+                <a class="nav-user-character" href="{{ path('characters_profile', {id: main_character.id}) }}">
+                  <img src="{{ asset(image_small(main_character.clan ? main_character.clan.mon|default(NA_MON) : NA_MON)) }}" alt="Mon du clan" />
+                  {{ main_character.nomComplet }}
                 </a>
               {% endif %}
 
-              <a class="{% if current_route starts with 'account' %}active{% endif %}" href="{{ path('account') }}">
-                <i class="fas fa-torii-gate"></i>
-                &nbsp;&nbsp;
-                MON COMPTE
-              </a>
-
-              <small>
-                <a href="{{ logout_path() }}">Se Déconnecter</a>
-              </small>
+              <span class="nav-user-links">
+                {% set account_active = current_route starts with 'account' %}
+                <a class="{% if account_active %}active{% endif %}" href="{{ path('account') }}"{% if account_active %} aria-current="page"{% endif %}>Mon compte</a>
+                <a href="{{ logout_path() }}">Se déconnecter</a>
+              </span>
             </div>
-
-            <a class="avatar-link hover-shine" href="{{ path('account') }}">
-              {{ include('parts/avatar.html.twig', {user: app.user, character: true, size: compact ? 48 : 96}) }}
-            </a>
-
           </div>
         {% else %}
-          <div id="user-zone" class="disconnected">
-            {% if compact %}
-              <a href="#login-modal" data-toggle="modal" role="button">Se connecter</a>
-            {% else %}
-              <button class="btn-primary-style btn-medium" data-toggle="modal" data-target="#login-modal">Se connecter</button>
-              <a class="mt-1" href="{{ path('app_register') }}">Créer un compte</a>
-            {% endif %}
+          <div class="nav-user">
+            <button class="nav-user-avatar" type="button" data-toggle="modal" data-target="#login-modal" tabindex="-1" aria-hidden="true">
+              <i class="fas fa-user" aria-hidden="true"></i>
+            </button>
+
+            <div class="nav-user-infos">
+              <button class="nav-user-name" type="button" data-toggle="modal" data-target="#login-modal">Se connecter</button>
+
+              {% if not compact %}
+                <span class="nav-user-links">
+                  <a href="{{ path('app_register') }}">Créer un compte</a>
+                </span>
+              {% endif %}
+            </div>
           </div>
         {% endif %}
 
         {% if control_panel and compact %}
           <a class="control-panel-bar icon {{ control_panel.variant }}" href="{{ path('back_office') }}" title="{{ control_panel.label }}" aria-label="{{ control_panel.label }}">
-            <i class="fas {{ control_panel.icon }}"></i>
+            <i class="fas {{ control_panel.icon }}" aria-hidden="true"></i>
           </a>
         {% endif %}
       </div>
     </nav>
 
     {% if with_search %}
-      <div id="search-mobile" class="search-collapse collapse d-lg-none">
-        {{ include('parts/search-bar.html.twig', {variant: 'mobile'}) }}
+      <div id="nav-search" class="nav-search search-collapse collapse">
+        {{ include('parts/search-bar.html.twig', {variant: 'in-header'}) }}
       </div>
     {% endif %}
   </div>

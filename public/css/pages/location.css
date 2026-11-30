@@ -3,8 +3,8 @@
 .nickname-container {
   position: absolute;
   z-index: 10;
-  left: 4rem;
-  bottom: 0.5rem;
+  left: 3.5rem;
+  bottom: calc(0.5rem + var(--card-image-bottom, 0px));
   display: flex;
   align-items: center;
   color: var(--color-white);
@@ -16,30 +16,31 @@
   position: absolute;
   z-index: 10;
   right: 4rem;
-  bottom: 1rem;
+  bottom: calc(1rem + var(--card-image-bottom, 0px));
   display: flex;
-  flex-direction: column;
-  align-items: end;
+  align-items: center;
+  gap: 1rem;
   color: var(--color-disabled);
-  div {
-    position: relative;
-    .hover-tooltip {
-      top: -24px;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      color: var(--color-primarylighter);
-    }
-    &:hover .hover-tooltip { visibility: visible; }
+
+  .stats-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+  }
+
+  .stats-type-icon {
+    margin: 0 0.35rem 0 0.15rem;
+    color: var(--color-white);
   }
 }
 
-@media (max-width: 991.98px) {
-  .location-mobile-info {
-    padding: 0 1rem 0;
-
-    .location-nickname {
+.location-mobile-info {
+  .location-nickname {
+    @media (max-width: 991.98px) {
       margin: 0.5rem 0 1rem;
       font-size: var(--fontsize-large);
     }
   }
+
+  @media (max-width: 991.98px) { padding: 0 1rem 0; }
 }

@@ -21,6 +21,7 @@ use App\Service\HistoryRanker;
 use App\Service\Locator;
 use App\Service\XpRanker;
 use App\Service\SheetExport;
+use App\Service\SheetRules;
 use App\Service\Visibility;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -93,14 +94,16 @@ class CharactersController extends AbstractController
         $sections = [];
         $sections[0]['entity'] = 'character';
         $sections[0]['label_one'] = "un personnage";
-        $sections[0]['titleLight'] = '';
+        $sections[0]['titleLight'] = 'Les ';
+        $sections[0]['heading_class'] = 'pull-left';
         $sections[0]['titleStrong'] = 'Personnages Joueurs';
 
         $sections[1]['entity'] = 'character';
         $sections[1]['anchor'] = 'npc';
         $sections[1]['label_one'] = "un personnage";
-        $sections[1]['titleLight'] = '';
-        $sections[1]['titleStrong'] = 'Personnages non-joueurs';
+        $sections[1]['titleLight'] = 'Les ';
+        $sections[1]['heading_class'] = 'pull-left';
+        $sections[1]['titleStrong'] = 'Personnages Non-Joueurs';
 
         $header_classname = 'characters';
         $header_up = "Les Héros de l'Aventure";
@@ -141,7 +144,6 @@ class CharactersController extends AbstractController
         $sheet = $character->getFichePersonnage();
         $creationXp = ($sheet !== null) ? $xpRanker->creation($sheet) : 0;
         $totalXp = $xpRanker->total($character);
-        $rank = $xpRanker->rank($totalXp);
 
         $isOwnCharacter = $this->isOwnCharacter($character);
         $isGm = $this->isGranted('ROLE_GM');
@@ -165,7 +167,7 @@ class CharactersController extends AbstractController
             'record' => $character,
             'xp' => $totalXp,
             'creation_xp' => $creationXp,
-            'rank' => $rank,
+            'progress' => $xpRanker->rankProgress($totalXp),
             'other_characters' => $otherCharacters,
             'history' => $historyRanker->forCharacter($character),
             'current_season' => $seasonRepository->findCourante()?->getNumero(),
@@ -288,8 +290,7 @@ class CharactersController extends AbstractController
             ];
         }
 
-        $bareHands = $objectRepository->findOneBy(['nom' => 'Mains Nues / Corps']);
-        $bareHandsId = $bareHands ? $bareHands->getId() : null;
+        $bareHandsId = $objectRepository->findBareHands()?->getId();
 
         return $this->render('characters/character-sheet.html.twig', [
             'sheet'              => $sheet,
@@ -351,22 +352,38 @@ class CharactersController extends AbstractController
     /**
      * @Route("/characters/sheet/{id}/edit", name="characters_sheet_edit", methods={"POST"})
      */
-    public function editSheet(Request $request, FichePersonnage $sheet, EntityManagerInterface $em): Response
+    public function editSheet(Request $request, FichePersonnage $sheet, EntityManagerInterface $em, SheetRules $sheetRules): Response
     {
-        $isOwnCharacter = $this->isOwnCharacter($sheet->getPersonnage());
+        $isGm = $this->isGranted('ROLE_GM');
 
-        if (!$isOwnCharacter && !$this->isGranted('ROLE_GM')) {
+        if (!$this->isOwnCharacter($sheet->getPersonnage()) && !$isGm) {
             throw $this->createNotFoundException();
         }
 
+        $before = $sheetRules->snapshot($sheet);
         $form = $this->createForm(PlayerSheetType::class, $sheet);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->flush();
-            $this->addFlash('success', 'Votre fiche a bien été modifiée.');
-        } else {
+        if (!$form->isSubmitted() || !$form->isValid()) {
             $this->addFlash('danger', "La fiche n'a pas pu être modifiée : données invalides.");
+
+            return $this->redirectToRoute('characters_sheet', ['id' => $sheet->getId()]);
+        }
+
+        $violations = $sheetRules->violations($sheet, $before);
+
+        if ($violations && !$isGm) {
+            $em->refresh($sheet);
+            $this->addFlash('danger', "La fiche n'a pas pu être modifiée. " . implode(' ', $violations));
+
+            return $this->redirectToRoute('characters_sheet', ['id' => $sheet->getId()]);
+        }
+
+        $em->flush();
+        $this->addFlash('success', 'Votre fiche a bien été modifiée.');
+
+        if ($violations) {
+            $this->addFlash('warning', 'Fiche enregistrée malgré des règles non respectées. ' . implode(' ', $violations));
         }
 
         return $this->redirectToRoute('characters_sheet', ['id' => $sheet->getId()]);

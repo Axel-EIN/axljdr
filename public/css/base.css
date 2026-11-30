@@ -17,13 +17,34 @@ body {
 
 .page-min { min-height: 60vh; }
 
-.bg-clouds {
-  background-image:
-    url( '../../assets/ui/bg-clouds.jpg' ),
-    linear-gradient(#FFF, #FFF);
-  background-blend-mode: multiply, normal;
-  background-color: var(--color-white);
+.bg-paper {
+  --bg-paper-layers:
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(120 90 50 / 0.12)),
+    url( '../assets/ui/bg-paper.jpg' );
+
+  background-image: var(--bg-paper-layers);
+  background-attachment: fixed, scroll;
+  background-color: var(--color-paperlight);
   box-shadow: 0px 4px 8px #00000080, inset 0 -3px #BBBBFF10;
+
+  &:is(body) {
+    background-image:
+      url( '../assets/ui/banner-grain.webp' ),
+      url( '../assets/ui/bg-scroll-left.webp' ),
+      url( '../assets/ui/bg-scroll-right.webp' ),
+      var(--bg-paper-layers);
+    background-attachment: scroll, scroll, scroll, fixed, scroll;
+    background-blend-mode: soft-light, normal, normal, multiply, multiply;
+    background-color: var(--color-paperdeep);
+    background-position: 0 0, left top, right top, center, 0 0;
+    background-repeat: repeat, repeat-y, repeat-y, no-repeat, repeat;
+    background-size: 384px, 620px auto, 560px auto, auto, auto;
+
+    @media (max-width: 767.98px) {
+      background-position: 0 0, left -40px top, right -90px top, center, 0 0;
+      background-size: 384px, 372px auto, 336px auto, auto, auto;
+    }
+  }
 }
 
 /* ------- CONTAINERS  ------- */

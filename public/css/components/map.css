@@ -340,6 +340,8 @@
         color: var(--color-linkonimage);
 
         &:hover { color: var(--color-linkonimage-hover); }
+
+        .map-panel-history-number { font-weight: normal; }
       }
     }
 
@@ -462,13 +464,13 @@
     height: var(--current-size);
     object-fit: contain;
     filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.8));
+    transform: translate(-50%, -50%);
     pointer-events: none;
     animation: lieu-pulse 1.6s ease-in-out infinite;
 
-    &.still {
-      transform: translate(-50%, -50%);
-      animation: none;
-    }
+    &.still { animation: none; }
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
   }
 
   .location-current-label {
@@ -533,7 +535,11 @@
       transition: filter var(--motion-hover);
     }
 
-    &.focused .location-marker-icon { animation: map-focus-pulse 1.6s ease-in-out 3; }
+    &.focused .location-marker-icon {
+      animation: map-focus-pulse 1.6s ease-in-out 3;
+
+      @media (prefers-reduced-motion: reduce) { animation: none; }
+    }
 
     &:hover .location-marker-icon {
       filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 10px var(--clan-color, #ffffff));

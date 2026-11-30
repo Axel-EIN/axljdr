@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ entity == 'sheet' ? 'Fiche de Jeu : ' ~ name : ENTITY_LABELS[entity]|default(entity|capitalize) ~ ' ' ~ name }} {{parent()}} {% endblock %}
+{% block title %}{{ tab_title ?? (entity == 'sheet' ? 'Fiche de Jeu : ' ~ name : ENTITY_LABELS[entity]|default(entity|capitalize) ~ ' ' ~ name) }} {{parent()}} {% endblock %}
 
 {% block stylesheets %}
   {{ parent() }}

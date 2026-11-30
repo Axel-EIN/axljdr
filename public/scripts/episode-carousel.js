@@ -91,9 +91,7 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
         const step = { ArrowLeft: -1, ArrowRight: 1, Home: -cards.length, End: cards.length }[event.key];
         if (!step) return;
         event.preventDefault();
-        const index = Math.min(cards.length - 1, Math.max(0, selected + step));
-        link(index).focus({ preventScroll: true });
-        go(index);
+        link(go(selected + step)).focus({ preventScroll: true });
     });
 
     track.addEventListener('focusin', function (event) {
@@ -117,7 +115,7 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
         if (dragged) track.scrollLeft = drag.left - delta;
     });
 
-    window.addEventListener('pointerup', function () {
+    function release() {
         if (!drag) return;
         drag = null;
         if (dragged) {
@@ -125,7 +123,11 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
             go(selected);
             setTimeout(function () { dragged = false; });
         }
-    });
+    }
+
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    track.addEventListener('dragstart', function (event) { event.preventDefault(); });
 
     track.addEventListener('scroll', schedule, { passive: true });
     function settle() {

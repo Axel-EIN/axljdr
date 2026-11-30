@@ -89,7 +89,7 @@
       font-size: var(--fontsize-bigger);
       text-align: center;
       color: var(--color-white);
-      line-height: var(--leading-1).25;
+      line-height: var(--leading-12);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
   }
@@ -301,7 +301,8 @@
     align-items: center;
     padding: 0.4rem 0.25rem;
     border-radius: 0.5rem;
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: rgb(255 255 255 / 0.75);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
   }
 
   .label {

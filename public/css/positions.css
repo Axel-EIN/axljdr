@@ -13,6 +13,14 @@
         top: 0.5rem;
 }
 
+.left-overflow {
+        position: absolute;
+        z-index: 10;
+        left: -2rem;
+        top: 50%;
+        translate: 0 -50%;
+}
+
 .topright-overflow {
         position: absolute;
         z-index: 10;

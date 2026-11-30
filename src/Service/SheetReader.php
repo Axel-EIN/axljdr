@@ -5,11 +5,10 @@ namespace App\Service;
 use App\Entity\Competence;
 use App\Entity\FichePersonnage;
 use App\Entity\Personnage;
+use App\Entity\Ring;
 
 class SheetReader
 {
-    public const TRAITS = ['constitution', 'volonte', 'reflexes', 'intuition', 'agilite', 'intelligence', 'forceStat', 'perception', 'vide'];
-
     public const GENDERS = ['M' => 'Homme', 'F' => 'Femme'];
 
     private const CATEGORY_ORDER = ['OBJET' => 0, 'ARME' => 1, 'PROJECTILE' => 2, 'ARMURE' => 3];
@@ -18,7 +17,7 @@ class SheetReader
     {
         $traits = [];
 
-        foreach (self::TRAITS as $name) {
+        foreach (array_keys(Ring::TRAIT_LABELS) as $name) {
             $traits[$name] = ['value' => $sheet->attributEffectif($name), 'bonus' => $sheet->bonusAttribut($name)];
         }
 
@@ -27,13 +26,15 @@ class SheetReader
 
     public function rings(array $traits): array
     {
-        return [
-            'terre' => min($traits['constitution']['value'], $traits['volonte']['value']),
-            'air' => min($traits['reflexes']['value'], $traits['intuition']['value']),
-            'eau' => min($traits['forceStat']['value'], $traits['perception']['value']),
-            'feu' => min($traits['agilite']['value'], $traits['intelligence']['value']),
-            'vide' => $traits['vide']['value'],
-        ];
+        $rings = [];
+
+        foreach (Ring::TRAITS as $ring => [$first, $second]) {
+            $rings[$ring] = min($traits[$first]['value'], $traits[$second]['value']);
+        }
+
+        $rings['vide'] = $traits['vide']['value'];
+
+        return $rings;
     }
 
     public function initiative(FichePersonnage $sheet, int $rank): string

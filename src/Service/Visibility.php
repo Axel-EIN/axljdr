@@ -93,6 +93,13 @@ class Visibility
         return Access::isHidden($access) ? self::HIDDEN : self::LOCKED;
     }
 
+    public function displayState($element, bool $revealSession = false): string
+    {
+        $state = $this->state($element, $revealSession);
+
+        return $state === self::COMMON && !$this->currentPlayer->seesAll() ? self::LOCKED : $state;
+    }
+
     public function isIndividuallyRevealed($element): bool
     {
         return Access::isHidden($this->accessOf($element))

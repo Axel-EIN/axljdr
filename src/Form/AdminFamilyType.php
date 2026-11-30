@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Famille;
 use App\Entity\Clan;
 use App\Entity\Personnage;
+use App\Entity\Ring;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -32,17 +33,7 @@ class AdminFamilyType extends AbstractType
                 'label' => 'Trait bonus (+1)',
                 'placeholder' => 'Aucun bonus',
                 'required' => false,
-                'choices' => [
-                    'Constitution'  => 'constitution',
-                    'Volonté'       => 'volonte',
-                    'Réflexes'      => 'reflexes',
-                    'Intuition'     => 'intuition',
-                    'Agilité'       => 'agilite',
-                    'Intelligence'  => 'intelligence',
-                    'Force'         => 'forceStat',
-                    'Perception'    => 'perception',
-                    'Vide'          => 'vide',
-                ],
+                'choices' => array_flip(Ring::TRAIT_LABELS),
             ])
             ->add('clan', EntityType::class, [
                 'class' => Clan::class,

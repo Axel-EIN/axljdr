@@ -6,17 +6,11 @@ use App\Entity\Avantage;
 use App\Entity\FactionType;
 use App\Entity\FichePersonnage;
 use App\Entity\Personnage;
+use App\Entity\Ring;
 use App\Entity\Status;
 
 class CharacterMarkdown
 {
-    private const RINGS = [
-        'terre' => ['Terre', ['constitution' => 'Constitution', 'volonte' => 'Volonté']],
-        'air' => ['Air', ['reflexes' => 'Réflexes', 'intuition' => 'Intuition']],
-        'eau' => ['Eau', ['forceStat' => 'Force', 'perception' => 'Perception']],
-        'feu' => ['Feu', ['agilite' => 'Agilité', 'intelligence' => 'Intelligence']],
-        'vide' => ['Vide', []],
-    ];
     private const STANDINGS = ['honneur' => 'Honneur', 'gloire' => 'Gloire', 'statut' => 'Statut', 'infamie' => 'Infamie', 'souillure' => 'Souillure'];
     private const SPELL_CATEGORIES = ['MAGIE' => 'Sort', 'KIHO' => 'Kiho', 'TATOUAGE' => 'Tatouage'];
     private const ITEM_CATEGORIES = ['OBJET' => 'objet', 'ARME' => 'arme', 'PROJECTILE' => 'projectile', 'ARMURE' => 'armure'];
@@ -77,8 +71,9 @@ class CharacterMarkdown
         $clan = $character->getClan();
         $type = $character->getEstPj() ? 'PJ' : 'PNJ';
 
-        if ($character->getJoueur() !== null) {
-            $type .= ' — joué par ' . $character->getJoueur()->getPseudo();
+        $player = $character->getJoueur() ? $character->getJoueur()->getDisplayName() : null;
+        if ($player !== null) {
+            $type .= ' — joué par ' . $player;
         }
 
         return array_filter([
@@ -148,11 +143,11 @@ class CharacterMarkdown
         $rings = $this->reader->rings($traits);
         $lines = ['| Anneau | Valeur | Traits |', '|---|---|---|'];
 
-        foreach (self::RINGS as $ring => [$label, $ringTraits]) {
+        foreach (Ring::LABELS as $ring => $label) {
             $details = [];
 
-            foreach ($ringTraits as $trait => $traitLabel) {
-                $details[] = $traitLabel . ' ' . $this->traitValue($traits[$trait]);
+            foreach (Ring::TRAITS[$ring] ?? [] as $trait) {
+                $details[] = Ring::TRAIT_LABELS[$trait] . ' ' . $this->traitValue($traits[$trait]);
             }
 
             $value = $ring === 'vide' ? $this->traitValue($traits['vide']) : (string) $rings[$ring];

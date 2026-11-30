@@ -310,22 +310,15 @@
   &.portrait {
     line-height: 0;
 
-    .image-container {
-      container: portrait / inline-size;
+    .image-container { container: portrait / inline-size; }
 
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 0.5rem;
-        box-shadow: inset 0 0 0 var(--frame-width, 0) var(--frame-color, transparent);
-        pointer-events: none;
-      }
-    }
-
-    &.player {
-      --frame-width: 3px;
-      --frame-color: var(--color-flashblue);
+    &.player .image-container::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 0.5rem;
+      box-shadow: inset 0 0 0 3px var(--color-flashblue);
+      pointer-events: none;
     }
 
     .picture {

@@ -41,8 +41,8 @@ class RulesController extends AbstractController
 
         $sections[0]['entity'] = 'rule';
         $sections[0]['label_one'] = 'une Règle';
-        $sections[0]['titleLight'] = 'Règles de ';
-        $sections[0]['titleStrong'] = 'Base';
+        $sections[0]['titleLight'] = 'Les ';
+        $sections[0]['titleStrong'] = 'Règles de Base';
 
         
         $sections[1]['entity'] = 'class';
@@ -59,8 +59,8 @@ class RulesController extends AbstractController
         $sections[3]['entity'] = 'rule';
         $sections[3]['anchor'] = 'rule-annex';
         $sections[3]['label_one'] = 'une Règle';
-        $sections[3]['titleLight'] = 'Règles ';
-        $sections[3]['titleStrong'] = 'Annexes';
+        $sections[3]['titleLight'] = 'Les ';
+        $sections[3]['titleStrong'] = 'Règles Annexes';
 
         $header_classname = 'rules';
         $header_up = "Mécaniques du Jeu";

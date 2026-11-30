@@ -25,7 +25,8 @@
     &.admin { --panel-color: var(--green); }
 
     a {
-        position: relative;
+        --ink-underline-color: var(--panel-color);
+
         display: inline-flex;
         align-items: center;
         gap: 0.6rem;
@@ -37,27 +38,10 @@
         text-decoration: none;
         transition: color var(--motion-hover);
 
-        &::after {
-            content: "";
-            position: absolute;
-            left: -0.15rem;
-            right: -0.15rem;
-            bottom: -0.1rem;
-            height: 0.3rem;
-            background-color: var(--panel-color);
-            mask: var(--ink-stroke-mask);
-            scale: 0 1;
-            transition: scale var(--motion-hover);
-        }
-
         > i { color: var(--panel-color); }
 
         &:hover,
-        &:focus-visible {
-            color: var(--color-white);
-
-            &::after { scale: 1 1; }
-        }
+        &:focus-visible { color: var(--color-white); }
     }
 
     &.icon {
@@ -128,7 +112,9 @@
     }
 
     .nav-link {
-        position: relative;
+        --ink-underline-color: var(--nav-red);
+        --ink-underline-hover-scale: 0.6;
+
         padding: 0.5rem 0;
         color: var(--nav-text);
         font-family: "Amerigo";
@@ -137,32 +123,13 @@
         letter-spacing: 0.03em;
         transition: color var(--motion-hover);
 
-        &::after {
-            content: "";
-            position: absolute;
-            left: -0.15rem;
-            right: -0.15rem;
-            bottom: -0.1rem;
-            height: 0.3rem;
-            background-color: var(--nav-red);
-            mask: var(--ink-stroke-mask);
-            scale: 0 1;
-            transition: scale var(--motion-hover);
-        }
-
         &:hover,
         &:focus-visible {
             color: var(--color-white);
             text-decoration: none;
-
-            &::after { scale: 0.6 1; }
         }
 
-        &.active {
-            color: var(--color-white);
-
-            &::after { scale: 1 1; }
-        }
+        &.active { color: var(--color-white); }
     }
 
     .nav-brand {
@@ -189,6 +156,9 @@
 
     .nav-mobile-menu {
         .nav-link {
+            --ink-underline-right: 1.2rem;
+            --ink-underline-bottom: -0.15rem;
+
             display: flex;
             align-items: center;
             gap: 0.45rem;
@@ -196,11 +166,6 @@
             background: none;
             font-size: 1.05rem;
             line-height: var(--leading-1);
-
-            &::after {
-                right: 1.2rem;
-                bottom: -0.15rem;
-            }
 
             i {
                 font-size: 0.7em;

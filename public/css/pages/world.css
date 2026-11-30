@@ -2,6 +2,7 @@
 
 .faction-intro {
   margin: 1rem;
+  color: var(--color-graystone);
   font-size: var(--fontsize-base);
 }
 

@@ -47,13 +47,16 @@
   }
 
   .section-ink {
+    --ink-overhang: 3.25rem;
+    --ink-container-width: 1140px;
+
     flex: 1 1 6rem;
     height: 1.25rem;
     background-color: var(--ink-stroke-color);
     mask: var(--ink-stroke-mask);
 
     &:last-child {
-      @media (min-width: 1200px) { margin-right: calc(-1 * min(3.25rem, (100vw - 1140px) / 2)); }
+      @media (min-width: 1200px) { margin-right: calc(-1 * min(var(--ink-overhang), (100vw - var(--ink-container-width)) / 2)); }
     }
 
     @media (max-width: 575.98px) { height: 0.875rem; }

@@ -24,16 +24,20 @@
     linear-gradient(#000, #000) calc(-1 * var(--torn-bleed)) calc(var(--torn-edge) - 2px) / calc(100% + 2 * var(--torn-bleed)) calc(100% - var(--torn-edge) + 2px + var(--torn-bleed)) no-repeat no-clip;
 }
 
-.card-body {
-  --card-rough-shadow: drop-shadow(0 0.25rem 0.375rem rgb(40 20 5 / 0.35));
+:is(.card-body, .card-page) {
   --color-body: var(--color-paperink);
 
-  padding: 1rem;
   border-color: var(--card-paper-border);
   color: var(--color-body);
   border-radius: 0.375rem;
   background-color: var(--color-paper);
   background-image: var(--card-paper-image);
+}
+
+.card-body {
+  --card-rough-shadow: drop-shadow(0 0.25rem 0.375rem rgb(40 20 5 / 0.35));
+
+  padding: 1rem;
   box-shadow: var(--card-paper-shadow);
 
   > .heading-cardtitle { padding: 1rem 0.5rem 0; }
@@ -77,15 +81,8 @@
 }
 
 .card-page {
-  --color-body: var(--color-paperink);
-
   overflow: hidden;
   padding-bottom: 3rem;
-  border-color: var(--card-paper-border);
-  color: var(--color-body);
-  border-radius: 0.375rem;
-  background-color: var(--color-paper);
-  background-image: var(--card-paper-image);
   mask: var(--card-rough-edge);
 
   &:has(.card-top-image) {

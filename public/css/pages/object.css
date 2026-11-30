@@ -1,11 +1,12 @@
 .object-stats {
   position: absolute;
   z-index: 2;
-  top: 1rem;
-  right: 1rem;
+  right: 2rem;
+  bottom: calc(1rem + var(--card-image-bottom, 0px));
   flex-direction: column;
   align-items: flex-end;
   gap: 0.35rem;
+  color: var(--color-white);
   text-align: right;
   text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
 
@@ -39,11 +40,6 @@
 
 .object-mobile-info {
   padding: 1rem;
-
-  .list-decored {
-    display: inline-block;
-    margin-top: 0.75rem;
-  }
 }
 
 .object-keywords {

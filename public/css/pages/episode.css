@@ -204,13 +204,7 @@
     }
 
     &.changed {
-      .level-caption-number {
-        animation: level-caption-in 0.3s ease-out;
-
-        @media (prefers-reduced-motion: reduce) { animation: none; }
-      }
-
-      .level-caption-title {
+      :is(.level-caption-number, .level-caption-title) {
         animation: level-caption-in 0.3s ease-out;
 
         @media (prefers-reduced-motion: reduce) { animation: none; }

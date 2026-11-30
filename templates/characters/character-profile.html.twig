@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{asset('css/components/history.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/edit-mode.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/map.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/components/xp-bar.css')}}" />
     <link rel="stylesheet" href="{{asset('css/pages/character-profile.css')}}" />
 {% endblock %}
 
@@ -74,8 +75,8 @@
 
         {% if xp > 0 %}
             <li class="list-group-item infos-item profile-xp-and-rank">
-                <span class="badge-rank-{{rank}} large">RANG {{rank}}</span>
-                <span class="xp-number">{{xp}} XP</span>
+                {{ include('parts/xp-bar.html.twig', {progress, xp, classes: 'grow'}) }}
+                {{ include('parts/xp-count.html.twig', {xp, next: progress.next, classes: 'xp-number'}) }}
             </li>
         {% endif %}
 
@@ -185,8 +186,8 @@
                         <div class="development-head">
                             {% if is_gm() %}
                                 {{ include('/btns/btn-icon-edit.html.twig', {
-                                entity: 'development', record: development, position: 'topleft-overflow',
-                                redirect: 'development', size: 'btn-icon-mini', color: 'link-gm',
+                                entity: 'development', record: development, position: 'left-overflow',
+                                redirect: 'development', size: 'btn-icon-mini centered', color: 'link-gm',
                                 }) }}
                             {% endif %}
                             <a href="{{ scene_url }}" class="heading-amerigo development-title" title="Voir la scène">

@@ -173,28 +173,15 @@
         }
 
         a {
-            position: relative;
+            --ink-underline-color: var(--footer-red);
+            --ink-underline-left: 0;
+            --ink-underline-right: 0;
+            --ink-underline-bottom: -0.25rem;
+
             color: var(--color-grayash);
             white-space: nowrap;
 
-            &::after {
-                content: "";
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: -0.25rem;
-                height: 0.3rem;
-                background-color: var(--footer-red);
-                mask: var(--ink-stroke-mask);
-                scale: 0 1;
-                transition: scale var(--motion-hover);
-            }
-
-            &:hover {
-                color: var(--color-white);
-
-                &::after { scale: 1 1; }
-            }
+            &:hover { color: var(--color-white); }
         }
     }
 

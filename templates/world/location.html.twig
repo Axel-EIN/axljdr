@@ -62,7 +62,7 @@
               <li><span class="label">Type :</span> <i class="{{ location_type_icon }} mr-1" aria-hidden="true"></i>{{ record.type }}</li>
             {% endif %}
             {% if record.population is defined and record.population is not empty %}
-              <li><span class="label">Habitants :</span> {{ record.population|number_format(0, ',', '.') }}</li>
+              <li><span class="label">Population :</span> {{ record.population|number_format(0, ',', '.') }}</li>
             {% endif %}
           </ul>
 

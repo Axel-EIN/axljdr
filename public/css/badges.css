@@ -26,23 +26,23 @@
 }
 
 .badge-rank-1 {
-  background-color: #00e1ff;
+  background-color: var(--color-rank-1);
 }
 
 .badge-rank-2 {
-  background-color: #ffc400;
+  background-color: var(--color-rank-2);
 }
 
 .badge-rank-3 {
-  background-color: #ff6600;
+  background-color: var(--color-rank-3);
 }
 
 .badge-rank-4 {
-  background-color: #ff0000;
+  background-color: var(--color-rank-4);
 }
 
 .badge-rank-5 {
-  background-color: #e100ff;
+  background-color: var(--color-rank-5);
 }
 
 /* ----- BADGE ACCESS ---- */
@@ -83,8 +83,8 @@
     &.inset {
         --icon-base: 2.5rem;
 
-        top: 1rem;
-        right: 1rem;
+        top: calc(1rem + var(--card-image-top, 0px));
+        right: calc(1rem + var(--card-image-side, 0px));
 
         .badge-font-icon { font-size: var(--fontsize-medium); }
     }

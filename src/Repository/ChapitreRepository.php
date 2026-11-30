@@ -49,4 +49,14 @@ class ChapitreRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function findCitations(): array
+    {
+        return $this->createQueryBuilder('chapter')
+            ->select('chapter.citation')
+            ->where('chapter.citation IS NOT NULL')
+            ->orderBy('chapter.id')
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
 }

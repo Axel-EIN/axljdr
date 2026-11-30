@@ -47,7 +47,7 @@
                             <span class="badge badge-success">{{ discount_clan.nom }}</span>
                         {% endfor %}
                         <span class="bold ml-3 xp-cost{% if item.genre == 'Avantage' %} spend{% elseif item.genre == 'Désavantage' %} gain{% endif %}">
-                            {% if item.genre == 'Avantage' %}-{% elseif item.genre == 'Désavantage' %}+{% endif %}{{ item.cout }} xp
+                            {% if item.genre == 'Avantage' %}-{% elseif item.genre == 'Désavantage' %}+{% endif %}{{ item.cout }} XP
                         </span>
                     </span>
                 </div>
@@ -70,9 +70,9 @@
                                 {% for linked_entity in linked_entities %}<span class="bold">{{ linked_entity.nom }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
                             {% endfor %}
                                 {% if item.genre == 'Avantage' %}
-                                    peuvent dépenser <span class="bold">{{item.discount}} xp</span>
+                                    peuvent dépenser <span class="bold">{{item.discount}} XP</span>
                                 {% elseif item.genre == 'Désavantage' %}
-                                    peuvent gagner jusqu'à <span class="bold">{{item.discount}} xp</span> en prenant ce Désavantage
+                                    peuvent gagner jusqu'à <span class="bold">{{item.discount}} XP</span> en prenant ce Désavantage
                                 {% endif %}
                         </div>
                     {% endif %}

@@ -11,6 +11,7 @@
 
 {% block element_content %}
 {% set location_clan = record.clan and element_listed(record.clan) ? record.clan : null %}
+{% set location_type_icon = record.typeIcon|default('fa-solid fa-location-dot') %}
 
   <div class="col-12">
     <div class="card card-page">
@@ -23,14 +24,16 @@
         </h2>
 
         <div class="stats d-none d-lg-flex">
+          <div class="stats-lines">
+            {% if record.type is defined and record.type is not empty %}<span>Type : <i class="{{ location_type_icon }} stats-type-icon" aria-hidden="true"></i><span class="bold">{{ record.type }}</span></span>{% endif %}
+            {% if record.population is defined and record.population is not empty %}
+              <span>Population : <span class="bold">{{ record.population|number_format(0, ',', '.') }} habitants</span></span>
+            {% endif %}
+          </div>
           {% if location_clan %}
-            <a class="d-flex justify-content-end" href="{{ path('world_clan', {id:location_clan.id} ) }}" >
-              <img class="mb-2 img-64 circle-crop" src="{{ asset(image_small(location_clan.mon|default(NA_MON))) }}" alt="Mon d'une faction" title="{{location_clan.nom|default('')}}" />
+            <a href="{{ path('world_clan', {id:location_clan.id} ) }}" >
+              <img class="img-64 circle-crop" src="{{ asset(image_small(location_clan.mon|default(NA_MON))) }}" alt="Mon d'une faction" title="{{location_clan.nom|default('')}}" />
             </a>
-          {% endif %}
-          {% if record.type is defined and record.type is not empty %}<span>Type : <span class="bold">{{ record.type }}</span></span>{% endif %}
-          {% if record.population is defined and record.population is not empty %}
-            <span>Population : <span class="bold">{{ record.population|number_format(0, ',', '.') }} habitants</span></span>
           {% endif %}
         </div>
 
@@ -56,7 +59,7 @@
               </li>
             {% endif %}
             {% if record.type is defined and record.type is not empty %}
-              <li><span class="label">Type :</span> {{ record.type }}</li>
+              <li><span class="label">Type :</span> <i class="{{ location_type_icon }} mr-1" aria-hidden="true"></i>{{ record.type }}</li>
             {% endif %}
             {% if record.population is defined and record.population is not empty %}
               <li><span class="label">Habitants :</span> {{ record.population|number_format(0, ',', '.') }}</li>

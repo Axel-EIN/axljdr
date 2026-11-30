@@ -1,6 +1,10 @@
 {% set library = record %}
 
 <div class="col-12 list-heading">
+    {% if is_gm() %}
+        {% set action, entity, redirect, position, color, size = 'create', 'skill', 'library&libraryID=' ~ library.id ~ '&tab=' ~ app.request.get('tab'), 'topleft-overflow', 'link-gm', 'btn-icon-mini' %}
+        {{ include('/btns/btn-icon.html.twig') }}
+    {% endif %}
     <span>Nom</span>
     <span class="ml-auto">
         <span></span>

@@ -13,7 +13,8 @@
 
 {% set chapter_image = episode.chapitreParent.image|default(NA_CHAPITRE) %}
 {% set chapter_srcset = image_srcset(chapter_image) %}
-<div class="chapter-backdrop padded" style="--chapter-color: {{ episode.chapitreParent.couleur }}">
+{% set image_end = image_bottom_color(chapter_image) %}
+<div class="chapter-backdrop padded extended" style="--chapter-color: {{ episode.chapitreParent.couleur }}{{ image_end ? '; --image-end: ' ~ image_end }}">
 
   <img class="chapter-backdrop-image tall{{ image_bright(chapter_image) ? ' bright' }}" src="{{ asset(chapter_image) }}"
     {% if chapter_srcset %}
@@ -73,7 +74,7 @@
       </div>
 
       <div class="col-12 offset-xl-1 col-xl-10">
-        <div class="card card-page card-episode-detail bg-clouds">
+        <div class="card card-page card-episode-detail">
 
           {% set number = 0 %}
           {% for scene in episode.scenes %}
@@ -101,19 +102,20 @@
           <hr class="mt-5">
 
           {% if episode.issue is defined and episode.issue is not empty %}
-            <div class="text-center mt-4 mb-2">
+            <div class="text-center mt-4 mb-2 animate-on-view">
               {% if episode.issue == 'Win' %}
-                <img class="img-fluid" src="{{asset('assets/ui/outcome-success.png')}}" />
+                <img class="img-fluid animation-pop" src="{{asset('assets/ui/outcome-success.png')}}" alt="Issue de l'épisode : victoire" />
               {% elseif episode.issue == 'Mitigate' %}
-                <img class="img-fluid" src="{{asset('assets/ui/outcome-mitigate.png')}}" />
+                <img class="img-fluid animation-pop" src="{{asset('assets/ui/outcome-mitigate.png')}}" alt="Issue de l'épisode : victoire mitigée" />
               {% elseif episode.issue == 'Lose' %}
-                <img class="img-fluid" src="{{asset('assets/ui/outcome-fail.png')}}" />
+                <img class="img-fluid animation-pop" src="{{asset('assets/ui/outcome-fail.png')}}" alt="Issue de l'épisode : défaite" />
               {% endif %}
             </div>
           {% endif %}
 
           {% if episode_ranking %}
-            <div class="d-flex justify-content-center">
+            {% set crown_delay = 300 + episode_ranking|length * 120 %}
+            <div class="d-flex justify-content-center animate-on-view">
               <div class="list-group list-group-flush">
                 {% set mvp = false %}
                 {% if episode.issue is not empty and episode.issue == 'Win' %}
@@ -142,16 +144,16 @@
                     {% set scale = 'scale-sm-80' %}
                   {% endif %}
 
-                  <a class="list-group-item d-flex align-items-center hover-zoom bg-transparent ranking {{scale|default('')}}" href="{{path('characters_profile',{id:character.id})}}">
-                    <img class="img-96 mr-4 rounded-circle" src="{{ asset(character.icon|default(NA_PERSO_PORTRAIT)) }}" alt="Portrait du Personnage" title="Voir le profil de {{character.firstName}}"/>
+                  <a class="list-group-item d-flex align-items-center hover-zoom bg-transparent ranking animation-enter {{scale|default('')}}" style="--i: {{ loop.index }}; --stagger: 120ms; --delay: 300ms;" href="{{path('characters_profile',{id:character.id})}}">
+                    <img class="img-96 mr-4 rounded-circle" src="{{ asset(character.icon|default(NA_PERSO_PORTRAIT)) }}" alt="Portrait de {{ character.firstName }}" title="Voir le profil de {{character.firstName}}"/>
                     <div class="relative inlineblock mr-4">
-                      {% if mvp == true and rank == 1 %}<i class="crown fa-solid fa-crown fa-2xl text-primary mr-4"></i>{% endif %}
+                      {% if mvp == true and rank == 1 %}<i class="crown fa-solid fa-crown fa-2xl text-primary mr-4 animation-pop" style="--delay: {{ crown_delay }}ms;"></i>{% endif %}
                       <span class="heading-present">
                         <span class="text-strong">{{character.firstName}}</span>
                       </span>
                     </div>
                     <div class="ml-auto text-right">
-                      <span class="badge badge-pill text-large text-gray">{{ include('parts/xp-gain.html.twig', {xp: character.xp, total: character.xpWithBonus}) }}</span>
+                      <span class="badge badge-pill text-large text-body-c">{{ include('parts/xp-gain.html.twig', {xp: character.xp, total: character.xpWithBonus, sign: '+'}) }}</span>
                       {% if character.xpWithBonus > character.xp %}
                         <div class="text-regular extrabold text-flash-green-darker mt-1">{{ include('parts/xp-gain.html.twig', {xp: character.xp, total: character.xpWithBonus, format: 'total'}) }}</div>
                       {% endif %}
@@ -196,4 +198,9 @@
   </main>
 </div>
 
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script src="{{ asset('scripts/episode-carousel.js') }}"></script>
 {% endblock %}

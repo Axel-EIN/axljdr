@@ -62,7 +62,7 @@
             {% endfor %}
         </div>
 
-        <div class="characters-line pcs">
+        <div class="characters-line pcs animate-on-view">
             {% for participation in scene.participations|filter( (participation) => participation.estPj == 1)|sort( (a, b) => a.xpGagne <=> b.xpGagne)|reverse %}
                 
                 {% if participation.personnage.icone is null and participation.personnage.genre == 'F' %}
@@ -74,7 +74,7 @@
                 <div class="character-portrait-box">
 
                     {% if participation.xpGagne != 0 and participation.estMort != 1 %}
-                        <div class="d-inline-block {{ participation.personnage.joueur == app.user ? 'text-your-xp' : 'text-xp' }}">
+                        <div class="d-inline-block animation-pop {{ participation.personnage.joueur == app.user ? 'text-your-xp' : 'text-xp' }}" style="--i: {{ loop.index }}; --stagger: 120ms; --delay: 150ms;">
                             {{ include('parts/xp-gain.html.twig', {xp: participation.xpGagne, total: participation.xpEffectif, sign: '+', format: 'large'}) }}
                         </div><br/>
                     {% endif %}

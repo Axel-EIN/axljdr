@@ -4,7 +4,7 @@
 {% set hide_clan = hide_clan|default(false) %}
 {% set compact = compact|default(false) %}
 
-<article class="pr-3 pl-2 col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 {{ compact ? 'py-2' : 'py-3' }} {{ readable and (character.dead or character.missing) ? 'character-inactive' }}">
+<article class="pr-3 pl-3 pl-sm-2 col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 {{ compact ? 'py-2' : 'py-3' }} {{ readable and (character.dead or character.missing) ? 'character-inactive' }}{{ cascade_index is defined ? ' animation-pop' }}"{% if cascade_index is defined %} style="--i: {{ cascade_index }}; --stagger: {{ stagger|default('60ms') }};"{% endif %}>
 
     {% if readable %}
         <a href="{{ path('characters_profile', {id: character.id} ) }}" title="Voir le profil de {{character.prenom}}">
@@ -23,15 +23,16 @@
             <div class="card character-card text-white shadow-more {{zoom}} {{translucent}} {{hover_opaque}} relative {{ not readable ? 'locked' }}">
 
                 {% if not readable %}
-                    {{ include('parts/icon-lock.html.twig', {state: element_state(character), classes: 'in-character-card'}) }}
-                    {{ include('parts/access-hint.html.twig') }}
+                    {{ include('parts/icon-lock.html.twig', {classes: 'in-character-card reveal-on-hover'}) }}
                 {% endif %}
 
                 {% if element_fresh(character) %}
                     {{ include('parts/badge-new.html.twig', { variant: 'pin-centerleft' }) }}
                 {% endif %}
 
-                {{ include('parts/badge-catalog.html.twig', {item: character}) }}
+                {% if readable %}
+                    {{ include('parts/badge-catalog.html.twig', {item: character}) }}
+                {% endif %}
 
                 {% if readable and character.dead %}
                     <img class="absolute icon-dead-big" src="{{ asset(MORT_ICO) }}" alt="Icône est mort" />

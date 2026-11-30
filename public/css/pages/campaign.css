@@ -117,7 +117,7 @@
       text-transform: uppercase;
     }
 
-    > span {
+    > span:not(.season-bar-current) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

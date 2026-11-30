@@ -34,11 +34,9 @@
 
     {% if app.user and is_granted("ROLE_ADMIN") %}
 
-        <a class="nav-link admin-link {% if app.request.get('_route') == 'admin_user'
-                            or app.request.get('_route') == 'admin_user_create'
-                            or app.request.get('_route') == 'admin_user_edit' %}active{% endif %}" 
-                            href="{{ path('admin_user') }}">Utilisateurs</a>
-                            
+        {% set element, label = 'user', 'Utilisateurs' %}
+        {{ include('/back_office/btn-gm-tab-link.html.twig') }}
+
     {% endif %}
 
 </nav>

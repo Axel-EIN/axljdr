@@ -1,50 +1,85 @@
 .header-bg-img {
+  --banner-edge: 3.5rem;
+  --banner-ink: 18 6 4;
+  --banner-tint: var(--color-blackonyx);
+  --banner-shade: color-mix(in srgb, var(--banner-tint), black 70%);
+
+  position: relative;
+  overflow: hidden;
+  background-color: var(--banner-shade);
+  background-image:
+    linear-gradient(rgb(40 0 0 / 0.5), rgb(40 0 0 / 0.5)),
+    var(--banner-image);
   background-size: 100% auto;
   background-repeat: no-repeat;
-  overflow: hidden;
-  background-position: top;
-}
-
-@media (max-width: 1199.98px) { .header-bg-img { background-size: 150% auto; } }
-@media (max-width: 991.98px) { .header-bg-img { background-size: 200% auto; } }
-@media (max-width: 575.98px) { .header-bg-img { background-size: 250% auto; } }
-@media (max-width: 480px) { .header-bg-img { background-size: 300% auto; } }
-
-.header-bg-characters {
-  background-image:
-    linear-gradient(rgba(40,0,0,0.5),rgba(40,0,0,0.5)),
-    url('../assets/rubriques/characters.jpg');
   background-position: center;
-}
+  mask-image: linear-gradient(#000, #000), url('../assets/ui/banner-edge.svg');
+  mask-size: 100% calc(100% - var(--banner-edge) + 2px), calc(var(--banner-edge) * 14) var(--banner-edge);
+  mask-position: top, bottom;
+  mask-repeat: no-repeat, repeat-x;
 
-.header-bg-world {
-  background-image:
-    linear-gradient(rgb(40,0,0,0.5),rgb(40,0,0,0.5)),
-    url('../assets/rubriques/world.jpg');
-  background-position: center;
-}
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
 
-.header-bg-news {
-  background-image:
-    linear-gradient(rgb(40,0,0,0.5),rgb(40,0,0,0.5)),
-    url('../assets/rubriques/world.jpg');
-  background-position: center;
-}
+  &::before {
+    z-index: 0;
+    background:
+      url('../assets/ui/banner-wash-left.webp') left top / min(20%, 15rem) 100% no-repeat,
+      url('../assets/ui/banner-wash-right.webp') right top / min(14%, 11rem) 100% no-repeat,
+      radial-gradient(ellipse 75% 70% at 50% 45%, transparent 50%, rgb(var(--banner-ink) / 0.55) 100%),
+      linear-gradient(rgb(var(--banner-ink) / 0.45), transparent 18%, transparent 62%, rgb(var(--banner-ink) / 0.7));
+    opacity: 0.9;
+  }
 
-.header-bg-rules {
-  background-image:
-    linear-gradient(rgb(40,0,0,0.5),rgb(40,0,0,0.5)),
-    url('../assets/rubriques/rules.jpg');
-  background-position: center;
+  &::after {
+    z-index: 1;
+    background-image: url('../assets/ui/banner-grain.webp');
+    background-size: 384px;
+    mix-blend-mode: soft-light;
+    opacity: 0.6;
+  }
+
+  &.header-bg-characters {
+    --banner-image: url('../assets/rubriques/characters.jpg');
+    --banner-tint: var(--color-banner-characters);
+  }
+
+  &.header-bg-world,
+  &.header-bg-news {
+    --banner-image: url('../assets/rubriques/world.jpg');
+    --banner-tint: var(--color-banner-world);
+  }
+
+  &.header-bg-rules {
+    --banner-image: url('../assets/rubriques/rules.jpg');
+    --banner-tint: var(--color-banner-rules);
+  }
+
+  @media (max-width: 1199.98px) { background-size: 150% auto; }
+  @media (max-width: 991.98px) { background-size: 200% auto; }
+  @media (max-width: 575.98px) {
+    --banner-edge: 2.25rem;
+
+    background-size: 250% auto;
+  }
+  @media (max-width: 480px) { background-size: 300% auto; }
 }
 
 .header {
+  --header-padding: 0.5rem;
+  --header-raise: 3.75rem;
+
   position: relative;
   color: var(--color-white);
   text-align: center;
   margin-bottom: 0;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+  padding-top: var(--header-padding);
+  padding-bottom: var(--header-padding);
 
   &:not(.header-episode) {
     min-height: 60vh;
@@ -52,7 +87,20 @@
     @media (max-width: 991.98px) { min-height: 40vh; }
   }
 
-  &:has(.chapter-intro) { min-height: 0; }
+  &.header-chapter {
+    min-height: 35.5rem;
+
+    @media (max-width: 991.98px) { min-height: 25.5rem; }
+    @media (max-width: 575.98px) { min-height: 23rem; }
+
+    .chapter-body { margin-block: auto; }
+  }
+
+  &.raised {
+    padding-bottom: calc(var(--header-padding) + var(--header-raise));
+
+    @media (max-width: 991.98px) { padding-bottom: var(--header-padding); }
+  }
 
   &.veiled {
     --veil-extend: 14rem;

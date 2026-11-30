@@ -3,8 +3,10 @@
 #banner-icon-clan {
     position: absolute;
     z-index: 3;
-    right: 2rem;
+    right: 1rem;
     top: 2rem;
+
+    @media (max-width: 991.98px) { display: none; }
 }
 
 #text-zone {
@@ -19,8 +21,8 @@
     @media (min-width: 992px) {
         position: absolute;
         z-index: 2;
-        right: 0;
-        bottom: 0;
+        right: -3rem;
+        bottom: var(--card-image-bottom, 0px);
         width: 83.33%;
         grid-template-columns: repeat(3, 1fr);
         padding: 0 0 1rem;
@@ -41,10 +43,6 @@
 
         .text-xp { text-shadow: none; }
     }
-}
-
-@media (max-width: 991.98px) {
-    #banner-icon-clan { display: none; }
 }
 
 .technique-special {
@@ -75,6 +73,7 @@
 }
 
 .tech-rank {
+    color: color-mix(in srgb, var(--clan-color, var(--color-primary)), black 55%);
     text-align: center;
 
     @media (max-width: 991.98px) {

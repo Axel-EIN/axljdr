@@ -2,36 +2,40 @@
 
 {% if app.request.get('tab') is defined and app.request.get('subtab') != 'FLÈCHE' and app.request.get('tab') != 'ARMURE' %}
 
-    <div id="effects-reminder" class="col-12 library-row">
+    <div class="col-12 p-0">
+        <div id="effects-reminder" class="card card-body">
+            <div class="row">
 
-        <div class="col-4 m-0 p-1 pr-2">
-            <span class="label-amerigo">Taille</span>
-            <ul>
-                <li>PETITE : Dissimulable</li>
-                <li>GRANDE : +5 ND Attaque en environement exigus</li>
-            </ul>
+                <div class="col-4 m-0 p-1 pr-2">
+                    <span class="label-amerigo">Taille</span>
+                    <ul>
+                        <li>PETITE : Dissimulable</li>
+                        <li>GRANDE : +5 ND Attaque en environnement exigu</li>
+                    </ul>
+                </div>
+
+                <div class="col-4 m-0 p-1 pl-3">
+                    <span class="label-amerigo">Poids</span>
+                    <ul>
+                        <li>LEGERE : +5 Initiative</li>
+                        <li>LOURDE : -5 Initiative</li>
+                    </ul>
+                </div>
+
+                <div class="col-4 m-0 p-1 pr-2">
+                    <span class="label-amerigo">Taille + Poids</span>
+                    <ul>
+                        <li>GRANDE + LOURDE : Maniement à 2 mains obligatoire</li>
+                    </ul>
+                </div>
+
+            </div>
         </div>
-
-        <div class="col-4 m-0 p-1 pl-3">
-            <span class="label-amerigo">Poids</span>
-            <ul>
-                <li>LEGERE : +5 Initiative</li>
-                <li>LOURDE : -5 Initiative</li>
-            </ul>
-        </div>
-
-        <div class="col-4 m-0 p-1 pr-2">
-            <span class="label-amerigo">Taille + Poids</span>
-            <ul>
-                <li>GRANDE + LOURDE : Maniement à 2 mains obligatoire</li>
-            </ul>
-        </div>
-
     </div>
 
 {% endif %}
 
-    <div class="col-12 list-heading-short relative">
+    <div class="col-12 list-heading short relative">
         {% if is_gm() %}
             {% set action, entity, redirect, position, color, size = 'create', 'object', 'library&libraryID=' ~ library.id ~ '&tab=' ~ app.request.get('tab'), 'topright-overflow', 'link-gm', 'btn-icon-small' %}
             {{ include('/btns/btn-icon.html.twig') }}

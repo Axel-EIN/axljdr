@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   overflow: hidden;
-  background-color: var(--color-whitefog);
+  background-color: rgb(from var(--color-paperink) r g b / 8%);
   user-select: none;
 
   .image-viewer-picture {

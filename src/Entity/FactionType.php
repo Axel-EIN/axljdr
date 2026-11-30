@@ -19,10 +19,10 @@ final class FactionType
     ];
 
     public const GROUPS = [
-        self::MAJEUR => 'Clans Majeurs',
-        self::MINEUR => 'Clans Mineurs',
-        self::NON_ALIGNE => 'Non alignés et autres',
-        self::ENNEMI => 'Ennemis',
+        self::MAJEUR => 'Les Clans Majeurs',
+        self::MINEUR => 'Les Clans Mineurs',
+        self::NON_ALIGNE => 'Les Non-Alignés et autres',
+        self::ENNEMI => 'Les Ennemis',
     ];
 
     public const INTROS = [

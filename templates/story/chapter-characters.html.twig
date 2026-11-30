@@ -2,8 +2,9 @@
 {% set pc_ids, pcs, npc_ids, npcs = [], [], [], [] %}
 {% set location_ids, chapter_locations = [], [] %}
 {% set mode = mode|default('characters') %}
+{% set in_episode = episode is defined %}
 
-{% for listed_episode in episode is defined ? [episode] : chapter.episodes %}
+{% for listed_episode in in_episode ? [episode] : chapter.episodes %}
   {% for scene in listed_episode.scenes %}
     {% for participation in mode == 'characters' ? scene.participations : [] %}
       {% set character = participation.personnage %}
@@ -15,14 +16,15 @@
         {% set npcs = npcs|merge([character]) %}
       {% endif %}
     {% endfor %}
-    {% if mode == 'locations' and scene.lieu is not null and scene.lieu.id not in location_ids and element_listed(scene.lieu) %}
+    {% if mode == 'locations' and scene.lieu is not null and scene.lieu.id not in location_ids and element_listed(scene.lieu, true) %}
       {% set location_ids = location_ids|merge([scene.lieu.id]) %}
       {% set chapter_locations = chapter_locations|merge([scene.lieu]) %}
     {% endif %}
   {% endfor %}
 {% endfor %}
 
-{% set view_class = episode is defined ? ' episode-view' : ' chapter-view' %}
+{% set view_class = in_episode ? ' episode-view' : ' chapter-view' %}
+{% set base_rows = in_episode ? 3 : 4 %}
 
 {% if chapter_locations|length > 0 %}
   <div class="chapter-locations">
@@ -41,14 +43,16 @@
   {% if group.characters|length > 0 %}
     <div class="chapter-characters {{ group.key }}{{ view_class }}">
       <div class="group-label {{ group.key == 'npcs' ? 'npcs' : '' }}">{{ group.label }}</div>
-      <div class="chapter-portraits-grid">
+      {% set columns = (group.characters|length / base_rows)|round(0, 'ceil') %}
+      <div class="chapter-portraits-grid" style="--rows: {{ (group.characters|length / columns)|round(0, 'ceil') }};">
+        {% set offset = group.key == 'npcs' ? pcs|length : 0 %}
         {% for character in group.characters %}
           {% set fallback = NA_PERSO_PORTRAIT %}
           {% if character.icone is null and character.genre == 'F' %}{% set fallback = attribute(_context, 'NA_PERSO_PORTRAIT_F')|default(NA_PERSO_PORTRAIT) %}
           {% elseif character.icone is null and character.genre == 'M' %}{% set fallback = attribute(_context, 'NA_PERSO_PORTRAIT_M')|default(NA_PERSO_PORTRAIT) %}
           {% endif %}
-          <a class="chapter-portrait-link" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.prenom }}">
-            <img class="chapter-portrait{{ view_class }}{% if episode is defined %} in-episode{% endif %}"
+          <a class="chapter-portrait-link{% if in_episode %} animation-pop{% endif %}" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.prenom }}"{% if in_episode %} style="--i: {{ offset + loop.index }}; --stagger: 60ms;"{% endif %}>
+            <img class="chapter-portrait{{ view_class }}{% if in_episode %} in-episode{% endif %}"
                  src="{{ asset(character.icone|default(fallback)) }}" alt="Portrait de {{ character.prenom }}" />
             {% set state = element_state(character) %}
             {% if is_gm() or (state == 'discovered' and character.manualUnlock) %}

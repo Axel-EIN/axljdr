@@ -26,7 +26,7 @@
     {% else %}
 
         <div class="col-12 col-lg-9">
-            <h4 class="text-primarydark">{{ group_titles[major] }}</h4>
+            <h3 class="heading-amerigo category-section-sub-heading">{{ group_titles[major] }}</h3>
             <p class="faction-intro">{{ intros[major] }}</p>
             {{ include('/parts/picture-grid.html.twig', {
                 catalog: true,
@@ -38,7 +38,7 @@
 
         <div class="col-12 col-lg-3 border-left mt-4 mt-lg-0">
             {% for type, clans in factions|filter((clans, type) => type not in [major, minor] and clans is not empty) %}
-                <h4 class="text-primarydark text-center">{{ group_titles[type] }}</h4>
+                <h3 class="heading-amerigo category-section-sub-heading justify-content-center text-center">{{ group_titles[type] }}</h3>
                 <p class="faction-intro">{{ intros[type] }}</p>
                 {{ include('/parts/picture-grid.html.twig', {
                     catalog: true,
@@ -52,7 +52,7 @@
 
         {% if factions[minor] is not empty %}
             <div class="col-12">
-                <h4 class="text-primarydark mt-4">{{ group_titles[minor] }}</h4>
+                <h3 class="heading-amerigo category-section-sub-heading">{{ group_titles[minor] }}</h3>
                 <p class="faction-intro">{{ intros[minor] }}</p>
                 {{ include('/parts/picture-grid.html.twig', {
                     catalog: true,

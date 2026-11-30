@@ -16,7 +16,7 @@
         {% set npcs = npcs|merge([character]) %}
       {% endif %}
     {% endfor %}
-    {% if mode == 'locations' and scene.lieu is not null and scene.lieu.id not in location_ids and element_listed(scene.lieu, true) %}
+    {% if mode == 'locations' and episode_visible(listed_episode) and scene.lieu is not null and scene.lieu.id not in location_ids and element_listed(scene.lieu, true) %}
       {% set location_ids = location_ids|merge([scene.lieu.id]) %}
       {% set chapter_locations = chapter_locations|merge([scene.lieu]) %}
     {% endif %}

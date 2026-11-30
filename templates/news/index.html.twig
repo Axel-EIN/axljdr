@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{asset('css/components/picture-grid.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/episode-card.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/map.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/components/xp-bar.css')}}" />
     <link rel="stylesheet" href="{{asset('css/pages/news.css')}}" />
 {% endblock %}
 
@@ -16,7 +17,7 @@
     {% set episode_preset = image_preset('landscape720') %}
 
     <div class="col-12 col-lg-7">
-        <div class="card card-body session-card on-image{{ image_bright(chapter_image) ? ' bright' }}"
+        <div class="card card-body session-card illustrated on-image{{ image_bright(chapter_image) ? ' bright' }}"
             {% if chapter %}style="--chapter-color: {{ chapter.couleur }}; --chapter-image: url('{{ asset(chapter_image) }}');"{% endif %}>
 
             {% if last_episode %}
@@ -39,48 +40,42 @@
                     {% endif %}
                 </div>
 
+                {% set session_grid = {reveal_session: true, badge_hover: true, badge_new: false, cascade: true} %}
                 <div class="session-groups">
                     <div class="session-pair">
                         <div class="session-group">
                             <h3 class="label-amerigo news-subtitle text-white mt-4">Lieux</h3>
-                            {{ include('/parts/picture-grid.html.twig', {
+                            {{ include('/parts/picture-grid.html.twig', session_grid|merge({
                                 items: session_locations,
-                                reveal_session: true,
-                                badge_hover: true,
                                 variant: 'icon',
                                 na_image: NA_LIEU_ICO,
                                 per_row: 2,
                                 limit: 4,
                                 empty_message: 'Aucun lieu visité',
-                            }) }}
+                            })) }}
                         </div>
 
                         <div class="session-group">
                             <h3 class="label-amerigo news-subtitle text-white mt-4">Rencontres</h3>
-                            {{ include('/parts/picture-grid.html.twig', {
+                            {{ include('/parts/picture-grid.html.twig', session_grid|merge({
                                 items: session_characters,
-                                reveal_session: true,
-                                badge_hover: true,
                                 variant: 'portrait',
                                 per_row: 4,
                                 fresh_first: true,
                                 empty_message: 'Aucun personnage rencontré',
-                                hint_block: true,
-                            }) }}
+                            })) }}
                         </div>
                     </div>
 
                     <div class="session-group">
                         <h3 class="label-amerigo news-subtitle text-white mt-4">Objets</h3>
-                        {{ include('/parts/picture-grid.html.twig', {
+                        {{ include('/parts/picture-grid.html.twig', session_grid|merge({
                             items: session_objects,
                             field: 'icon',
-                            reveal_session: true,
-                            badge_hover: true,
                             variant: 'rule',
                             per_row: {desktop: 4, tablet: 4, mobile: 3},
                             empty_message: 'Aucun objet découvert',
-                        }) }}
+                        })) }}
                     </div>
 
                     {% if session_previous is not empty %}
@@ -121,6 +116,8 @@
                             <span>Saison {{ season.numero }}</span>
                         </a>
 
+                        <i class="session-links-separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+
                         <a class="session-link" href="{{ path('story_season', {id: season.id}) }}#read-head-ch-id{{ chapter.id }}">
                             <img src="{{ asset(STORY_CHAPTER_ICO) }}" alt="Icône de chapitre" />
                             <span class="session-link-label">Chapitre {{ chapter.numero }} {{ include('story/chapter-badge.html.twig', {chapter, variant: 'compact'}) }} — {{ chapter.titre }}</span>
@@ -141,13 +138,13 @@
                 <div class="character-status">
                     <div class="status-head">
                         <h3 class="status-name font-present text-white">{{ my_character.nomComplet }}</h3>
-                        <span class="badge-rank-{{ my_summary.rank }} large">RANG {{ my_summary.rank }}</span>
+                        <span class="badge-rank-{{ my_summary.rank }} large animation-pop" style="--delay: 450ms;">RANG {{ my_summary.rank }}</span>
                     </div>
                     {% set wound_levels = constant('App\\Entity\\FichePersonnage::NIVEAUX_BLESSURE')|keys %}
                     {% if my_summary.maxHp %}
                         <div class="status-hp-bar">
                             {% for level in wound_levels %}
-                                <span class="filled" title="{{ level }}"></span>
+                                <span class="filled animation-light-on" style="--i: {{ loop.index }};" title="{{ level }}"></span>
                             {% endfor %}
                         </div>
                     {% endif %}
@@ -232,9 +229,9 @@
                 {% endfor %}
             </div>
         {% else %}
-            <div class="card card-body ranking-card">
-                <h3 class="label-amerigo news-subtitle">Classement Général</h3>
-                {{ include('/news/ranking.html.twig', {items: general_ranking, size: 'large'}) }}
+            <div class="card card-body ranking-card illustrated">
+                <h3 class="label-amerigo news-subtitle">Progression</h3>
+                {{ include('/news/ranking.html.twig', {items: general_ranking, size: 'large', bar_class: 'on-dark'}) }}
             </div>
         {% endif %}
 
@@ -252,8 +249,9 @@
                     group_image ? "--group-image: url('" ~ asset(group_image) ~ "')",
                     group_color ? '--group-color: ' ~ group_color,
                     group.gap is defined ? '--gap: ' ~ group.gap,
+                    '--columns: ' ~ group.columns,
                 ]|filter(rule => rule)|join('; ') %}
-                <div class="card card-body news-group{{ group.large|default(false) ? ' large' }}{{ group_image ? ' illustrated' }}"{% if group_style %} style="{{ group_style }}"{% endif %}>
+                <div class="card card-body news-group{{ group_image ? ' illustrated' }}"{% if group_style %} style="{{ group_style }}"{% endif %}>
                     <div class="news-group-head">
                         <h3 class="label-amerigo news-subtitle">{% if group.icon is defined %}<i class="{{ group.icon_style|default('fa-solid') }} {{ group.icon }}" aria-hidden="true"></i> {% endif %}{{ group.title }}</h3>
                         {% if group.link.segments is defined %}
@@ -273,48 +271,39 @@
                             </a>
                         {% endif %}
                     </div>
-                    {% embed 'parts/picture-scroller.html.twig' with {scroller_class: 'outside'} %}
-                        {% block track %}
-                            <div class="news-pages scroller-track">
-                                {% for page in group.pages %}
-                                    <div class="news-sections">
-                                        {% for section in page %}
-                                            <div class="news-section" style="--span: {{ section.max }}">
-                                                {% if section.title is defined %}<h4 class="news-qualifier">{{ section.title }}</h4>{% endif %}
-                                                {{ include('/parts/picture-grid.html.twig', {
-                                                    items: section.elements,
-                                                    keep_order: true,
-                                                    reveal_hidden: true,
-                                                    badge_hover: true,
-                                                    variant: section.variant|default(group.variant|default('landscape')),
-                                                    field: group.field|default(null),
-                                                    hint_block: true,
-                                                    hint_above: true,
-                                                    per_row: group.perRow ?? (group.large|default(false) ? {desktop: section.max, tablet: 5, mobile: 3} : section.max),
-                                                    mark_players: group.characters|default(false),
-                                                    label_soft: group_image is not null and group.variant|default(null) != 'portrait',
-                                                    wrapper: 'compact',
-                                                }) }}
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                {% endfor %}
+                    <div class="news-sections">
+                        {% for section in group.sections %}
+                            <div class="news-section" style="--span: {{ section.max }}">
+                                {% if section.title is defined %}<h4 class="news-qualifier">{{ section.title }}</h4>{% endif %}
+                                {{ include('/parts/picture-grid.html.twig', {
+                                    items: section.elements,
+                                    keep_order: true,
+                                    reveal_hidden: true,
+                                    badge_hover: true,
+                                    portrait_label: true,
+                                    variant: section.variant|default(group.variant|default('landscape')),
+                                    field: group.field|default(null),
+                                    per_row: section.perRow,
+                                    mark_players: group.characters|default(false),
+                                    label_soft: group_image is not null,
+                                    wrapper: 'compact',
+                                }) }}
                             </div>
-                        {% endblock %}
-                    {% endembed %}
+                        {% endfor %}
+                    </div>
                 </div>
             {% endfor %}
 
             {% set secrets_locked = not my_character and not is_gm() %}
 
             {% if groups is empty and not secrets_locked %}
-                <div class="card card-body news-group large">
+                <div class="card card-body news-group">
                     <span class="text-muted font-italic">Aucune nouveauté pour l'instant.</span>
                 </div>
             {% endif %}
 
             {% if secrets_locked %}
-                <div class="news-group{{ secrets_large ? ' large' }} locked">
+                <div class="news-group locked">
                     <div class="news-lock-line">
                         <img class="news-lock animation-float" src="{{ asset(LOCKED_ICO) }}" alt="Cadenas" />
                     </div>

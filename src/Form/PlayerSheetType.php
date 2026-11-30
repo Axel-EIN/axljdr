@@ -7,6 +7,7 @@ use App\Entity\Competence;
 use App\Entity\FichePersonnage;
 use App\Entity\Objet;
 use App\Entity\Sort;
+use App\Service\SheetRules;
 use App\Service\Visibility;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -177,7 +178,7 @@ class PlayerSheetType extends AbstractType
         $valueOptions = [
             'placeholder' => '—',
             'required' => false,
-            'choices' => array_combine(range(1, 10), range(1, 10)),
+            'choices' => array_combine(range(1, SheetRules::MAX_RANK), range(1, SheetRules::MAX_RANK)),
         ];
 
         for ($i = 1; $i <= 20; $i++) {

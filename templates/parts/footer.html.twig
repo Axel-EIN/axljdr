@@ -1,42 +1,54 @@
 <footer class="site-footer">
+    <div class="site-footer-scene" aria-hidden="true"></div>
+
     <div class="site-footer-main">
         <div class="container">
-            <div class="row">
-                <div class="col-12 col-lg-5 site-footer-brand">
-                    <a href="{{ path('news') }}"><img src="{{ asset(LOGO) }}" alt="Logo AXL-JDR" /></a>
-                    <p>{{ site_name }}</p>
-                </div>
+            <a class="site-footer-brand animate-on-view" href="{{ path('news') }}" title="Retour à l'Accueil">
+                {{ include('parts/brand-emblem.html.twig', {size: 'lg'}) }}
+            </a>
 
-                <nav class="col-6 col-lg-3 ml-lg-auto" aria-label="Rubriques du site">
-                    <h5>Explorer</h5>
-                    <ul>
-                        <li><a href="{{ path('news') }}">Accueil</a></li>
-                        <li><a href="{{ path('story') }}">L'Aventure</a></li>
-                        <li><a href="{{ path('characters') }}">Personnages</a></li>
-                        <li><a href="{{ path('world') }}">L'Univers</a></li>
-                        <li><a href="{{ path('rules') }}">Les Règles</a></li>
-                        <li><a href="{{ path('map') }}">La Carte</a></li>
-                    </ul>
-                </nav>
+            <nav class="site-footer-column" aria-labelledby="site-footer-plan">
+                <h2 id="site-footer-plan">Plan du site</h2>
+                <ul class="split">
+                    <li><a href="{{ path('news') }}">Accueil</a></li>
+                    <li><a href="{{ path('story') }}">Aventure</a></li>
+                    <li><a href="{{ path('characters') }}">Personnages</a></li>
+                    <li><a href="{{ path('world') }}">Univers</a></li>
+                    <li><a href="{{ path('rules') }}">Règles</a></li>
+                    <li><a href="{{ path('map') }}">Carte</a></li>
+                </ul>
+            </nav>
 
-                <nav class="col-6 col-lg-3" aria-label="Informations">
-                    <h5>Informations</h5>
-                    <ul>
-                        <li><a href="{{ path('contact') }}">Contact</a></li>
-                        <li><a href="{{ path('about') }}">À propos</a></li>
-                        <li><a href="{{ path('terms') }}">CGU</a></li>
-                        <li><a href="{{ path('privacy_policy') }}">Politique de confidentialité</a></li>
-                        <li><a href="{{ path('legal_notice') }}">Mentions légales</a></li>
-                    </ul>
-                </nav>
-            </div>
+            <nav class="site-footer-column" aria-labelledby="site-footer-info">
+                <h2 id="site-footer-info">Informations</h2>
+                <ul>
+                    <li><a href="{{ path('contact') }}">Contact</a></li>
+                    <li><a href="{{ path('about') }}">À propos</a></li>
+                    <li><a href="{{ path('terms') }}">CGU</a></li>
+                    <li><a href="{{ path('privacy_policy') }}">Politique de confidentialité</a></li>
+                    <li><a href="{{ path('legal_notice') }}">Mentions légales</a></li>
+                </ul>
+            </nav>
+
+            <section class="site-footer-column" aria-labelledby="site-footer-bushido">
+                <h2 id="site-footer-bushido">Le Bushido</h2>
+                <ul class="tenets">
+                    {% for tenet in [['義', 'Honnêteté'], ['仁', 'Compassion'], ['礼', 'Courtoisie'], ['勇', 'Courage'], ['名誉', 'Honneur'], ['誠', 'Sincérité'], ['忠義', 'Devoir']] %}
+                        <li><span class="tenet-kanji" aria-hidden="true">{{ tenet[0] }}</span>{{ tenet[1] }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
         </div>
     </div>
 
-    <div class="site-footer-bottom">
+    <div class="site-footer-legal">
         <div class="container">
-            <small>&copy;&nbsp;{{ 'now'|date('Y') }} · Site réalisé par AXL Design</small>
-            <a href="#"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Haut de page</a>
+            <small>&copy;&nbsp;{{ 'now'|date('Y') }} AXL-JDR — Une campagne de jeu de rôle · Site réalisé par AXL Design</small>
+
+            <a class="site-footer-top" href="#">
+                <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                Haut de page
+            </a>
         </div>
     </div>
 </footer>

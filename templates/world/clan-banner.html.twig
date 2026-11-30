@@ -59,11 +59,11 @@
 
         </div>
 
-        <nav class="col-12 relative" style="z-index: 3; border-bottom: 4px solid {{clan.couleur}}">
+        <nav class="col-12 relative" style="--banner-color: {{clan.couleur}}">
 
             <div class="d-none d-lg-flex justify-content-center">
                 {% for other_clan in all_clans %}
-                    <a class="text-white py-2 px-3" {% if other_clan.id == clan.id %}style="background-color: {{clan.couleur}}"{% endif %}
+                    <a class="text-white py-2 px-3{% if other_clan.id == clan.id %} banner-nav-current{% endif %}"
                     href="{{ path('world_clan', { id: other_clan.id, '_fragment' : 'element-banner' } ) }}">
                         <span class="bold">{{other_clan.nom|upper}}</span>
                     </a>
@@ -71,8 +71,7 @@
             </div>
 
             <div class="dropdown d-lg-none text-center">
-                <a  class="banner-nav-toggle chevron-toggle text-white py-2 px-3 d-inline-flex align-items-center"
-                    style="background-color: {{clan.couleur}}"
+                <a  class="banner-nav-toggle banner-nav-current chevron-toggle text-white py-2 px-3 d-inline-flex align-items-center"
                     data-toggle="dropdown" href="#" role="button"
                     aria-expanded="false" aria-label="Choisir un autre clan">
                     <span class="bold">{{clan.nom|upper}}</span>

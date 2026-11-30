@@ -75,7 +75,7 @@ class XpRanker
     {
         $skills = [];
 
-        for ($i = 1; $i <= 20; $i++) {
+        for ($i = 1; $i <= FichePersonnage::SKILL_SLOTS; $i++) {
             $skills[$i] = [
                 'rank' => $this->skillRankCost($sheet, $i),
                 'specialisations' => $this->specialisationsCost($sheet, $i),
@@ -132,7 +132,7 @@ class XpRanker
     {
         $total = 0;
 
-        for ($i = 1; $i <= 20; $i++) {
+        for ($i = 1; $i <= FichePersonnage::SKILL_SLOTS; $i++) {
             $total += $this->skillRankCost($sheet, $i) + $this->specialisationsCost($sheet, $i);
         }
 

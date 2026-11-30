@@ -121,7 +121,7 @@
       .card-text {
         font-size: var(--fontsize-normal);
         line-height: var(--leading-base);
-        color: var(--color-gray);
+        color: var(--color-graycloud);
         font-weight: normal;
         margin-bottom: 0.5rem;
       }

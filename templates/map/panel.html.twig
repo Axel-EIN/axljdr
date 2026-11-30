@@ -20,9 +20,12 @@
 
   {% if readable %}
     <div class="map-panel-details">
-      {% if element.clan %}
+      {% if element.clan and element_listed(element.clan) %}
         <img class="img-24" src="{{ asset(image_small(element.clan.mon|default(NA_MON))) }}" alt="" />
         <span>{{ element.clan.nom }}</span>
+      {% elseif element.clan %}
+        <img class="img-24" src="{{ asset(image_small(NA_MON)) }}" alt="" />
+        <span>Faction inconnue</span>
       {% endif %}
       {% if type %}<span>{{ type }}</span>{% endif %}
     </div>
@@ -53,7 +56,7 @@
           {% set last_scene = entry.lines|first.scene %}
           <li>
             <a href="{{ path('story_episode', {id: entry.episode.id, '_fragment': 'scn' ~ last_scene.numero}) }}">
-              <span class="text-muted">#{{ entry.episode.numeroSaison }}</span>
+              <span class="map-panel-history-number">#{{ entry.episode.numeroSaison }}</span>
               {{ last_scene.titre }}
             </a>
           </li>

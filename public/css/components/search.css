@@ -20,6 +20,18 @@
 
         &::placeholder { color: var(--color-white50); }
 
+        &::-webkit-search-cancel-button {
+            appearance: none;
+            width: 0.75rem;
+            height: 0.75rem;
+            background-color: currentColor;
+            mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M1 1l10 10M11 1L1 11' stroke='black' stroke-width='2'/></svg>") center / contain no-repeat;
+            opacity: 0.6;
+            cursor: pointer;
+
+            &:hover { opacity: 1; }
+        }
+
         &:focus {
             outline: none;
             border-color: var(--color-primary);
@@ -54,12 +66,6 @@
         .search-suggestion-empty { color: var(--color-white50); }
     }
 
-    &.mobile {
-        padding-bottom: 0.75rem;
-
-        .search-bar-input { width: 100%; }
-    }
-
     &.in-header {
         flex: 1;
 
@@ -89,7 +95,7 @@
                 align-items: center;
                 gap: 0.35rem;
                 margin-top: 0.25rem;
-                color: var(--color-white50);
+                color: var(--color-white70);
                 font-size: var(--fontsize-mini);
                 letter-spacing: 0.05em;
                 text-transform: uppercase;

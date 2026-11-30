@@ -1,6 +1,7 @@
 {% extends 'element.html.twig' %}
 
 {% set name = ENTITY_LABELS[entity]|default('Élément') ~ ' à découvrir' %}
+{% set tab_title = name %}
 
 {% block element_content %}
 
@@ -26,13 +27,14 @@
     <div class="card card-page">
 
       <div class="relative">
-        <img class="icon-lock" src="{{ asset(LOCKED_ICO) }}" alt="Cadenas" title="À débloquer !" />
         {{ include('/parts/card-top-image.html.twig', {
           image: placeholders[entity]|default(NA_1610),
           na_image: NA_1610,
           alt: name,
           img_class: 'crop-169 grayscale',
           title: name,
+          state: 'locked',
+          state_title: 'À débloquer !',
         }) }}
       </div>
 

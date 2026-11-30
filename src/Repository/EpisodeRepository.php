@@ -45,9 +45,15 @@ class EpisodeRepository extends ServiceEntityRepository
         ;
     }
 
-    public function findLastPublished(int $limit): array
+    public function findLastPublished(int $limit, bool $playedOnly = false): array
     {
-        return self::onlyPublished($this->createQueryBuilder('e'), 'e')
+        $qb = self::onlyPublished($this->createQueryBuilder('e'), 'e');
+
+        if ($playedOnly) {
+            $qb->andWhere('e.scenes IS NOT EMPTY');
+        }
+
+        return $qb
             ->orderBy('e.numeroSaison', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()

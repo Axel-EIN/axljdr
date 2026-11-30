@@ -14,13 +14,15 @@
 }
 
 .text-rank {
-    color: white;
+    color: var(--color-stamp);
     padding: 0.25rem 0.5rem;
     border-radius: 1rem;
     font-weight: bold;
     min-width: 24px;
     font-size: var(--fontsize-base);
     text-align: center;
+
+    &.bg-black { color: var(--color-white); }
 
     &.reduced {
         padding: 0.1rem 0.4rem;

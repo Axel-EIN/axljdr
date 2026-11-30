@@ -181,7 +181,7 @@ class PlayerSheetType extends AbstractType
             'choices' => array_combine(range(1, SheetRules::MAX_RANK), range(1, SheetRules::MAX_RANK)),
         ];
 
-        for ($i = 1; $i <= 20; $i++) {
+        for ($i = 1; $i <= FichePersonnage::SKILL_SLOTS; $i++) {
             $builder
                 ->add('competence' . $i, EntityType::class, $skillOptions)
                 ->add('valeur' . $i, ChoiceType::class, $valueOptions)

@@ -17,6 +17,8 @@ use App\Entity\Sort;
  */
 class FichePersonnage
 {
+    public const SKILL_SLOTS = 20;
+
     public const PV_INDEMNE_PAR_TERRE = 5;
     public const PV_BLESSURE_PAR_TERRE = 2;
     public const NIVEAUX_BLESSURE = [
@@ -518,7 +520,7 @@ class FichePersonnage
 
     public function getTerre(): int
     {
-        return min($this->attributEffectif('constitution'), $this->attributEffectif('volonte'));
+        return min(array_map([$this, 'attributEffectif'], Ring::TRAITS['terre']));
     }
 
     public function getPvMax(): int

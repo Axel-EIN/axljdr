@@ -9,25 +9,30 @@
 {% block title %}L'Aventure Saison {{ season.numero }} {{ parent() }}{% endblock %}
 {% block body %}
 
-<section class="season-bar container-fluid" style="background-color: {{ season.couleur }}">
+<section class="season-bar" style="--season-color: {{ season.couleur }}">
     <div class="container">
         {{ include('/parts/flash-messages.html.twig') }}
-        <a class="btn-quaternary-style text-white50{{ previous_season is empty ? ' invisible' : '' }}"
+        <a class="season-bar-link prev{{ previous_season is empty ? ' invisible' : '' }}"
            {% if previous_season is not empty %}href="{{ path('story_season', {id: previous_season.id}) }}" title="Voir saison précédente"{% endif %}>
-            <span class="text-small"><i class="fa-solid fa-caret-left"></i><span class="d-none d-lg-inline"> Saison Précédente</span></span>
+            <i class="fa-solid fa-caret-left"></i>
+            <span class="season-bar-link-label">Saison {{ previous_season.numero ?? '' }}</span>
         </a>
 
-        <h1 class="h1-season">
-            {% if next_season is empty %}
-                SAISON {{ season.numero }} en cours
-            {% else %}
-                SAISON {{ season.numero }} - {{ season.titre|upper }}
-            {% endif %}
+        <h1 class="season-bar-title">
+            <span class="season-bar-name">
+                <small>Saison {{ season.numero }}</small>
+                {% if next_season is empty %}
+                    <span class="season-bar-current">En cours</span>
+                {% else %}
+                    <span>{{ season.titre }}</span>
+                {% endif %}
+            </span>
         </h1>
 
-        <a class="btn-quaternary-style text-white50{{ next_season is empty ? ' invisible' : '' }}"
+        <a class="season-bar-link next{{ next_season is empty ? ' invisible' : '' }}"
            {% if next_season is not empty %}href="{{ path('story_season', {id: next_season.id}) }}" title="Voir saison suivante"{% endif %}>
-            <span class="text-small"><span class="d-none d-lg-inline">Saison Suivante </span><i class="fa-solid fa-caret-right"></i></span>
+            <span class="season-bar-link-label">Saison {{ next_season.numero ?? '' }}</span>
+            <i class="fa-solid fa-caret-right"></i>
         </a>
     </div>
 </section>
@@ -36,10 +41,10 @@
 
     {% set color, entity, parent, parentID, redirect = 'text-white50', 'chapter', 'season', season.id, 'story' %}
     {% for chapter in season.chapitres|reverse %}
-        {{ include('/story/chapter-detail.html.twig', {lazy: not loop.first}) }}
+        {{ include('/story/chapter-detail.html.twig', {lazy: not loop.first, last: loop.last}) }}
     {% else %}
 
-        <section class="chapter-backdrop banner" style="--chapter-color: #400000">
+        <section class="chapter-backdrop banner extended" style="--chapter-color: #400000">
             <img class="chapter-backdrop-image zoomed centered" src="{{ asset(NA_169) }}" alt="" />
             <div class="container">
                 <div class="header header-chapter d-flex flex-column justify-content-end" >

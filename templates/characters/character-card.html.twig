@@ -40,7 +40,7 @@
                     <i class="absolute icon-missing-big fas fa-circle-question" title="Disparu"></i>
                 {% endif %}
 
-                {% if character.clan and not hide_clan %}
+                {% if character.clan and not hide_clan and element_listed(character.clan) %}
                     <img class="absolute corner-badge {{grayscale}} {{tint}}" src="{{ asset(image_small(character.clan.mon|default(NA_MON))) }}" alt="Mon d'un clan"/>
                 {% endif %}
 

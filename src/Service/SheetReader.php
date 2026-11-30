@@ -71,7 +71,7 @@ class SheetReader
     {
         $skills = [];
 
-        for ($i = 1; $i <= 20; $i++) {
+        for ($i = 1; $i <= FichePersonnage::SKILL_SLOTS; $i++) {
             $skill = $sheet->{'getCompetence' . $i}();
 
             if ($skill === null) {

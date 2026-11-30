@@ -22,11 +22,11 @@
 
         </div>
 
-        <nav class="col-12 relative" style="z-index: 3; border-bottom: 4px solid {{character_class.couleur}}">
+        <nav class="col-12 relative" style="--banner-color: {{character_class.couleur}}">
 
             <div class="d-none d-lg-flex justify-content-center">
                 {% for other_class in classes %}
-                    <a class="text-white py-2 px-3" {% if other_class.id == character_class.id %}style="background-color: {{character_class.couleur}}"{% endif %}
+                    <a class="text-white py-2 px-3{% if other_class.id == character_class.id %} banner-nav-current{% endif %}"
                     href="{{ path('rules_class', { id: other_class.id, '_fragment' : 'element-banner' } ) }}">
                         <span class="bold">{{other_class.nom|upper}}</span>
                     </a>
@@ -34,8 +34,7 @@
             </div>
 
             <div class="dropdown d-lg-none text-center">
-                <a  class="banner-nav-toggle chevron-toggle text-white py-2 px-3 d-inline-flex align-items-center"
-                    style="background-color: {{character_class.couleur}}"
+                <a  class="banner-nav-toggle banner-nav-current chevron-toggle text-white py-2 px-3 d-inline-flex align-items-center"
                     data-toggle="dropdown" href="#" role="button"
                     aria-expanded="false" aria-label="Choisir une autre classe">
                     <span class="bold">{{character_class.nom|upper}}</span>

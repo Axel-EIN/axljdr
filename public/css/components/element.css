@@ -54,6 +54,8 @@
       margin-top: 1rem;
       margin-bottom: 0;
     }
+
+    @media (max-width: 575.98px) { margin-top: 0; }
   }
 
   &:has(.card-top-title) > .container > section {
@@ -71,8 +73,6 @@
         }
       }
     }
-
-    @media (max-width: 575.98px) { margin-top: 0; }
   }
 
   .card-page .gradient-after-down:not(.gradient-desktop)::after {

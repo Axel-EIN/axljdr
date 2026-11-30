@@ -1,0 +1,276 @@
+.banner-scene {
+  --reveal-delay: 150ms;
+  --reveal-duration: 2s;
+  --ink-delay: 1100ms;
+  --ink-step: 110ms;
+  --word-pause: 180ms;
+  --title-done: calc(var(--ink-delay) + var(--letters, 14) * var(--ink-step) + var(--words, 1) * var(--word-pause) + 0.5s);
+
+  position: relative;
+  isolation: isolate;
+
+  > .container {
+    position: relative;
+    z-index: 3;
+  }
+
+  .banner-reveal {
+    --delay: var(--reveal-delay);
+    --ink-duration: var(--reveal-duration);
+
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    backdrop-filter: blur(2.5rem) brightness(0.6);
+    pointer-events: none;
+  }
+
+  .banner-mist {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+    animation: animation-fade 3s ease-out calc(var(--reveal-delay) + var(--reveal-duration)) both;
+
+    .mist-layer {
+      --mist-tile: calc(var(--mist-height) * var(--mist-ratio));
+
+      position: absolute;
+      left: 0;
+      bottom: var(--mist-bottom);
+      width: calc(100cqw + var(--mist-tile));
+      height: var(--mist-height);
+      background-image: var(--mist-image);
+      background-size: var(--mist-tile) 100%;
+      background-repeat: repeat-x;
+      opacity: calc(var(--mist-opacity) * 0.3);
+      will-change: translate, transform, opacity;
+      animation:
+        banner-mist-drift var(--mist-duration) linear infinite,
+        banner-mist-sway var(--mist-sway-duration) ease-in-out var(--mist-sway-delay, 0s) infinite alternate,
+        banner-mist-pulse var(--mist-pulse-duration) ease-in-out var(--mist-pulse-delay, 0s) infinite;
+
+      &.far {
+        --mist-image: url('../../assets/ui/banner-mist-far.webp');
+        --mist-height: 55cqh;
+        --mist-bottom: 30cqh;
+        --mist-ratio: 4;
+        --mist-opacity: 0.24;
+        --mist-duration: 60s;
+        --mist-sway: 1.5cqh;
+        --mist-sway-duration: 17s;
+        --mist-pulse-duration: 41s;
+        --mist-pulse-delay: -2s;
+      }
+
+      &.mid {
+        --mist-image: url('../../assets/ui/banner-mist-mid.webp');
+        --mist-height: 60cqh;
+        --mist-bottom: 10cqh;
+        --mist-ratio: 4;
+        --mist-opacity: 0.3;
+        --mist-duration: 38s;
+        --mist-sway: 2.5cqh;
+        --mist-sway-duration: 13s;
+        --mist-sway-delay: -5s;
+        --mist-pulse-duration: 29s;
+        --mist-pulse-delay: -4s;
+      }
+
+      &.near {
+        --mist-image: url('../../assets/ui/banner-mist-near.webp');
+        --mist-height: 70cqh;
+        --mist-bottom: -12cqh;
+        --mist-ratio: 3.5;
+        --mist-opacity: 0.36;
+        --mist-duration: 22s;
+        --mist-sway: 3.5cqh;
+        --mist-sway-duration: 11s;
+        --mist-sway-delay: -8s;
+        --mist-pulse-duration: 23s;
+        --mist-pulse-delay: -8s;
+      }
+
+      @media (prefers-reduced-motion: reduce) { animation: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+  }
+
+  .banner-petals {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+
+    .banner-petal {
+      --petal-gradient: linear-gradient(135deg, #ffe4ec, #f4a6c0 70%, #e2819f);
+
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--size, 12px);
+      height: calc(var(--size, 12px) * 0.75);
+      border-radius: 100% 0 55% 50% / 55% 0 100% 50%;
+      background: var(--petal-gradient);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+      opacity: 0;
+      will-change: transform, opacity;
+
+      &.vivid { --petal-gradient: linear-gradient(135deg, #ffd0e0, #f27aa6 65%, #d94a7f); }
+
+      &.crimson { --petal-gradient: linear-gradient(135deg, #ff9aa8, #e0344f 60%, #a8122d); }
+
+      &.blurred {
+        filter: blur(var(--blur, 2px));
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) { display: none; }
+  }
+
+  .banner-quotes {
+    position: absolute;
+    top: var(--quote-top);
+    right: var(--title-end, 15px);
+    display: grid;
+    max-width: 32rem;
+    text-align: right;
+    pointer-events: none;
+
+    .banner-quote {
+      grid-area: 1 / 1;
+      align-self: start;
+      margin: 0;
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: rgb(255 255 255 / 0.85);
+      text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+      opacity: 0;
+      translate: 0 0.4rem;
+      transition: opacity 1.6s ease, translate 1.6s ease;
+
+      &.active {
+        opacity: 1;
+        translate: 0 0;
+      }
+
+      p { margin: 0; }
+
+      .banner-quote-line {
+        display: block;
+        text-wrap: balance;
+      }
+
+      .banner-quote-author {
+        display: block;
+        margin-top: 0.35rem;
+        font-size: 0.85rem;
+        font-style: normal;
+        letter-spacing: 0.08em;
+        color: rgb(255 255 255 / 0.6);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        translate: none;
+        transition: none;
+      }
+    }
+
+    @media (max-width: 1199.98px) { display: none; }
+  }
+
+  .banner-horizon { clip-path: inset(-2em -2em -0.5rem -2em); }
+
+  .banner-up {
+    animation: banner-rise 1.8s cubic-bezier(0.3, 0.5, 0.25, 1) calc(var(--title-done) + 1.1s) backwards;
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+  }
+
+  hr {
+    transform-origin: center;
+    animation: banner-divider-grow 1.8s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--title-done) - 300ms) backwards;
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+  }
+
+  &.ink-pending h1 { animation: banner-title-fallback 0s 3s backwards; }
+
+  .ink-word { white-space: nowrap; }
+
+  .ink-letter {
+    --stroke: 0.5s;
+    --stroke-delay: calc(var(--ink-delay) + var(--i) * var(--ink-step) + var(--w, 0) * var(--word-pause));
+    --letter-scale: 1.45;
+
+    display: inline-block;
+    margin: -0.15em;
+    padding: 0.15em;
+    transform-origin: 50% 55%;
+    mask-image: url('../../assets/ui/brush-reveal-lr.webp');
+    mask-size: 1000% 300%;
+    mask-repeat: no-repeat;
+    animation:
+      ink-reveal-x calc(var(--stroke) / 3) steps(10, jump-none) var(--stroke-delay) 3 both,
+      ink-reveal-y var(--stroke) steps(3, jump-none) var(--stroke-delay) both,
+      banner-letter-grow var(--stroke) ease-in-out var(--stroke-delay) both;
+
+    &.stroke-tb { mask-image: url('../../assets/ui/brush-reveal-tb.webp'); }
+  }
+}
+
+@keyframes banner-mist-drift {
+  from { translate: calc(-1 * var(--mist-tile)) 0; }
+}
+
+@keyframes banner-mist-sway {
+  from { transform: translateY(calc(-1 * var(--mist-sway))); }
+
+  to { transform: translateY(var(--mist-sway)); }
+}
+
+@keyframes banner-mist-pulse {
+  0%,
+  42%,
+  92%,
+  100% { opacity: 0; }
+
+  12%,
+  55%,
+  80% { opacity: calc(var(--mist-opacity) * 0.3); }
+
+  30% { opacity: calc(var(--mist-opacity) * 0.25); }
+
+  68% { opacity: var(--mist-opacity); }
+}
+
+@keyframes banner-rise {
+  from {
+    translate: 0 calc(100% + 0.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes banner-divider-grow {
+  from {
+    scale: 0 1;
+    opacity: 0;
+  }
+}
+
+@keyframes banner-letter-grow {
+  0%,
+  100% { scale: 1; }
+
+  30% { scale: var(--letter-scale); }
+}
+
+@keyframes banner-title-fallback {
+  from { visibility: hidden; }
+}

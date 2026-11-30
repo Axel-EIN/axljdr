@@ -1,14 +1,18 @@
-{% set listed = episode.chapitreParent.episodes|filter(e => e.id == episode.id or episode_visible(e) or element_state(e) == 'locked') %}
-{% set count = listed|length %}
-{% set current_index = 0 %}
+{% set listed = [] %}
 {% set locked_ids = [] %}
-{% for listed_episode in listed %}
-  {% if listed_episode.id == episode.id %}
-    {% set current_index = loop.index %}
-  {% elseif not episode_visible(listed_episode) %}
-    {% set locked_ids = locked_ids|merge([listed_episode.id]) %}
+{% set current_index = 0 %}
+{% for chapter_episode in episode.chapitreParent.episodes %}
+  {% if chapter_episode.id == episode.id %}
+    {% set listed = listed|merge([chapter_episode]) %}
+    {% set current_index = listed|length %}
+  {% elseif element_listed(chapter_episode) %}
+    {% set listed = listed|merge([chapter_episode]) %}
+    {% if not episode_visible(chapter_episode) %}
+      {% set locked_ids = locked_ids|merge([chapter_episode.id]) %}
+    {% endif %}
   {% endif %}
 {% endfor %}
+{% set count = listed|length %}
 <nav class="episodes-line" aria-label="Épisodes du chapitre {{ episode.chapitreParent.numero }}">
   <p class="level-count">Chapitre {{ episode.chapitreParent.numero }} · {{ count }} épisode{{ count > 1 ? 's' }}</p>
   <div class="level-stage">
@@ -19,17 +23,18 @@
       {% for listed_episode in listed %}
         {% set current = listed_episode.id == episode.id %}
         {% set locked = listed_episode.id in locked_ids %}
+        {% set listed_title = locked ? 'Épisode à découvrir' : listed_episode.titre %}
         <li class="level-card animation-pop{{ current ? ' current selected' }}{{ locked ? ' locked' }}"
             data-number="Épisode {{ listed_episode.numero }} · #{{ listed_episode.numeroSaison }}"
-            data-title="{{ listed_episode.titre }}"
+            data-title="{{ listed_title }}"
             style="--i: {{ (loop.index - current_index)|abs }}; --stagger: 90ms;">
           <a class="level-link"
              {% if locked %}tabindex="-1" aria-disabled="true"{% else %}href="{{ path('story_episode', {id: listed_episode.id, '_fragment': 'read-head'}) }}"{% endif %}
              {% if current %}aria-current="page"{% endif %}>
-            <img src="{{ asset(image_small(listed_episode.image|default(NA_SESSION))) }}" loading="lazy" alt="" />
+            <img src="{{ asset(image_small(locked ? NA_SESSION : listed_episode.image|default(NA_SESSION))) }}" loading="lazy" alt="" />
             <span class="level-number" aria-hidden="true"><span class="level-number-hash">#</span>{{ listed_episode.numeroSaison }}</span>
             {% if locked %}{{ include('parts/icon-lock.html.twig', {classes: 'reveal-on-hover'}) }}{% endif %}
-            <span class="sr-only">Épisode {{ listed_episode.numero }}{{ locked ? ', verrouillé' }} : {{ listed_episode.titre }}</span>
+            <span class="sr-only">Épisode {{ listed_episode.numero }}{{ locked ? ', verrouillé' }} : {{ listed_title }}</span>
           </a>
         </li>
       {% endfor %}

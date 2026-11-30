@@ -7,12 +7,16 @@
 .item {
     padding: 0.5rem 1rem;
     color: var(--color-strong);
+    background-color: var(--color-surface);
+    background-image: var(--card-paper-texture);
     border-top-right-radius: 0;
     border-top-left-radius: 1rem;
     border-bottom-right-radius: 1rem;
     border-bottom-left-radius: 0;
-    &:hover {
+
+    &:not(.locked):hover {
         background-color: var(--accent-lightest);
+        background-image: none;
         color: var(--color-strong);
     }
 
@@ -20,14 +24,13 @@
         cursor: default;
         color: var(--color-alternate);
 
-        &:hover { background-color: var(--color-surface); }
-
         .item-name { color: var(--color-alternate); }
     }
 
     &.targeted,
     &.targeted:hover {
         background-color: var(--accent-lightest);
+        background-image: none;
     }
 
     &.AIR {
@@ -40,11 +43,15 @@
 .item-no-hover {
     padding: 0.5rem 1rem;
     color: var(--color-strong);
+    background-color: var(--color-surface);
+    background-image: var(--card-paper-texture);
 }
 
 .library-row {
     display: flex;
     flex-wrap: wrap;
+
+    label { color: var(--color-paperink); }
 }
 
 .list-heading {
@@ -53,24 +60,32 @@
     align-items: center;
     margin: 0;
     padding: 0.5rem 1rem;
+    color: var(--color-paperink);
+
+    > div {
+        text-align: center;
+        padding: 0 .5rem;
+        margin: 0;
+    }
+
+    &.short {
+        border-radius: 0.5rem 0.5rem 0 0;
+        color: var(--color-fade);
+        background-color: var(--color-blacktar);
+        font-size: var(--fontsize-small);
+        font-weight: bold;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+
+        > div .text-mini {
+            font-weight: normal;
+            letter-spacing: 0;
+            text-transform: none;
+            opacity: 0.7;
+        }
+    }
 }
 
-.list-heading-short {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    margin: 0;
-    padding: 0.25rem 1rem;
-    border-radius: 1rem;
-    color: var(--color-white);
-    background-color: var(--color-gray);
-}
-
-.list-heading > div, .list-heading-short > div {
-    text-align: center;
-    padding: 0 .5rem;
-    margin: 0;
-}
 
 .item-line {
     display: flex;
@@ -89,15 +104,11 @@
 }
 
 #effects-reminder {
-    color: var(--color-strong);
-    border-radius: 1rem;
-    background-color: var(--accent-lightest);
-    padding: 1rem;
-    margin-left: 0;
-    margin-right: 0;
     margin-bottom: 1.5rem;
-    margin-top: 0;
-    border: 1px solid #00000020;
+    padding: 1rem 1.5rem;
+    color: var(--color-strong);
+
+    > .row { margin: 0; }
 }
 
 .xp-cost {

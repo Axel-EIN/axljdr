@@ -1,0 +1,12 @@
+{% set variant = size|default(false) ? ' ' ~ size : '' %}
+<span class="brand-emblem{{ variant }}">
+  <span class="ink-spinner once dark fill" aria-hidden="true"></span>
+  <span class="brand-emblem-shine" aria-hidden="true"></span>
+  <img src="{{ asset(LOGO) }}" alt="Logo AXL-JDR" />
+  <span class="brand-emblem-jdr" aria-hidden="true">JDR</span>
+</span>
+<span class="brand-emblem-name{{ variant }}{{ name_from|default(false) ? ' d-none d-' ~ name_from ~ '-flex' }}" aria-hidden="true">
+  <span>Legend</span>
+  <span class="brand-emblem-name-of">of the</span>
+  <span>Five Rings</span>
+</span>

@@ -9,7 +9,7 @@
 
 {% if control_panel and not compact %}
   <div class="control-panel-bar {{ control_panel.variant }}">
-    <a href="{{ path('back_office') }}">
+    <a class="ink-underline" href="{{ path('back_office') }}">
       <i class="fas {{ control_panel.icon }}" aria-hidden="true"></i>
       {{ control_panel.label }}
     </a>
@@ -38,7 +38,7 @@
 
       <div class="nav-mobile-menu dropdown{{ compact ? '' : ' d-lg-none' }}">
         <button
-          class="nav-link chevron-toggle{% if active_section %} active{% endif %}" type="button"
+          class="nav-link ink-underline chevron-toggle{% if active_section %} active{% endif %}" type="button"
           data-toggle="dropdown" aria-expanded="false"
         >
           {{ active_section.label|default('Menu') }}
@@ -59,7 +59,7 @@
           {% set active = section.route == active_route %}
           <li>
             <a  href="{{ path(section.route) }}"
-                class="nav-link{% if active %} active{% endif %}"
+                class="nav-link ink-underline{% if active %} active{% endif %}"
                 {% if active %}aria-current="page"{% endif %}
             >
               {{ section.label }}

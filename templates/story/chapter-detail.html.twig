@@ -1,7 +1,7 @@
 {% set chapter_image = chapter.image|default(NA_CHAPITRE) %}
 {% set extended = last ?? false %}
 {% set image_end = extended ? image_bottom_color(chapter_image) : null %}
-<section id="read-head-ch-id{{ chapter.id }}" class="chapter-backdrop banner{{ extended ? ' extended' }}" style="--chapter-color: {{ chapter.couleur }}{{ image_end ? '; --image-end: ' ~ image_end }}">
+<section id="read-head-ch-id{{ chapter.id }}" class="chapter-backdrop banner{{ extended ? ' extended' }}" style="{{ include('story/chapter-color-style.html.twig', {color: chapter.couleur, image_end: image_end}) }}">
 
   <img class="chapter-backdrop-image zoomed{{ image_bright(chapter_image) ? ' bright' }}" src="{{ asset(chapter_image) }}" {% if lazy ?? true %}loading="lazy"{% endif %} alt="" />
 

@@ -38,7 +38,7 @@
         flex-direction: column;
         color: var(--color-white);
         font-size: var(--fontsize-small);
-        text-shadow: var(--shadow-text);
+        text-shadow: 0 0 0.25rem rgb(0 0 0 / 0.9), 0 1px 2px rgb(0 0 0 / 0.9), var(--shadow-text);
         white-space: nowrap;
         padding-top: 3rem;
         padding-left: 2rem;

@@ -1,11 +1,11 @@
 {% set total = total|default(xp) %}
 {% set bonus = total > xp ? '×' ~ constant('App\\Entity\\Participation::XP_BONUS_MULTIPLIER') : null %}
 {%- if format|default('short') == 'short' -%}
-  {{ sign|default('') }}{{ xp }}&nbsp;xp{% if bonus %}&nbsp;{{ bonus }}{% endif %}
+  {{ sign|default('') }}{{ xp }}&nbsp;XP{% if bonus %}&nbsp;{{ bonus }}{% endif %}
 {%- elseif format == 'medium' -%}
-  {{ sign|default('') }}{{ xp }}&nbsp;xp{% if bonus %} (Total avec bonus&nbsp;{{ bonus }} = {{ sign|default('') }}{{ total }}&nbsp;xp){% endif %}
+  {{ sign|default('') }}{{ xp }}&nbsp;XP{% if bonus %} (Total avec bonus&nbsp;{{ bonus }} = {{ sign|default('') }}{{ total }}&nbsp;XP){% endif %}
 {%- elseif format == 'large' -%}
   <span class="bold text-medium">{{ sign|default('') }}{{ xp }}</span> <span class="text-small">XP{% if bonus %}&nbsp;{{ bonus }}{% endif %}</span>
 {%- elseif bonus -%}
-  Total avec bonus&nbsp;{{ bonus }} : {{ total }}&nbsp;xp
+  Total avec bonus&nbsp;{{ bonus }} : {{ total }}&nbsp;XP
 {%- endif -%}

@@ -1,0 +1,94 @@
+.brand-emblem {
+    --brand-emblem-size: 3.5rem;
+
+    position: relative;
+    display: grid;
+    flex: none;
+    width: var(--brand-emblem-size);
+    aspect-ratio: 1;
+
+    > * { grid-area: 1 / 1; }
+
+    img {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .brand-emblem-shine {
+        position: absolute;
+        inset: -3.333%;
+        background: conic-gradient(from var(--brand-emblem-shine), transparent, color-mix(in srgb, var(--color-primary), var(--color-white) 20%) 30deg, transparent 75deg);
+        mask:
+            url('../../assets/ui/ink-spinner-enso.webp') 100% 100% / 600% 400% no-repeat,
+            url('../../assets/ui/logo-axljdr.png') center / 93.75% no-repeat,
+            radial-gradient(closest-side, transparent 72%, #000 80%);
+        mask-composite: add, intersect;
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+        animation: brand-emblem-shine 9s ease-in-out 1.8s infinite;
+
+        @media (prefers-reduced-motion: reduce) { animation: none; }
+    }
+
+    .brand-emblem-jdr {
+        position: absolute;
+        top: 75%;
+        left: 30%;
+        z-index: 1;
+        color: var(--color-primary);
+        font-family: "Barlow";
+        font-size: calc(var(--brand-emblem-size) * 0.17);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.12em;
+        text-shadow: 0 0 0.2em rgb(0 0 0 / 0.9), 0 0 0.05em rgb(0 0 0);
+    }
+
+    &.sm {
+        @media (min-width: 992px) { --brand-emblem-size: 3rem; }
+    }
+
+    &.lg { --brand-emblem-size: 3.75rem; }
+
+    @media (max-width: 991.98px) { --brand-emblem-size: 2.75rem; }
+}
+
+.brand-emblem-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.22em;
+    padding: 0.1em 0;
+    font-family: "Amerigo";
+    font-size: 1.05rem;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    text-shadow: 0 0 0.75rem rgb(0 0 0 / 0.8);
+
+    .brand-emblem-name-of {
+        color: var(--color-graycloud);
+        font-size: 0.68em;
+        letter-spacing: 0.24em;
+    }
+
+    &.sm { font-size: 0.95rem; }
+
+    &.lg { font-size: 1.25rem; }
+}
+
+@property --brand-emblem-shine {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes brand-emblem-shine {
+    0% { opacity: 0; --brand-emblem-shine: 0deg; }
+    6% { opacity: 1; }
+    28% { opacity: 1; }
+    34% { opacity: 0; --brand-emblem-shine: 360deg; }
+    100% { opacity: 0; --brand-emblem-shine: 360deg; }
+}

@@ -33,8 +33,7 @@
 
                     <div>
                         <h2 class="heading-cardtitle">Trait bonus</h2>
-                        {% set labels = {'constitution':'Constitution','volonte':'Volonté','reflexes':'Réflexes','intuition':'Intuition','agilite':'Agilité','intelligence':'Intelligence','forceStat':'Force','perception':'Perception','vide':'Vide'} %}
-                        <span class="text-zone-blur text-xp text-big">{{ dojo.bonusStatNom ? (labels[dojo.bonusStatNom] ?? dojo.bonusStatNom) ~ ' +1' : '—' }}</span>
+                        <span class="text-zone-blur text-xp text-big">{{ dojo.bonusStatNom ? trait_label(dojo.bonusStatNom) ~ ' +1' : '—' }}</span>
                     </div>
 
                     <div>
@@ -60,14 +59,14 @@
 
     <div class="col-12 col-lg-8 card-stack">
 
-        <div class="card card-body">
+        <div class="card card-body"{% if clan %} style="--clan-color: {{ clan.couleur }}"{% endif %}>
             <h2 class="heading-cardtitle">Techniques</h2>
             <hr>
 
             {% for i in 1..5 %}
                 {% if attribute(dojo, 'tech' ~ i ~ 'Nom') is not empty %}
                     <div class="technique" id="technique-{{ i }}">
-                        <div class="tech-rank"{% if clan %} style="color: {{ clan.couleur }}"{% endif %}>
+                        <div class="tech-rank">
                             <span class="bold">Rang</span><br/>
                             <span class="number-skillrank-effect skill-rank-number">{{ i }}</span>
                         </div>

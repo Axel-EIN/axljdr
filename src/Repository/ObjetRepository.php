@@ -18,6 +18,8 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ObjetRepository extends ServiceEntityRepository
 {
+    private const BARE_HANDS = 'Mains Nues / Corps';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Objet::class);
@@ -28,6 +30,11 @@ class ObjetRepository extends ServiceEntityRepository
             ->select('count(o.id)')
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    public function findBareHands(): ?Objet
+    {
+        return $this->findOneBy(['nom' => self::BARE_HANDS]);
     }
 
     public function findAll()

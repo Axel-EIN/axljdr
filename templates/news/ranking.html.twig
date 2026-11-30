@@ -1,13 +1,12 @@
 {% set mine = mine|default([]) %}
+{% set gained = gained|default(false) %}
+{% set on_dark = gained or bar_class|default('') == 'on-dark' %}
 
-<div class="ranking-list">
-  {% set previous_xp, rank = null, 0 %}
+<div class="ranking-list{{ gained ? ' flush' }}">
   {% for character in items %}
-    {% if previous_xp != character.xp %}{% set rank = loop.index %}{% endif %}
-    {% set previous_xp = character.xp %}
+    {% set progress = character.progress|default(null) %}
 
-    <a class="ranking-line" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.firstName }}">
-      {% if not gained|default(false) %}<span class="ranking-rank">{{ rank }}</span>{% endif %}
+    <a class="ranking-line{{ on_dark ? ' on-dark' }}{{ gained ? ' flush' }}" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.firstName }}">
       <span class="portrait-slot">
         <img class="character-portrait {{ size|default('medium') }} outlined {{ character.id in mine ? '' : 'player' }} {{ (character.dead ?? false) ? 'effect-dead' }}"
              src="{{ asset(character.icon|default(NA_PERSO_PORTRAIT)) }}"
@@ -21,11 +20,12 @@
         {% if character.player and character.player.displayName %}
           <span class="character-player">({{ character.player.displayName }})</span>
         {% endif %}
+        {% if progress %}{{ include('parts/xp-bar.html.twig', {progress, xp: character.xp, classes: bar_class|default('')}) }}{% endif %}
       </div>
-      {% if gained|default(false) %}
-        <span class="ranking-gain {{ character.id in mine ? 'text-your-xp' : 'text-xp' }}">{{ include('parts/xp-gain.html.twig', {xp: character.xp, total: character.xpWithBonus|default(character.xp), sign: '+', format: 'large'}) }}</span>
+      {% if gained %}
+        <span class="ranking-gain animation-pop {{ character.id in mine ? 'text-your-xp' : 'text-xp' }}" style="--i: {{ loop.index }}; --stagger: 120ms; --delay: 200ms;">{{ include('parts/xp-gain.html.twig', {xp: character.xp, total: character.xpWithBonus|default(character.xp), sign: '+', format: 'large'}) }}</span>
       {% else %}
-        <span class="ranking-xp">{{ include('parts/xp-gain.html.twig', {xp: character.xp, total: character.xpWithBonus|default(character.xp)}) }}</span>
+        {{ include('parts/xp-count.html.twig', {xp: character.xp, next: progress.next ?? null, classes: 'ranking-xp'}) }}
       {% endif %}
     </a>
   {% endfor %}

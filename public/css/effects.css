@@ -193,13 +193,13 @@
 .outlined {
     --outline-color: var(--flash-green);
     --outline-width: 2px;
-
-    box-shadow:
+    --outline-shadow:
         var(--outline-width) var(--outline-width) 0 var(--outline-color),
         calc(var(--outline-width) * -1) calc(var(--outline-width) * -1) 0 var(--outline-color),
         var(--outline-width) calc(var(--outline-width) * -1) 0 var(--outline-color),
-        calc(var(--outline-width) * -1) var(--outline-width) 0 var(--outline-color)
-    ;
+        calc(var(--outline-width) * -1) var(--outline-width) 0 var(--outline-color);
+
+    box-shadow: var(--outline-shadow);
 
     &.player { --outline-color: var(--color-flashblue); }
 

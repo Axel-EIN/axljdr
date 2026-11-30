@@ -8,6 +8,7 @@
 {% endblock %}
 
 {% block body %}
+  {% if record.hasParts is defined %}{{ include('rule-lore-library/reading-progress.html.twig', {record}) }}{% endif %}
   <main class="container-fluid element-page">
     <div class="container relative">
 

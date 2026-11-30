@@ -51,12 +51,15 @@ class NewsFeed
                 continue;
             }
 
+            $xp = $this->xpRanker->total($character);
+
             $ranking[] = [
                 'id' => $character->getId(),
                 'firstName' => $character->getPrenom(),
                 'icon' => $character->getIcone(),
                 'player' => $character->getJoueur(),
-                'xp' => $this->xpRanker->total($character),
+                'xp' => $xp,
+                'progress' => $this->xpRanker->rankProgress($xp),
             ];
         }
 
@@ -69,7 +72,7 @@ class NewsFeed
 
     public function lastEpisodes(int $limit): array
     {
-        return $this->episodeRepository->findLastPublished($limit);
+        return $this->episodeRepository->findLastPublished($limit, true);
     }
 
     public function episodeLocations(Episode $episode): array

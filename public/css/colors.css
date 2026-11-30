@@ -4,7 +4,7 @@
 /* ----- ROLE COLOR TOKENS ----- */
 /* ----------------------------- */
 
-    --color-surface: var(--color-white);
+    --color-surface: var(--color-paper);
     --color-background: var(--color-grayedge);
     --color-fade: var(--color-whitefog);
     --color-disabled: var(--color-graydust);
@@ -13,6 +13,7 @@
     --color-strong: var(--color-blacktar);
     --color-stamp: var(--color-blackonyx);
     --color-border-base: var(--color-grayedge);
+    --color-muted: var(--color-graygraphite);
     
     --color-link: var(--color-primarydarker);
     --color-link-hover: var(--color-primary);
@@ -32,6 +33,7 @@
     .text-body-c { color: var(--color-body); }
     .text-strong { color: var(--color-strong) }
     .text-stamp { color: var(--color-stamp) }
+    .text-muted { color: var(--color-muted) !important; }
 
     .bg-surface { background-color: var(--color-surface); }
     .bg-background { background-color: var(--color-background); }
@@ -51,13 +53,14 @@
 /* WHITES */
     --color-white25: rgb(from var(--color-white) r g b / 25%);
     --color-white50: #FFFFFF80;
+    --color-white70: rgb(from var(--color-white) r g b / 70%);
     --color-white: white;
     --color-whiteflash: #FDFAFA;
     --color-whiteflake: #F8F5F5;
     --color-whitefog: #F4F1F1;
 
-    .text-white25 { color: var(--color-white25)};
-    .text-white50 { color: var(--color-white50)};
+    .text-white25 { color: var(--color-white25); }
+    .text-white50 { color: var(--color-white50); }
     .text-white { color: var(--color-white); }
     .text-whiteflash { color: var(--color-whiteflash); }
     .text-whiteflake { color: var(--color-whiteflake); }
@@ -66,9 +69,9 @@
     .bg-white25 { background-color: var(--color-white25); }
     .bg-white50 { background-color: var(--color-white50); }
     .bg-white { background-color: var(--color-white); }
-    .bg-whiteflash { background-color: var(--color-flash); }
-    .bg-whiteflake { background-color: var(--color-flake); }
-    .bg-whitefog { background-color: var(--color-fog); }
+    .bg-whiteflash { background-color: var(--color-whiteflash); }
+    .bg-whiteflake { background-color: var(--color-whiteflake); }
+    .bg-whitefog { background-color: var(--color-whitefog); }
 
 /* BLACKS */
     --color-black25: #00000040;
@@ -77,6 +80,7 @@
     --color-blackonyx: #141111;
     --color-blackobsidian: #242121;
     --color-blacktar: #343131;
+    --color-footerink: #1c1f21;
 
     .text-black25 { color: var(--color-black25); }
     .text-black50 { color: var(--color-black50); }
@@ -105,6 +109,15 @@
     --color-graystone: #646161;
     --color-graygraphite: #545151;
     --color-grayiron: #444141;
+
+    --color-paperlight: #efe8dc;
+    --color-paper: #f3ecdf;
+    --color-paperdeep: #e2d6c2;
+    --color-paperink: #574b40;
+
+    --color-banner-characters: #7c4d45;
+    --color-banner-world: #5c656c;
+    --color-banner-rules: #a7a6ae;
 
     .text-grayedge { color: var(--color-grayedge); }
     .text-graydust { color: var(--color-graydust); }
@@ -140,6 +153,7 @@
     --color-primarydark: hsl(from var(--color-primary) h calc(s - 15) calc(l - 10));
     --color-primarydarker: hsl(from var(--color-primary) h calc(s - 20) calc(l - 15));
     --color-primarydarken: hsl(from var(--color-primary) h s calc(l - 33));
+    --color-ink-red: color-mix(in srgb, var(--color-primary) 40%, var(--color-stamp));
     --color-reddanger: #DC3545;
 
     .text-flashred { color: var(--color-flashred); }
@@ -186,6 +200,12 @@
     .bg-secondary { background-color: var(--color-secondary) !important; }
 
     a.text-secondary:hover { color: var(--color-secondarylight); }
+
+    --color-rank-1: #00e1ff;
+    --color-rank-2: #ffc400;
+    --color-rank-3: #ff6600;
+    --color-rank-4: #ff0000;
+    --color-rank-5: #e100ff;
 
 /* --- YELLOWS --- */
     --accent-lightest: #fcf8e3;
@@ -268,9 +288,9 @@
     .text-earth, .text-terre { color: var(--color-earth); }
     .text-earthdark { color: var(--color-earthdark); }
 
-    .bg-earthlight { background-color: var(--color-eathlight); }
+    .bg-earthlight { background-color: var(--color-earthlight); }
     .bg-earth, .bg-terre { background-color: var(--color-earth); }
-    .bg-earth-dark { background-color: var(--color-earthdark); }
+    .bg-earthdark { background-color: var(--color-earthdark); }
 
 /* --- ELEMENT VOID --- */
 

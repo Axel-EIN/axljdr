@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Access;
+use App\Entity\FichePersonnage;
 use App\Entity\Personnage;
 use App\Entity\Status;
 use App\Repository\UnlockRepository;
@@ -276,7 +277,7 @@ class Visibility
         }
 
         $skills = [$sheet->getCompCombatActuelle()];
-        for ($i = 1; $i <= 20; $i++) {
+        for ($i = 1; $i <= FichePersonnage::SKILL_SLOTS; $i++) {
             $skills[] = $sheet->{'getCompetence' . $i}();
         }
 

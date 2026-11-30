@@ -14,7 +14,7 @@
     border-bottom-right-radius: 1rem;
     border-bottom-left-radius: 0;
 
-    &:not(.locked):hover {
+    &:not(.locked, .static):hover {
         background-color: var(--accent-lightest);
         background-image: none;
         color: var(--color-strong);
@@ -33,18 +33,13 @@
         background-image: none;
     }
 
+    &.static { border-radius: 0.25rem; }
+
     &.AIR {
         box-shadow:
             inset 2px 2px 0 0 var(--color-background),
             0px 0px .5rem 0 var(--color-air);
     }
-}
-
-.item-no-hover {
-    padding: 0.5rem 1rem;
-    color: var(--color-strong);
-    background-color: var(--color-surface);
-    background-image: var(--card-paper-texture);
 }
 
 .library-row {
@@ -85,7 +80,6 @@
         }
     }
 }
-
 
 .item-line {
     display: flex;

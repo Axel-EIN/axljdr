@@ -65,7 +65,7 @@ class WorldController extends AbstractController
     $i++;
     $sections[$i]['entity'] = 'lore';
     $sections[$i]['label_one'] = "un Lore";
-    $sections[$i]['titleLight'] = '';
+    $sections[$i]['titleLight'] = 'Le ';
     $sections[$i]['titleStrong'] = 'Lore';
 
     $header_classname = 'world';

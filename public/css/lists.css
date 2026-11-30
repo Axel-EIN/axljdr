@@ -17,4 +17,16 @@ ul.list-decored {
       min-width: 6rem;
     }
   }
+
+  &.no-bullet {
+    list-style: none;
+    padding-left: 0;
+
+    li { padding-left: 0; }
+  }
+
+  &.centered {
+    display: table;
+    margin: 0.75rem auto 0;
+  }
 }

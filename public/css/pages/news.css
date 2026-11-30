@@ -337,8 +337,6 @@
       url('../../assets/rubriques/characters.jpg');
 
     color: var(--color-white);
-
-    .news-subtitle { color: var(--color-white); }
   }
 
   .ranking-list {
@@ -537,8 +535,6 @@
         linear-gradient(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.2)),
         var(--group-image);
       --illustration-position: center 40%;
-
-      .news-subtitle { color: var(--color-white); }
     }
 
     &.locked {
@@ -660,6 +656,8 @@
   margin-top: 0;
   margin-bottom: 0.75rem;
   text-transform: uppercase;
+
+  .illustrated & { color: var(--color-white); }
 
   > i { margin-right: 0.25rem; }
 }

@@ -185,9 +185,63 @@
   padding: 2px 16px 16px;
   border-radius: 8px;
   width: max-content;
-  
-  &.pcs  { right: 80%; text-align: right; .chapter-portraits-grid { direction: rtl; margin-left: auto; } }
-  &.npcs { left:  80%; text-align: left;  .chapter-portraits-grid { direction: ltr; } }
+
+  &.pcs {
+    right: 80%;
+    text-align: right;
+
+    .chapter-portraits-grid {
+      direction: rtl;
+      margin-left: auto;
+    }
+  }
+
+  &.npcs {
+    left: 80%;
+    text-align: left;
+
+    .chapter-portraits-grid { direction: ltr; }
+  }
+
+  .chapter-portraits-grid {
+    display: grid;
+    grid-template-rows: repeat(var(--rows, 4), 40px);
+    grid-auto-flow: column;
+    grid-auto-columns: 40px;
+    width: fit-content;
+    margin-top: 4px;
+    gap: 6px;
+    max-width: calc(10 * 40px + 15 * 6px);
+    backdrop-filter: blur(16px);
+
+    .chapter-portrait-link {
+      position: relative;
+      display: block;
+      line-height: 0;
+
+      &:hover .chapter-portrait {
+        border-color: var(--color-primary, #fff);
+        opacity: 1;
+      }
+    }
+
+    .chapter-portrait {
+      width: 40px;
+      height: 40px;
+      opacity: 0.4;
+      background-color: var(--color-black50);
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 8px 8px 16px var(--color-black25);
+      filter: grayscale(1) brightness(0.5);
+      transition: var(--motion-hover);
+      &.chapter-view { filter: brightness(1);}
+      &.in-episode {
+        opacity: 1;
+        filter: grayscale(0);
+      }
+    }
+  }
 
   @media (max-width: 991.98px) { display: none; }
 }
@@ -196,44 +250,4 @@
   font-family: 'Present';
   color: var(--color-white70);
   text-shadow: var(--shadow-text);
-}
-
-.chapter-portraits-grid {
-  display: grid;
-  grid-template-rows: repeat(var(--rows, 4), 40px);
-  grid-auto-flow: column;
-  grid-auto-columns: 40px;
-  width: fit-content;
-  margin-top: 4px;
-  gap: 6px;
-  max-width: calc(10 * 40px + 15 * 6px);
-  backdrop-filter: blur(16px);
-
-  .chapter-portrait-link {
-    position: relative;
-    display: block;
-    line-height: 0;
-
-    &:hover .chapter-portrait {
-      border-color: var(--color-primary, #fff);
-      opacity: 1;
-    }
-  }
-
-  .chapter-portrait {
-    width: 40px;
-    height: 40px;
-    opacity: 0.4;
-    background-color: var(--color-black50);
-    object-fit: cover;
-    border-radius: 4px;
-    box-shadow: 8px 8px 16px var(--color-black25);
-    filter: grayscale(1) brightness(0.5);
-    transition: var(--motion-hover);
-    &.chapter-view { filter: brightness(1);}
-    &.in-episode {
-      opacity: 1;
-      filter: grayscale(0);
-    }
-  }
 }

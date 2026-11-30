@@ -1,0 +1,18 @@
+{% set quotes = chapter_quotes() %}
+
+{% if quotes is not empty %}
+    <div class="banner-quotes" aria-hidden="true">
+        {% for quote in quotes %}
+            <blockquote class="banner-quote">
+                <p>
+                    {% for line in quote.lines %}
+                        <span class="banner-quote-line">{{ loop.first ? '«&nbsp;'|raw }}{{ line }}{{ loop.last ? '&nbsp;»'|raw }}</span>
+                    {% endfor %}
+                </p>
+                {% if quote.author %}
+                    <span class="banner-quote-author">— {{ quote.author }}</span>
+                {% endif %}
+            </blockquote>
+        {% endfor %}
+    </div>
+{% endif %}

@@ -6,8 +6,10 @@ use App\Entity\Access;
 use App\Entity\Episode;
 use App\Entity\FactionType;
 use App\Entity\Monnaie;
+use App\Entity\Ring;
 use App\Entity\Sort;
 use App\Entity\Status;
+use App\Service\ChapterQuotes;
 use App\Service\CurrentPlayer;
 use App\Service\ElementUrl;
 use App\Service\EntityRegistry;
@@ -33,8 +35,9 @@ class AppExtension extends AbstractExtension
     private $packages;
     private $richText;
     private $partLinker;
+    private $chapterQuotes;
 
-    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker)
+    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, ChapterQuotes $chapterQuotes)
     {
         $this->visibility = $visibility;
         $this->elementUrl = $elementUrl;
@@ -45,6 +48,7 @@ class AppExtension extends AbstractExtension
         $this->packages = $packages;
         $this->richText = $richText;
         $this->partLinker = $partLinker;
+        $this->chapterQuotes = $chapterQuotes;
     }
 
     public function getFilters()
@@ -63,7 +67,7 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFunction('roll_map', [$this, 'getRollMap']),
-            new TwigFunction('element_state', [$this->visibility, 'state']),
+            new TwigFunction('element_state', [$this->visibility, 'displayState']),
             new TwigFunction('element_readable', [$this->visibility, 'isReadable']),
             new TwigFunction('element_unseen', [$this->visibility, 'isUnseen']),
             new TwigFunction('element_individual', [$this->visibility, 'isIndividuallyRevealed']),
@@ -74,6 +78,7 @@ class AppExtension extends AbstractExtension
             new TwigFunction('element_key', [EntityRegistry::class, 'keyOf']),
             new TwigFunction('element_icon', [EntityRegistry::class, 'iconOf']),
             new TwigFunction('element_label', [EntityRegistry::class, 'labelOf']),
+            new TwigFunction('chapter_quotes', [$this->chapterQuotes, 'all']),
             new TwigFunction('ring_icon', [Sort::class, 'ringIconOf']),
             new TwigFunction('element_url', [$this->elementUrl, 'of']),
             new TwigFunction('pdf_url', [$this->elementUrl, 'pdf']),
@@ -82,8 +87,11 @@ class AppExtension extends AbstractExtension
             new TwigFunction('access_label', [$this, 'accessLabel']),
             new TwigFunction('status_label', [$this, 'statusLabel']),
             new TwigFunction('faction_label', [$this, 'factionLabel']),
+            new TwigFunction('ring_label', [$this, 'ringLabel']),
+            new TwigFunction('trait_label', [$this, 'traitLabel']),
             new TwigFunction('image_bright', [$this->imageTone, 'isBright']),
             new TwigFunction('image_color', [$this->imageTone, 'color']),
+            new TwigFunction('image_bottom_color', [$this->imageTone, 'bottomColor']),
             new TwigFunction('image_small', [$this->imageNormalizer, 'reducedOrOriginal']),
             new TwigFunction('image_preset', [$this->imageNormalizer, 'getPreset']),
             new TwigFunction('image_srcset', [$this, 'imageSrcset']),
@@ -134,6 +142,16 @@ class AppExtension extends AbstractExtension
     public function factionLabel($type): string
     {
         return FactionType::LABELS[$type] ?? '';
+    }
+
+    public function ringLabel(string $ring): string
+    {
+        return Ring::LABELS[$ring] ?? $ring;
+    }
+
+    public function traitLabel(string $trait): string
+    {
+        return Ring::TRAIT_LABELS[$trait] ?? $trait;
     }
 
     public function getRollMap()

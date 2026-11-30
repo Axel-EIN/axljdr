@@ -14,16 +14,15 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class NewsController extends AbstractController
 {
-    private const THUMBNAILS = 4;
-    private const PORTRAIT_THUMBNAILS = 8;
-
-    private const PAGES = 3;
+    private const THUMBNAILS = 8;
 
     private const PARTICIPATIONS = 2;
 
     private const PREVIOUS_SESSIONS = 3;
 
     private const DISCOVERY_MARGIN = 2;
+
+    private const PER_ROW = ['tablet' => 5, 'mobile' => 3];
 
     private const DISCOVERIES = [
         ['title' => 'Personnages', 'empty' => 'Aucun personnage découvert', 'variant' => 'portrait', 'key' => 'character', 'max' => 4],
@@ -32,11 +31,12 @@ class NewsController extends AbstractController
     ];
 
     private const GROUPS = [
-        ['title' => 'Personnages', 'icon' => 'fa-users', 'image' => '/assets/rubriques/characters.jpg', 'variant' => 'portrait', 'large' => true, 'gap' => '1rem',
+        ['title' => 'Personnages', 'icon' => 'fa-users', 'image' => '/assets/rubriques/characters.jpg', 'variant' => 'portrait', 'gap' => '1rem',
             'link' => ['label' => 'Tous les personnages', 'route' => 'characters'], 'characters' => true],
-        ['title' => 'Lieux', 'icon' => 'fa-vihara', 'image' => '/assets/rubriques/world.jpg', 'variant' => 'icon', 'large' => true, 'max' => 8, 'gap' => '1rem',
+        ['title' => 'Lieux', 'icon' => 'fa-vihara', 'image' => '/assets/rubriques/world.jpg', 'variant' => 'icon', 'max' => 6, 'gap' => '1rem',
             'link' => ['label' => 'Tous les lieux', 'route' => 'world', 'params' => ['_fragment' => 'location']], 'keys' => ['location']],
-        ['title' => 'Factions', 'icon' => 'fa-flag', 'library_image' => 'object', 'variant' => 'rule', 'large' => true, 'gap' => '1rem',
+        ['title' => 'Factions', 'icon' => 'fa-flag', 'library_image' => 'object', 'variant' => 'rule', 'columns' => 6, 'gap' => '1rem',
+            'perRow' => ['tablet' => 3, 'mobile' => 3],
             'link' => ['segments' => [
                 'Tous les :',
                 ['label' => 'Factions', 'route' => 'world', 'params' => ['_fragment' => 'clan']],
@@ -44,10 +44,10 @@ class NewsController extends AbstractController
                 ['label' => 'Écoles', 'route' => 'rules', 'params' => ['_fragment' => 'class']],
             ]],
             'sections' => [
-            'factions' => ['max' => 4, 'variant' => 'emblem', 'keys' => ['clan']],
-            'schools' => ['max' => 8, 'share' => 'factions', 'keys' => ['dojo']],
+            'factions' => ['max' => 3, 'variant' => 'emblem', 'keys' => ['clan']],
+            'schools' => ['max' => 6, 'share' => 'factions', 'keys' => ['dojo']],
         ]],
-        ['title' => 'Articles', 'icon' => 'fa-readme', 'icon_style' => 'fa-brands', 'image' => '/assets/rubriques/rules.jpg', 'variant' => 'rule', 'large' => true, 'gap' => '1rem',
+        ['title' => 'Articles', 'icon' => 'fa-readme', 'icon_style' => 'fa-brands', 'image' => '/assets/rubriques/rules.jpg', 'variant' => 'rule', 'gap' => '1rem',
             'link' => ['segments' => [
                 'Tous les :',
                 ['label' => 'Lore', 'route' => 'world', 'params' => ['_fragment' => 'lore']],
@@ -55,24 +55,23 @@ class NewsController extends AbstractController
                 ['label' => 'Règles', 'route' => 'rules', 'params' => ['_fragment' => 'rule']],
             ]],
             'sections' => [
-            'articles' => ['max' => 8, 'newest' => true, 'pools' => [
+            'articles' => ['max' => 6, 'perRow' => ['desktop' => 6, 'tablet' => 3, 'mobile' => 3], 'newest' => true, 'pools' => [
                 'lore' => ['keys' => ['lore'], 'quota' => 2],
-                'archive' => ['keys' => ['archive'], 'quota' => 2],
+                'archive' => ['keys' => ['archive'], 'quota' => 1],
                 'base' => ['keys' => ['rule'], 'criteria' => ['base' => true], 'quota' => 2],
-                'annex' => ['keys' => ['rule'], 'criteria' => ['base' => false], 'quota' => 2],
+                'annex' => ['keys' => ['rule'], 'criteria' => ['base' => false], 'quota' => 1],
             ]],
         ]],
-        ['title' => 'Bibliothèques', 'icon' => 'fa-book', 'library_image' => 'spell', 'variant' => 'rule', 'large' => true,
+        ['title' => 'Bibliothèques', 'icon' => 'fa-book', 'library_image' => 'spell', 'variant' => 'rule',
             'link' => ['label' => 'Toutes les bibliothèques', 'route' => 'rules', 'params' => ['_fragment' => 'library']],
             'sections' => [
-            'library' => ['max' => 8, 'newest' => true, 'pools' => [
+            'library' => ['max' => 7, 'perRow' => ['desktop' => 7, 'tablet' => 4, 'mobile' => 4], 'newest' => true, 'pools' => [
                 'magic' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'MAGIE'], 'quota' => 1],
                 'kiho' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'KIHO'], 'quota' => 1],
                 'tattoo' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'TATOUAGE'], 'quota' => 1],
                 'maho' => ['keys' => ['spell'], 'criteria' => ['categorie' => 'MAHO'], 'quota' => 1],
                 'skill' => ['keys' => ['skill'], 'quota' => 1],
-                'advantage' => ['keys' => ['advantage'], 'criteria' => ['genre' => 'Avantage'], 'quota' => 1],
-                'disadvantage' => ['keys' => ['advantage'], 'criteria' => ['genre' => 'Désavantage'], 'quota' => 1],
+                'advantage' => ['keys' => ['advantage'], 'quota' => 1],
                 'object' => ['keys' => ['object'], 'quota' => 1],
             ]],
         ]],
@@ -101,16 +100,11 @@ class NewsController extends AbstractController
         }
 
         $sections = [
-            ['entity' => 'story', 'titleLight' => '', 'titleStrong' => 'Dernière Séance'],
-            ['entity' => 'news', 'titleLight' => '', 'titleStrong' => "Quoi de neuf\u{00A0}?"],
+            ['entity' => 'story', 'titleLight' => 'La ', 'titleStrong' => 'Dernière Séance'],
+            ['entity' => 'news', 'titleLight' => 'Les ', 'titleStrong' => 'Nouveautés'],
         ];
 
         $groups = $this->groups($newsFeed, $libraryRepository);
-
-        $column = 0;
-        foreach ($groups as $group) {
-            $column = ($group['large'] ?? false) ? 0 : 1 - $column;
-        }
 
         $mySummary = null;
         $discoveries = [];
@@ -145,10 +139,10 @@ class NewsController extends AbstractController
             'discoveries' => $discoveries,
             'participations_xp' => $participationsXp,
             'groups' => $groups,
-            'secrets_large' => $column === 0,
             'sections' => $sections,
             'header_classname' => 'news',
             'header_up' => 'Accueil',
+            'header_title_class' => 'large-small-word',
             'header_down' => 'Bienvenue à Rokugan',
             'category' => 'news',
         ] + $map);
@@ -164,60 +158,54 @@ class NewsController extends AbstractController
             }
 
             if (isset($group['sections'])) {
-                $pages = $this->groupPages($newsFeed, $group['sections']);
+                $sections = $this->groupSections($newsFeed, $group['sections']);
             } else {
-                $portrait = ($group['variant'] ?? null) === 'portrait';
-                $max = $group['max'] ?? ($portrait ? self::PORTRAIT_THUMBNAILS : self::THUMBNAILS);
+                $max = $group['max'] ?? self::THUMBNAILS;
                 $elements = ($group['characters'] ?? false)
-                    ? $newsFeed->freshPlayersThenOthers($max * self::PAGES)
-                    : $newsFeed->latestAmong($group['keys'], $max * self::PAGES, $group['criteria'] ?? []);
+                    ? $newsFeed->freshPlayersThenOthers($max)
+                    : $newsFeed->latestAmong($group['keys'], $max, $group['criteria'] ?? []);
 
-                $group['perRow'] = ['desktop' => $portrait && !($group['large'] ?? false) ? $max / 2 : $max, 'tablet' => $max / 2];
-                $pages = array_map(fn ($chunk) => [['max' => $max, 'elements' => $chunk]], array_chunk($elements, $max));
+                $perRow = ['desktop' => $max, 'tablet' => (int) ceil($max / 2)];
+                $sections = $elements === [] ? [] : [['max' => $max, 'perRow' => $perRow, 'elements' => $elements]];
             }
 
-            if (!empty($pages)) {
-                $groups[] = ['pages' => $pages] + $group;
+            $sections = array_map(fn ($section) => $section + ['perRow' => ['desktop' => $section['max']] + ($group['perRow'] ?? self::PER_ROW)], $sections);
+
+            if (!empty($sections)) {
+                $group['columns'] ??= array_sum(array_column($sections, 'max'));
+                $groups[] = ['sections' => $sections] + $group;
             }
         }
 
         return $groups;
     }
 
-    private function groupPages(NewsFeed $newsFeed, array $sections): array
+    private function groupSections(NewsFeed $newsFeed, array $sections): array
     {
-        $candidates = [];
-        foreach ($sections as $key => $section) {
-            foreach ($section['pools'] ?? [$section] as $name => $pool) {
-                $candidates[$key][$name] = $newsFeed->latestAmong($pool['keys'], $section['max'] * self::PAGES, $pool['criteria'] ?? []);
-            }
-        }
+        $order = $sections;
+        uasort($order, fn ($a, $b) => isset($a['share']) <=> isset($b['share']));
 
-        $pages = [];
-        while (count($pages) < self::PAGES && ($page = $this->pageSections($newsFeed, $sections, $candidates)) !== []) {
-            $pages[] = $page;
-        }
-
-        return $pages;
-    }
-
-    private function pageSections(NewsFeed $newsFeed, array $sections, array &$candidates): array
-    {
-        foreach ($sections as $key => $section) {
+        foreach (array_keys($order) as $key) {
+            $section = $sections[$key];
             if (isset($section['share'])) {
                 $shared = count($sections[$section['share']]['elements']);
                 $sections[$section['share']]['max'] = $shared;
                 $section['max'] -= $shared;
             }
 
-            $section['elements'] = $this->sectionElements($newsFeed, $section, $candidates[$key]);
+            $pools = [];
+            foreach ($section['pools'] ?? [$section] as $name => $pool) {
+                $pools[$name] = $newsFeed->latestAmong($pool['keys'], $section['max'], $pool['criteria'] ?? []);
+            }
+
+            $section['elements'] = $this->sectionElements($newsFeed, $section, $pools);
             $sections[$key] = $section;
         }
 
         return array_values(array_filter($sections, fn ($section) => !empty($section['elements'])));
     }
 
-    private function sectionElements(NewsFeed $newsFeed, array $section, array &$pools): array
+    private function sectionElements(NewsFeed $newsFeed, array $section, array $pools): array
     {
         if ($section['max'] <= 0) {
             return [];
@@ -244,7 +232,6 @@ class NewsController extends AbstractController
         $elements = [];
         foreach ($pools as $name => $list) {
             $elements = array_merge($elements, array_slice($list, 0, $taken[$name]));
-            $pools[$name] = array_slice($list, $taken[$name]);
         }
 
         return ($section['newest'] ?? false) ? $newsFeed->newestFirst($elements) : $elements;

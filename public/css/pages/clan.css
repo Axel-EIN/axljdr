@@ -20,6 +20,8 @@
   }
 
   .family-header {
+    .family-bonus { color: color-mix(in srgb, var(--clan-color), black 55%); }
+
     @media (max-width: 991.98px) {
       align-self: center;
     }
@@ -30,6 +32,9 @@
     flex-direction: column;
     align-items: center;
     margin-top: 1rem;
+
+    > span { color: var(--color-body); }
+
     @media (max-width: 991.98px) {
       display: none;
     }

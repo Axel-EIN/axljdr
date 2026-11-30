@@ -45,7 +45,7 @@
           <span class="object-quality quality-{{ record.quality|lower }}">{{ record.quality }}</span>
         {% endif %}
 
-        <ul class="list-decored text-left">
+        <ul class="list-decored centered text-left">
           {% for stat in stats %}
             <li><span class="label">{{ stat.label }} :</span> <span class="bold">{{ stat.value }}</span></li>
           {% endfor %}
@@ -84,17 +84,15 @@
   </div>
 
   {% if other_objects is not empty %}
-    <div class="col-12">
-      {{ include('/parts/picture-grid.html.twig', {
-        items: other_objects,
-        title: {ARME: 'Autres armes', ARMURE: 'Autres armures', PROJECTILE: 'Autres projectiles', OBJET: 'Autres objets divers'}[record.categorie]|default('Autres objets'),
-        route: 'rules_object',
-        variant: 'rule',
-        field: 'icon',
-        na_image: NA_43,
-        per_row: 6
-      }) }}
-    </div>
+    {{ include('/parts/picture-grid.html.twig', {
+      items: other_objects,
+      title: {ARME: 'Autres armes', ARMURE: 'Autres armures', PROJECTILE: 'Autres projectiles', OBJET: 'Autres objets divers'}[record.categorie]|default('Autres objets'),
+      route: 'rules_object',
+      variant: 'rule',
+      field: 'icon',
+      na_image: NA_43,
+      per_row: 6
+    }) }}
   {% endif %}
 
 {% endblock %}

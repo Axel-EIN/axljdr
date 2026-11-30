@@ -224,7 +224,7 @@ class SheetExport
             'rank' => (string) $rank,
             'exp' => (string) $this->xpRanker->total($sheet->getPersonnage()),
             'remaining' => (string) $this->xpRanker->remaining($sheet),
-            'player' => $character->getJoueur() ? $character->getJoueur()->getPseudo() : '',
+            'player' => $character->getJoueur() ? ($character->getJoueur()->getDisplayName() ?? '') : '',
         ];
 
         foreach (self::IDENTITY as $key => [$x, $y, $width]) {

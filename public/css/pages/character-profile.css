@@ -23,14 +23,6 @@
     }
 }
 
-.profile-xp-and-rank {
-    .xp-number {
-        font-size: var(--fontsize-larger);
-        color: var(--color-strong);
-        font-weight: bold;
-    }
-}
-
 .profile-maincontent {
     padding: 0 1.5rem;
 
@@ -41,7 +33,7 @@
 
 .profile-description-na {
     text-align: center;
-    color: var(--color-alternate);
+    color: var(--color-body);
     font-style: italic;
 }
 
@@ -123,6 +115,26 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border-color: var(--card-paper-border);
+            background-color: transparent;
+
+            &.profile-xp-and-rank {
+                gap: 0.75rem;
+
+                .xp-number {
+                    flex: none;
+                    font-size: var(--fontsize-medium);
+                    color: var(--color-strong);
+                    font-weight: bold;
+                    line-height: var(--leading-1);
+                    white-space: nowrap;
+
+                    .xp-next {
+                        color: var(--color-body);
+                        font-size: var(--fontsize-regular);
+                    }
+                }
+            }
 
             > .infos-link {
                 display: inline-flex;

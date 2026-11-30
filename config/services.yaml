@@ -10,26 +10,26 @@ parameters:
     mailer_sender: 'no-reply@axl-design.me'
     contact_recipient: 'axel.ein@gmail.com'
     factions:
-        - { nom: 'Imperial', titre: 'Familles Impériales' }
-        - { nom: 'Crabe', titre: 'Clan du Crabe' }
-        - { nom: 'Dragon', titre: 'Clan du Dragon' }
-        - { nom: 'Grue', titre: 'Clan de la Grue' }
-        - { nom: 'Licorne', titre: 'Clan de la Licorne' }
-        - { nom: 'Lion', titre: 'Clan du Lion' }
-        - { nom: 'Phénix', titre: 'Clan du Phénix' }
-        - { nom: 'Scorpion', titre: 'Clan du Scorpion' }
-        - { nom: 'Confrérie', titre: 'Confrérie de Shinsei' }
-        - { nom: 'Blaireau', titre: 'Clan Mineur du Blaireau' }
-        - { nom: 'Faucon', titre: 'Clan Mineur du Faucon' }
-        - { nom: 'Guêpe', titre: 'Clan Mineur de la Guêpe' }
-        - { nom: 'Libellule', titre: 'Clan Mineur de la Libellule' }
-        - { nom: 'Lièvre', titre: 'Clan Mineur du Lièvre' }
-        - { nom: 'Mante', titre: 'Clan Mineur de la Mante' }
-        - { nom: 'Mille-pattes', titre: 'Clan Mineur du Mille-pattes' }
-        - { nom: 'Moineau', titre: 'Clan Mineur du Moineau' }
-        - { nom: 'Renard', titre: 'Clan Mineur du Renard' }
-        - { nom: 'Tortue', titre: 'Clan Mineur de la Tortue' }
-        - { nom: 'Adeptes du Sang', titre: 'Adeptes du Sang' }
+        - { nom: 'Imperial', titre: 'Les Familles Impériales' }
+        - { nom: 'Crabe', titre: 'Le Clan du Crabe' }
+        - { nom: 'Dragon', titre: 'Le Clan du Dragon' }
+        - { nom: 'Grue', titre: 'Le Clan de la Grue' }
+        - { nom: 'Licorne', titre: 'Le Clan de la Licorne' }
+        - { nom: 'Lion', titre: 'Le Clan du Lion' }
+        - { nom: 'Phénix', titre: 'Le Clan du Phénix' }
+        - { nom: 'Scorpion', titre: 'Le Clan du Scorpion' }
+        - { nom: 'Confrérie', titre: 'La Confrérie de Shinsei' }
+        - { nom: 'Blaireau', titre: 'Le Clan Mineur du Blaireau' }
+        - { nom: 'Faucon', titre: 'Le Clan Mineur du Faucon' }
+        - { nom: 'Guêpe', titre: 'Le Clan Mineur de la Guêpe' }
+        - { nom: 'Libellule', titre: 'Le Clan Mineur de la Libellule' }
+        - { nom: 'Lièvre', titre: 'Le Clan Mineur du Lièvre' }
+        - { nom: 'Mante', titre: 'Le Clan Mineur de la Mante' }
+        - { nom: 'Mille-pattes', titre: 'Le Clan Mineur du Mille-pattes' }
+        - { nom: 'Moineau', titre: 'Le Clan Mineur du Moineau' }
+        - { nom: 'Renard', titre: 'Le Clan Mineur du Renard' }
+        - { nom: 'Tortue', titre: 'Le Clan Mineur de la Tortue' }
+        - { nom: 'Adeptes du Sang', titre: 'Les Adeptes du Sang' }
 
 services:
     # default configuration for services in *this* file

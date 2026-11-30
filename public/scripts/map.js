@@ -41,8 +41,13 @@
     return { x: clientX - rect.left - rect.width / 2, y: clientY - rect.top - rect.height / 2 };
   }
 
+  function minScale() {
+    if (!draggable || !mapW || !mapH) return MIN_SCALE;
+    return Math.min(MAX_SCALE, Math.max(MIN_SCALE, frame.clientWidth / mapW, frame.clientHeight / mapH));
+  }
+
   function boundScale(value) {
-    return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+    return Math.min(MAX_SCALE, Math.max(minScale(), value));
   }
 
   function nextLevel(direction) {
@@ -54,15 +59,21 @@
   }
 
   function nearestLevel() {
-    return ZOOM_LEVELS.reduce(function (best, level) {
+    const floor = minScale();
+    return ZOOM_LEVELS.filter(function (level) { return level >= floor; }).reduce(function (best, level) {
       return Math.abs(level - scale) < Math.abs(best - scale) ? level : best;
-    });
+    }, floor);
+  }
+
+  function clampAxis(value, size, frameSize) {
+    if (size <= frameSize) return -size / 2;
+    return Math.min(-frameSize / 2, Math.max(frameSize / 2 - size, value));
   }
 
   function clamp() {
     if (!draggable) return;
-    x = Math.min(0, Math.max(-mapW * scale, x));
-    y = Math.min(0, Math.max(-mapH * scale, y));
+    x = clampAxis(x, mapW * scale, frame.clientWidth);
+    y = clampAxis(y, mapH * scale, frame.clientHeight);
   }
 
   function updateMinimap() {
@@ -162,7 +173,7 @@
 
     if (world) {
       if (isNaN(locX) || isNaN(locY)) {
-        scale = MIN_SCALE;
+        scale = boundScale(frame.clientWidth / mapW);
         x = -mapW * scale / 2;
         y = -mapH * scale / 2;
       } else {
@@ -349,8 +360,7 @@
 
   window.addEventListener('resize', function () {
     if (!ready) return;
-    clamp();
-    render();
+    zoomAt(scale, 0, 0);
   });
 
   frame.querySelectorAll('[data-map-zoom]').forEach(function (button) {

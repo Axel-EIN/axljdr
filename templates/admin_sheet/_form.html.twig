@@ -49,7 +49,7 @@
             <div class="col-12 mt-4">
                 <h3>Compétences</h3>
                 <hr>
-                {% for i in 1..20 %}
+                {% for i in 1..constant('App\\Entity\\FichePersonnage::SKILL_SLOTS') %}
                     <div class="row mb-2 align-items-end admin-skill-slot" data-skill-slot="{{ i }}">
                         <div class="col-5">{{ form_row(attribute(form, 'competence' ~ i)) }}</div>
                         <div class="col-2">{{ form_row(attribute(form, 'valeur' ~ i)) }}</div>

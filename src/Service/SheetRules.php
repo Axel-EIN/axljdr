@@ -11,7 +11,7 @@ class SheetRules
 {
     public const MAX_RANK = 10;
 
-    public const MAX_SCHOOL_SKILL = 2;
+    private const MAX_SCHOOL_SKILL = 2;
 
     private const ADVANTAGE_FIELDS = ['avantage1', 'avantage2', 'desavantage1', 'desavantage2'];
 
@@ -83,7 +83,7 @@ class SheetRules
     {
         $violations = [];
 
-        for ($i = 1; $i <= 20; $i++) {
+        for ($i = 1; $i <= FichePersonnage::SKILL_SLOTS; $i++) {
             $skill = $sheet->{'getCompetence' . $i}();
             $offered = (int) $sheet->{'getCompEcole' . $i}();
 

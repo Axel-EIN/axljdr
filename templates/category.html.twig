@@ -3,15 +3,24 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{asset('css/components/category.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/components/banner-scene.css')}}" />
 {% endblock %}
 
 {% block body %}
 
-    <header class="header-bg-img header-bg-{{header_classname}}">
+    <header class="header-bg-img header-bg-{{header_classname}} banner-scene">
+        <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('ink-pending');</script>
+        <div class="banner-mist" aria-hidden="true">
+            <div class="mist-layer far"></div>
+            <div class="mist-layer mid"></div>
+            <div class="mist-layer near"></div>
+        </div>
+        <div class="banner-reveal animation-ink-reveal inverse" aria-hidden="true"></div>
+        <div class="banner-petals" aria-hidden="true"></div>
         <div class="container">
-            <div class="header d-flex flex-column justify-content-center align-items-center">
-                <div class="text-center d-flex justify-content-center">
-                    <span class="bold h1 text-white">
+            <div class="header raised d-flex flex-column justify-content-center align-items-center">
+                <div class="text-center d-flex justify-content-center banner-horizon">
+                    <span class="bold h1 text-white banner-up">
                         {{header_up}}
                     </span>
                 </div>
@@ -20,10 +29,11 @@
                 {% for word in header_down|split(' ') %}
                     {% if word|length > 9 %}{% set has_long_word = true %}{% endif %}
                 {% endfor %}
-                <h1 class="heading-category{% if has_long_word %} reduced{% endif %}">
+                <h1 class="heading-category{% if has_long_word %} reduced{% endif %}{{ header_title_class is defined ? ' ' ~ header_title_class }}">
                     {{header_down|relief|raw}}
                 </h1>
             </div>
+            {{ include('parts/banner-quotes.html.twig') }}
         </div>
     </header>
 
@@ -38,17 +48,20 @@
 
                 <section id="{{ section['anchor']|default(section['entity']) }}">
 
-                    <div class="relative">
-                        <h2 class="heading-categorysubsection">
+                    <div class="section-heading {{ section['heading_class']|default('') }}">
+                        <h2 class="heading-categorysubsection hanging-word">
                             <span class="small-word">{{section['titleLight']}}</span><span class="bold">{{section['titleStrong']}}</span>
                         </h2>
-                        <hr class="d-none d-lg-block">
-                        <div class="section-aside">
+                        <span class="section-ink" aria-hidden="true"></span>
+                        {% set aside %}
                             {% if block('section_aside' ~ counter) is defined %}{{ block('section_aside' ~ counter) }}{% endif %}
                             {% if label_one is not empty %}
                                 {{ include('/btns/btn-add-element.html.twig', {entity, label_one, position: ''}) }}
                             {% endif %}
-                        </div>
+                        {% endset %}
+                        {% if aside|trim is not empty %}
+                            <div class="section-aside">{{ aside }}</div>
+                        {% endif %}
                     </div>
                     <div class="row">
 
@@ -63,4 +76,9 @@
         </div>
     </main>
 
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('scripts/banner.js') }}"></script>
 {% endblock %}

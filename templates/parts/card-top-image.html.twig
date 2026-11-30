@@ -3,7 +3,7 @@
 {% set slides = gallery|default([]) %}
 {% set image = image|default(slides|first) %}
 
-<div class="gradient-after-down {{ classes|default('') }}">
+<div class="card-top-image gradient-after-down {{ classes|default('') }}">
   {% if has_pdf and not show_button and app.user %}
     <a href="{{ pdf_url }}" target="_blank" rel="noopener">
       <img class="img-fluid {{ img_class|default('') }}" src="{{ asset(image|default(NA_PDF)) }}" alt="{{ alt }}" />

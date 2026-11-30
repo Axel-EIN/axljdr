@@ -37,7 +37,7 @@ class ObjetRepository extends ServiceEntityRepository
         return $this->findOneBy(['nom' => self::BARE_HANDS]);
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findAllSorted();
     }

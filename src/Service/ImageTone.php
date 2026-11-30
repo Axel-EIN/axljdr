@@ -98,8 +98,9 @@ class ImageTone
 
     private function measured(string $metric, ?string $path, $default, callable $measure)
     {
-        $file = $this->publicDirectory . '/' . ltrim((string) $path, '/');
-        if (!$path || !is_file($file)) {
+        $root = realpath($this->publicDirectory);
+        $file = $path ? realpath($root . '/' . ltrim($path, '/')) : false;
+        if ($root === false || $file === false || !str_starts_with($file, $root . '/') || !is_file($file)) {
             return $default;
         }
 

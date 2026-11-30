@@ -56,9 +56,9 @@ class LocationGrouper
         if (isset($groups['others'])) {
             $enemies = !empty($groups['others']['clans']);
             $groups['others']['title'] = match (true) {
-                $enemies && isset($groups['others']['ungrouped']) => 'Ennemis et autres',
+                $enemies && isset($groups['others']['ungrouped']) => 'Les Ennemis et autres',
                 $enemies => FactionType::GROUPS[FactionType::ENNEMI],
-                default => 'Autres',
+                default => 'Les Autres',
             };
         }
 

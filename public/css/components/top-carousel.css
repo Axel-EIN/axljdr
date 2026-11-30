@@ -44,7 +44,7 @@
   .top-carousel-dots {
     position: absolute;
     z-index: 5;
-    bottom: 1rem;
+    bottom: calc(1rem + var(--card-image-bottom, 0px));
     left: 50%;
     display: flex;
     gap: 0.75rem;

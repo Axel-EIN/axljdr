@@ -73,12 +73,7 @@
 
       <div class="row mb-2 mb-lg-4">
         <div class="col-12 col-lg-6">
-          <ul>
-            {% set trait_labels = {
-              constitution: 'Constitution', volonte: 'Volonté', reflexes: 'Réflèxes',
-              intuition: 'Intuition', agilite: 'Agilité', intelligence: 'Intelligence',
-              forceStat: 'Force', perception: 'Perception', vide: 'Vide'
-            } %}
+          <ul class="list-decored no-bullet">
             <li>
               <span class="label">Clan :</span>
               {% if sheet.personnage.clan %}
@@ -100,7 +95,7 @@
                   {{ sheet.personnage.famille.nom }}
                 </a>
                 {% if family_bonus_name %}
-                  <small class="text-success ml-1">+1 {{ trait_labels[family_bonus_name] ?? family_bonus_name }}</small>{% endif %}
+                  <small class="text-success ml-1">+1 {{ trait_label(family_bonus_name) }}</small>{% endif %}
               {% else %}
                 Aucun
               {% endif %}
@@ -130,7 +125,7 @@
                   {{ sheet.personnage.ecole.nom }}
                 </a>
                 {% if dojo_bonus_name %}
-                  <small class="text-success ml-1">+1 {{ (trait_labels[dojo_bonus_name] ?? dojo_bonus_name)|u.truncate(8, '…') }}</small>
+                  <small class="text-success ml-1">+1 {{ trait_label(dojo_bonus_name)|u.truncate(8, '…') }}</small>
                 {% endif %}
               {% else %}
                 Aucun
@@ -139,7 +134,7 @@
           </ul>
         </div>
         <div class="col-12 col-lg-6">
-          <ul>
+          <ul class="list-decored no-bullet">
             <li>
               <span class="label">Rang Général :</span>
               <span class="ml-auto badge-rank-{{rank}}">RANG {{rank}}</span>
@@ -148,7 +143,7 @@
 
             <li>
               <span class="label">Expérience :</span>
-              <span class="bold"><span class="xp-total-value">{{ xp.total }}</span>xp</span>
+              <span class="bold"><span class="xp-total-value">{{ xp.total }}</span>XP</span>
               &nbsp;
               <small>
                 (
@@ -162,7 +157,7 @@
             </li>
             <li>
               <span class="label">Dépensés :</span>
-              <span class="bold"><span class="xp-spent-value">{{ xp.spent }}</span>xp</span>
+              <span class="bold"><span class="xp-spent-value">{{ xp.spent }}</span>XP</span>
               &nbsp;
               <small>
                 (
@@ -179,7 +174,7 @@
             </li>
             <li>
               <span class="label">Restants :</span>
-              <span class="bold"><span class="xp-remaining text-success">{{ xp.remaining }}xp</span></span>
+              <span class="bold"><span class="xp-remaining text-success">{{ xp.remaining }}XP</span></span>
             </li>
 
           </ul>
@@ -190,10 +185,10 @@
 
       <div class="row mt-4 d-none d-lg-flex">
         <div class="col-12 rings-board"
-             style="--mon-clan: url('{{ asset(sheet.personnage.clan.mon|default(NA_MON)) }}');">
+             style="--mon-clan: url('{{ asset(sheet.personnage.clan.mon|default(NA_MON)) }}'); --stagger: 90ms;">
 
-          {% for i in 1..3 %}
-            <img class="rings-glow" src="{{ asset(sheet.personnage.classe.icone|default(NA_MON)) }}" />
+          {% for _ in 1..3 %}
+            <img class="rings-glow animation-fade" style="--delay: 450ms;" src="{{ asset(sheet.personnage.classe.icone|default(NA_MON)) }}" alt="" />
           {% endfor %}
 
           <div class="row text-center">
@@ -201,7 +196,7 @@
 
             <div class="col-4 flex-col align-items-center">
               <div class="flex align-items-start">
-                <span class="ring-rank" data-ring="terre">
+                <span class="ring-rank animation-light-on" style="--i: 1;" data-ring="terre">
                   {{ min(eff_constitution, eff_willpower) }}
                 </span>
                 <img src="{{FLAT_TERRE}}" class="ml-3 img-72" />
@@ -212,17 +207,17 @@
                   class="trait-rank
                     {% if eff_constitution > eff_willpower %} text-strong {% endif %}"
                   data-trait-eff="constitution" data-base="{{ sheet.constitution }}"
-                  data-bonus="{{ constitution_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ constitution_bonus_count }}" data-multiplier="{{ xp.factor.constitution }}"
                 >
                   <span class="eff-display">{{ eff_constitution }}</span>
                 </span>
                 &nbsp;
-                Constitution
+                {{ trait_label('constitution') }}
                 {% if constitution_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ constitution_bonus_count }}</small>
                 {% endif %}
                 <span class="text-alternate edit-only" data-cost-for="constitution">
-                  {% if xp.trait.constitution > 0 %}-{{ xp.trait.constitution }}xp{% endif %}
+                  {% if xp.trait.constitution > 0 %}-{{ xp.trait.constitution }}XP{% endif %}
                 </span>
               </div>
               
@@ -231,17 +226,17 @@
                   class="trait-rank
                     {% if eff_willpower > eff_constitution %} text-strong {% endif %}"
                   data-trait-eff="volonte" data-base="{{ sheet.volonte }}"
-                  data-bonus="{{ willpower_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ willpower_bonus_count }}" data-multiplier="{{ xp.factor.volonte }}"
                 >
                   <span class="eff-display">{{ eff_willpower }}</span>
                 </span>
                 &nbsp;
-                Volonté
+                {{ trait_label('volonte') }}
                 {% if willpower_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ willpower_bonus_count }}</small>
                 {% endif %}
                 <span class="text-alternate edit-only" data-cost-for="volonte">
-                  {% if xp.trait.volonte > 0 %}-{{ xp.trait.volonte }}xp{% endif %}
+                  {% if xp.trait.volonte > 0 %}-{{ xp.trait.volonte }}XP{% endif %}
                 </span>
               </div>
             </div>
@@ -249,16 +244,16 @@
             <div class="col-4 flex-col align-items-center">
               <div class="flex align-items-start">
                 <img src="{{FLAT_AIR}}" class="img-72 mr-3" />
-                <span class="ring-rank" data-ring="air">
+                <span class="ring-rank animation-light-on" style="--i: 2;" data-ring="air">
                   {{ min(eff_reflexes, eff_intuition) }}
                 </span>
               </div>
 
               <div class="align-self-end">
                 <span class="text-alternate edit-only" data-cost-for="reflexes">
-                  {% if xp.trait.reflexes > 0 %}-{{ xp.trait.reflexes }}xp{% endif %}
+                  {% if xp.trait.reflexes > 0 %}-{{ xp.trait.reflexes }}XP{% endif %}
                 </span>
-                Réflèxes
+                {{ trait_label('reflexes') }}
                 {% if reflexes_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ reflexes_bonus_count }}</small>
                 {% endif %}
@@ -267,7 +262,7 @@
                   class="trait-rank
                     {% if eff_reflexes > eff_intuition %} text-strong {% endif %}"
                   data-trait-eff="reflexes" data-base="{{ sheet.reflexes }}"
-                  data-bonus="{{ reflexes_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ reflexes_bonus_count }}" data-multiplier="{{ xp.factor.reflexes }}"
                 >
                   <span class="eff-display">{{ eff_reflexes }}</span>
                 </span>
@@ -275,9 +270,9 @@
 
               <div class="align-self-end">
                 <span class="text-alternate edit-only" data-cost-for="intuition">
-                  {% if xp.trait.intuition > 0 %}-{{ xp.trait.intuition }}xp{% endif %}
+                  {% if xp.trait.intuition > 0 %}-{{ xp.trait.intuition }}XP{% endif %}
                 </span>
-                Intuition
+                {{ trait_label('intuition') }}
                 {% if intuition_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ intuition_bonus_count }}</small>
                 {% endif %}
@@ -286,7 +281,7 @@
                   class="trait-rank
                     {% if eff_intuition > eff_reflexes %} text-strong {% endif %}"
                   data-trait-eff="intuition" data-base="{{ sheet.intuition }}"
-                  data-bonus="{{ intuition_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ intuition_bonus_count }}" data-multiplier="{{ xp.factor.intuition }}"
                 >
                   <span class="eff-display">{{ eff_intuition }}</span>
                 </span>
@@ -302,7 +297,7 @@
 
             <div class="col-4 flex-col align-items-center">
               <div class="flex align-items-center">
-                <span class="ring-rank" data-ring="eau">
+                <span class="ring-rank animation-light-on" style="--i: 3;" data-ring="eau">
                   {{ min(eff_strength, eff_perception) }}
                 </span>
                 <img src="{{FLAT_EAU}}" class="img-72 ml-3" />
@@ -313,17 +308,17 @@
                   class="trait-rank
                     {% if eff_strength > eff_perception %} text-strong {% endif %}"
                   data-trait-eff="forceStat" data-base="{{ sheet.forceStat }}"
-                  data-bonus="{{ strength_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ strength_bonus_count }}" data-multiplier="{{ xp.factor.forceStat }}"
                 >
                   <span class="eff-display">{{ eff_strength }}</span>
                 </span>
                 &nbsp;
-                Force
+                {{ trait_label('forceStat') }}
                 {% if strength_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ strength_bonus_count }}</small>
                 {% endif %}
                 <span class="text-alternate edit-only" data-cost-for="forceStat">
-                  {% if xp.trait.forceStat > 0 %}-{{ xp.trait.forceStat }}xp{% endif %}
+                  {% if xp.trait.forceStat > 0 %}-{{ xp.trait.forceStat }}XP{% endif %}
                 </span>
               </div>
 
@@ -332,17 +327,17 @@
                   class="trait-rank
                     {% if eff_perception > eff_strength %} text-strong {% endif %}"
                   data-trait-eff="perception" data-base="{{ sheet.perception }}"
-                  data-bonus="{{ perception_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ perception_bonus_count }}" data-multiplier="{{ xp.factor.perception }}"
                 >
                   <span class="eff-display">{{ eff_perception }}</span>
                 </span>
                 &nbsp;
-                Perception
+                {{ trait_label('perception') }}
                 {% if perception_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ perception_bonus_count }}</small>
                 {% endif %}
                 <span class="text-alternate edit-only" data-cost-for="perception">
-                  {% if xp.trait.perception > 0 %}-{{ xp.trait.perception }}xp{% endif %}
+                  {% if xp.trait.perception > 0 %}-{{ xp.trait.perception }}XP{% endif %}
                 </span>
               </div>
             </div>
@@ -352,23 +347,23 @@
                 <div class="label-amerigo">Exp.</div>
                 <div class="flex w-100 justify-content-between {% if xp.disadvantages == 0 %}d-none{% endif %}" id="xp-disadvantages-row">
                   Désavantages
-                  <span id="xp-disadvantages-total" class="text-success">+{{ xp.disadvantages }}xp</span>
+                  <span id="xp-disadvantages-total" class="text-success">+{{ xp.disadvantages }}XP</span>
                 </div>
                 <div class="flex w-100 justify-content-between {% if xp.advantages == 0 %}d-none{% endif %}" id="xp-advantages-row">
                   Avantages
-                  <span id="xp-advantages-total" class="text-danger">-{{ xp.advantages }}xp</span>
+                  <span id="xp-advantages-total" class="text-danger">-{{ xp.advantages }}XP</span>
                 </div>
                 <div class="flex w-100 justify-content-between">
                   Traits
-                  <span id="xp-traits-total">-{{ xp.traits }}xp</span>
+                  <span id="xp-traits-total">-{{ xp.traits }}XP</span>
                 </div>
                 <div class="flex w-100 justify-content-between">
                   Compétences
-                  <span id="xp-skills-total">-{{ xp.skills }}xp</span>
+                  <span id="xp-skills-total">-{{ xp.skills }}XP</span>
                 </div>
                 <div class="flex w-100 justify-content-between extrabold">
                   Restants
-                  <span class="xp-remaining text-success">{{ xp.remaining }}xp</span>
+                  <span class="xp-remaining text-success">{{ xp.remaining }}XP</span>
                 </div>
               </div>
             </div>
@@ -376,16 +371,16 @@
             <div class="col-4 flex-col align-items-center">
               <div class="flex align-items-center">
                 <img src="{{FLAT_FEU}}" class="img-72 mr-2" />
-                <span class="ring-rank" data-ring="feu">
+                <span class="ring-rank animation-light-on" style="--i: 4;" data-ring="feu">
                   {{ min(eff_agility, eff_intelligence) }}
                 </span>
               </div>
 
               <div class="align-self-end">
                 <span class="text-alternate edit-only" data-cost-for="agilite">
-                  {% if xp.trait.agilite > 0 %}-{{ xp.trait.agilite }}xp{% endif %}
+                  {% if xp.trait.agilite > 0 %}-{{ xp.trait.agilite }}XP{% endif %}
                 </span>
-                Agilité
+                {{ trait_label('agilite') }}
                 {% if agility_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ agility_bonus_count }}</small>
                 {% endif %}
@@ -394,7 +389,7 @@
                   class="trait-rank
                     {% if eff_agility > eff_intelligence %} text-strong {% endif %}"
                   data-trait-eff="agilite" data-base="{{ sheet.agilite }}"
-                  data-bonus="{{ agility_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ agility_bonus_count }}" data-multiplier="{{ xp.factor.agilite }}"
                 >
                   <span class="eff-display">{{ eff_agility }}</span>
                 </span>
@@ -402,9 +397,9 @@
 
               <div class="align-self-end">
                 <span class="text-alternate edit-only" data-cost-for="intelligence">
-                  {% if xp.trait.intelligence > 0 %}-{{ xp.trait.intelligence }}xp{% endif %}
+                  {% if xp.trait.intelligence > 0 %}-{{ xp.trait.intelligence }}XP{% endif %}
                 </span>
-                Intelligence
+                {{ trait_label('intelligence') }}
                 {% if intelligence_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ intelligence_bonus_count }}</small>
                 {% endif %}
@@ -413,7 +408,7 @@
                   class="trait-rank
                     {% if eff_intelligence > eff_agility %} text-strong {% endif %}"
                   data-trait-eff="intelligence" data-base="{{ sheet.intelligence }}"
-                  data-bonus="{{ intelligence_bonus_count }}" data-multiplier="4"
+                  data-bonus="{{ intelligence_bonus_count }}" data-multiplier="{{ xp.factor.intelligence }}"
                 >
                   <span class="eff-display">{{ eff_intelligence }}</span>
                 </span>
@@ -430,19 +425,19 @@
             <div class="col-4 flex-col align-items-center">
               <div class="flex align-items-center">
                 <img class="img-72 ml-5 mr-3" src="{{FLAT_VIDE}}"/>
-                <span class="ring-rank"
+                <span class="ring-rank animation-light-on" style="--i: 5;"
                   data-trait-eff="vide" data-base="{{ sheet.vide }}"
-                  data-bonus="{{ void_bonus_count }}" data-multiplier="6"
+                  data-bonus="{{ void_bonus_count }}" data-multiplier="{{ xp.factor.vide }}"
                 >
                   <span class="eff-display">{{ eff_void }}</span>
                 </span>
               </div>
               <div class="flex align-items-center">
                 <span class="text-alternate edit-only" data-cost-for="vide">
-                  {% if xp.trait.vide > 0 %}-{{ xp.trait.vide }}xp{% endif %}
+                  {% if xp.trait.vide > 0 %}-{{ xp.trait.vide }}XP{% endif %}
                 </span>
                 &nbsp;
-                <span class="h6 m-0 mb-0 mt-2 ml-2 mr-2">Vide</span>
+                <span class="h6 m-0 mb-0 mt-2 ml-2 mr-2">{{ trait_label('vide') }}</span>
                 &nbsp;
                 {% if void_bonus_count > 0 %}
                   <small class="text-success extrabold">+{{ void_bonus_count }}</small>
@@ -475,36 +470,36 @@
     </div>
 
     {% set mobile_rings = [
-      { name: 'Terre', icon: FLAT_TERRE, rank: min(eff_constitution, eff_willpower), traits: [
-        { name: 'Constitution', val: eff_constitution, bonus: constitution_bonus_count },
-        { name: 'Volonté',      val: eff_willpower,      bonus: willpower_bonus_count }
+      { name: ring_label('terre'), icon: FLAT_TERRE, rank: min(eff_constitution, eff_willpower), traits: [
+        { name: trait_label('constitution'), val: eff_constitution, bonus: constitution_bonus_count },
+        { name: trait_label('volonte'), val: eff_willpower, bonus: willpower_bonus_count }
       ] },
-      { name: 'Air', icon: FLAT_AIR, rank: min(eff_reflexes, eff_intuition), traits: [
-        { name: 'Réflèxes',  val: eff_reflexes,  bonus: reflexes_bonus_count },
-        { name: 'Intuition', val: eff_intuition, bonus: intuition_bonus_count }
+      { name: ring_label('air'), icon: FLAT_AIR, rank: min(eff_reflexes, eff_intuition), traits: [
+        { name: trait_label('reflexes'), val: eff_reflexes, bonus: reflexes_bonus_count },
+        { name: trait_label('intuition'), val: eff_intuition, bonus: intuition_bonus_count }
       ] },
-      { name: 'Eau', icon: FLAT_EAU, rank: min(eff_strength, eff_perception), traits: [
-        { name: 'Force',      val: eff_strength,  bonus: strength_bonus_count },
-        { name: 'Perception', val: eff_perception, bonus: perception_bonus_count }
+      { name: ring_label('eau'), icon: FLAT_EAU, rank: min(eff_strength, eff_perception), traits: [
+        { name: trait_label('forceStat'), val: eff_strength, bonus: strength_bonus_count },
+        { name: trait_label('perception'), val: eff_perception, bonus: perception_bonus_count }
       ] },
-      { name: 'Feu', icon: FLAT_FEU, rank: min(eff_agility, eff_intelligence), traits: [
-        { name: 'Agilité',      val: eff_agility,      bonus: agility_bonus_count },
-        { name: 'Intelligence', val: eff_intelligence, bonus: intelligence_bonus_count }
+      { name: ring_label('feu'), icon: FLAT_FEU, rank: min(eff_agility, eff_intelligence), traits: [
+        { name: trait_label('agilite'), val: eff_agility, bonus: agility_bonus_count },
+        { name: trait_label('intelligence'), val: eff_intelligence, bonus: intelligence_bonus_count }
       ] },
-      { name: 'Vide', icon: FLAT_VIDE, rank: eff_void, traits: [] }
+      { name: ring_label('vide'), icon: FLAT_VIDE, rank: eff_void, traits: [] }
     ] %}
     <div class="illu-col col-12 col-lg-4 order-first order-lg-last">
       <div class="sheet-illu-wrap">
         {% set illustration_preset = image_preset('vertical450') %}
         <img class="sheet-illu img-fluid rounded-8 d-block mx-auto" src="{{ asset(sheet.personnage.illustration|default(NA_PERSO_ILLU)) }}" width="{{ illustration_preset.width }}" height="{{ illustration_preset.height }}" />
 
-        <div class="sheet-traits d-lg-none">
+        <div class="sheet-traits d-lg-none" style="--stagger: 90ms;">
           {% for mobile_ring in mobile_rings %}
             <div{% if mobile_ring.traits is empty %} class="sheet-ring-solo"{% endif %}>
               <div class="sheet-ring-line">
                 <img class="sheet-ring-icon" src="{{ mobile_ring.icon }}" alt="" />
                 <span class="text-plus extrabold">{{ mobile_ring.name }}</span>
-                <span class="bold sheet-ring-rank text-plus">{{ mobile_ring.rank }}</span>
+                <span class="bold sheet-ring-rank text-plus animation-light-on" style="--i: {{ loop.index }};">{{ mobile_ring.rank }}</span>
               </div>
               {% for trait in mobile_ring.traits %}
                 <div class="sheet-trait-line">
@@ -572,7 +567,7 @@
                       {{ advantage_text }}
                     </div>
                     <span class="edit-only {{ advantage_group.color }} text-small ml-2" data-advantage-cost>
-                      {% if item %}{{ advantage_group.sign }}{{ xp.slots[slot] }}xp
+                      {% if item %}{{ advantage_group.sign }}{{ xp.slots[slot] }}XP
                         {% if xp.slots[slot] != item.cout %}
                           (promo)
                         {% endif %}
@@ -587,7 +582,7 @@
         </div>
       </div>
 
-      <div class="card card-body card-block">
+      <div class="card card-block">
         <table class="table m-0 p-0" id="skill-table">
           <thead>
             <tr class="card-title-cartouche p-0 py-2">
@@ -663,7 +658,7 @@
                       {% endif %}
                     </td>
                   {% endfor %}
-                  <td class="edit-only text-alternate" data-skill-cost-cell>{% if cost_slot.rank > 0 %}-{{ cost_slot.rank }}xp{% endif %}</td>
+                  <td class="edit-only text-alternate" data-skill-cost-cell>{% if cost_slot.rank > 0 %}-{{ cost_slot.rank }}XP{% endif %}</td>
                 </tr>
                 <tr data-skill-specs-row="{{ slot.i }}" class="skill-specs-row">
                   <td></td>
@@ -679,7 +674,7 @@
                   </td>
                   <td class="edit-only text-alternate" data-skill-specs-cost-cell>
                     {% if cost_slot.specialisations > 0 %}
-                      <small>-{{ cost_slot.specialisations }}xp (spé)</small>
+                      <small>-{{ cost_slot.specialisations }}XP (spé)</small>
                     {% endif %}
                   </td>
                 </tr>
@@ -728,10 +723,10 @@
         <div class="card card-block">
           <div class="card-title-cartouche">Techniques d'École</div>
 
-          <ul class="technique-list">
+          <ul class="technique-list" style="--stagger: 90ms;">
             {% for technique in techniques %}
               <li>
-                <span class="number-skillrank-effect">
+                <span class="number-skillrank-effect animation-light-on" style="--i: {{ loop.index }};">
                   {% if technique.rank %}{{ technique.rank }}{% else %}<i class="fa-solid fa-star text-small" title="Technique spéciale"></i>{% endif %}
                 </span>
                 <div>
@@ -952,9 +947,9 @@
                     title="
                       <div class='text-mini text-left'>
                         /lancer
-                        <br/>Réflèxes + RangGen.
+                        <br/>Réflexes + RangGen.
                         <br/>/garder
-                        Réflèxes
+                        Réflexes
                         <br/>
                         <br/>/lancer {{eff_reflexes}} + {{rank}}
                         <br/>/garder {{eff_reflexes}}
@@ -1339,14 +1334,17 @@
     (function () {
       const cfg = window.SHEET_CONFIG;
       const COST_PER_SPEC = {{ constant('App\\Service\\XpRanker::SPECIALISATION_COST') }};
-      const traits = ['constitution','volonte','reflexes','intuition','agilite','intelligence','forceStat','perception','vide'];
+      const FREE_TRAIT_RANK = {{ constant('App\\Service\\XpRanker::FREE_TRAIT_RANK') }};
+      const MAX_RANK = {{ constant('App\\Service\\SheetRules::MAX_RANK') }};
+      const traits = {{ constant('App\\Entity\\Ring::TRAIT_LABELS')|keys|json_encode|raw }};
+      const RING_TRAITS = {{ constant('App\\Entity\\Ring::TRAITS')|json_encode|raw }};
       const btnEdit = document.getElementById('btn-sheet-edit');
       const btnCancel = document.getElementById('btn-sheet-cancel');
       const btnSave = document.getElementById('btn-sheet-save');
       const article = document.getElementById('character-sheet');
 
       function traitCost(eff, bonusCount, multiplier) {
-          const freeRank = 2 + bonusCount;
+          const freeRank = FREE_TRAIT_RANK + bonusCount;
           if (eff <= freeRank) return 0;
           const baseDeduct = freeRank * (freeRank + 1) / 2;
           return Math.round(multiplier * (eff * (eff + 1) / 2 - baseDeduct));
@@ -1420,7 +1418,7 @@
               ? `<br/>Modificateur : ${initMod > 0 ? '+' : ''}${initMod}`
               : '';
           return `<div class='text-mini text-left'>`
-              + `/lancer<br/>Réflèxes + RangGen.<br/>/garder Réflèxes`
+              + `/lancer<br/>Réflexes + RangGen.<br/>/garder Réflexes`
               + `<br/><br/>/lancer ${effReflexes} + ${rank}<br/>/garder ${effReflexes}${mod}`
               + `</div>`;
       }
@@ -1461,32 +1459,21 @@
               const valNode = span.querySelector('.eff-display');
               if (valNode) valNode.textContent = effVal;
               const costSpan = document.querySelector(`[data-cost-for="${name}"]`);
-              if (costSpan) costSpan.textContent = cost > 0 ? `-${cost} xp` : '';
+              if (costSpan) costSpan.textContent = cost > 0 ? `-${cost}XP` : '';
           });
 
-          const rings = {
-              terre: Math.min(eff.constitution, eff.volonte),
-              air:   Math.min(eff.reflexes, eff.intuition),
-              eau:   Math.min(eff.forceStat, eff.perception),
-              feu:   Math.min(eff.agilite, eff.intelligence),
-          };
-          Object.keys(rings).forEach(r => {
-              const node = document.querySelector(`[data-ring="${r}"]`);
-              if (node) node.textContent = rings[r];
-          });
-
-          const pairs = {
-              constitution: 'volonte', volonte: 'constitution',
-              reflexes: 'intuition',   intuition: 'reflexes',
-              forceStat: 'perception', perception: 'forceStat',
-              agilite: 'intelligence', intelligence: 'agilite',
-          };
-          Object.keys(pairs).forEach(name => {
-              const span = document.querySelector(`[data-trait-eff="${name}"]`);
-              if (!span) return;
-              const isHigher = eff[name] > eff[pairs[name]];
-              span.classList.toggle('text-strong', isHigher);
-              span.classList.toggle('extrabold', isHigher);
+          const rings = {};
+          Object.entries(RING_TRAITS).forEach(([ring, [first, second]]) => {
+              rings[ring] = Math.min(eff[first], eff[second]);
+              const node = document.querySelector(`[data-ring="${ring}"]`);
+              if (node) node.textContent = rings[ring];
+              [[first, second], [second, first]].forEach(([name, other]) => {
+                  const span = document.querySelector(`[data-trait-eff="${name}"]`);
+                  if (!span) return;
+                  const isHigher = eff[name] > eff[other];
+                  span.classList.toggle('text-strong', isHigher);
+                  span.classList.toggle('extrabold', isHigher);
+              });
           });
 
           const initiativeRolled = cfg.rank + eff.reflexes;
@@ -1585,7 +1572,7 @@
               const rowCost = (skillId > 0 && val > 0) ? skillCost(val, dojoCount) : 0;
               if (rowCost > 0) totalSkills += rowCost;
               const costCell = row.querySelector('[data-skill-cost-cell]');
-              if (costCell) costCell.textContent = rowCost > 0 ? `-${rowCost}xp` : '';
+              if (costCell) costCell.textContent = rowCost > 0 ? `-${rowCost}XP` : '';
               let paidSpecs = 0;
               const specsRow = document.querySelector(`[data-skill-specs-row="${row.dataset.skillRow}"]`);
               if (skillId > 0 && specsRow) {
@@ -1605,7 +1592,7 @@
               }
               const specsCostCell = specsRow ? specsRow.querySelector('[data-skill-specs-cost-cell]') : null;
               if (specsCostCell) {
-                  specsCostCell.innerHTML = paidSpecs > 0 ? `<small>-${paidSpecs * COST_PER_SPEC}xp (spé)</small>` : '';
+                  specsCostCell.innerHTML = paidSpecs > 0 ? `<small>-${paidSpecs * COST_PER_SPEC}XP (spé)</small>` : '';
               }
           });
           totalSkills = totalSkills + totalSpecs;
@@ -1628,7 +1615,7 @@
                   if (advantage) {
                       const sign = kind === 'advantage' ? '-' : '+';
                       const promo = cost !== advantage.cout ? ' <small class="text-success">(promo)</small>' : '';
-                      costSpan.innerHTML = `${sign}${cost}xp${promo}`;
+                      costSpan.innerHTML = `${sign}${cost}XP${promo}`;
                   } else {
                       costSpan.innerHTML = '';
                   }
@@ -1640,20 +1627,20 @@
           const remaining = effectiveXp - totalSpent;
 
           const tt = document.getElementById('xp-traits-total');
-          if (tt) tt.textContent = `-${totalTraits}xp`;
+          if (tt) tt.textContent = `-${totalTraits}XP`;
           const skillsTotal = document.getElementById('xp-skills-total');
-          if (skillsTotal) skillsTotal.textContent = `-${totalSkills}xp`;
+          if (skillsTotal) skillsTotal.textContent = `-${totalSkills}XP`;
           const advantageRow = document.getElementById('xp-advantages-row');
           if (advantageRow) {
               advantageRow.classList.toggle('d-none', advantagesCost === 0);
               const advantagesTotal = document.getElementById('xp-advantages-total');
-              if (advantagesTotal) advantagesTotal.textContent = `-${advantagesCost}xp`;
+              if (advantagesTotal) advantagesTotal.textContent = `-${advantagesCost}XP`;
           }
           const disadvantageRow = document.getElementById('xp-disadvantages-row');
           if (disadvantageRow) {
               disadvantageRow.classList.toggle('d-none', disadvantagesGain === 0);
               const disadvantagesTotal = document.getElementById('xp-disadvantages-total');
-              if (disadvantagesTotal) disadvantagesTotal.textContent = `+${disadvantagesGain}xp`;
+              if (disadvantagesTotal) disadvantagesTotal.textContent = `+${disadvantagesGain}XP`;
           }
           document.querySelectorAll('.xp-traits-value').forEach(n => { n.textContent = totalTraits; });
           document.querySelectorAll('.xp-skills-value').forEach(n => { n.textContent = totalSkills; });
@@ -1662,7 +1649,7 @@
           document.querySelectorAll('.xp-advantages-value').forEach(n => { n.textContent = advantagesCost; });
           document.querySelectorAll('.xp-disadvantages-value').forEach(n => { n.textContent = disadvantagesGain; });
           document.querySelectorAll('.xp-remaining').forEach(tr => {
-              tr.textContent = `${remaining} xp`;
+              tr.textContent = `${remaining}XP`;
               tr.classList.toggle('text-danger', remaining < 0);
               tr.classList.toggle('text-success', remaining >= 0);
           });
@@ -2067,7 +2054,7 @@
           const select = document.createElement('select');
           select.className = 'form-control form-control-sm val-select';
           const targetVal = parseInt(selectedVal, 10) >= 1 ? parseInt(selectedVal, 10) : 1;
-          for (let i = 1; i <= 10; i++) {
+          for (let i = 1; i <= MAX_RANK; i++) {
               const opt = document.createElement('option');
               opt.value = i;
               opt.textContent = i;
@@ -2110,7 +2097,7 @@
               const base = parseInt(span.dataset.base, 10);
               const select = document.createElement('select');
               select.className = 'form-control form-control-sm';
-              for (let i = 1; i <= 10; i++) {
+              for (let i = 1; i <= MAX_RANK; i++) {
                   const opt = document.createElement('option');
                   opt.value = i;
                   opt.textContent = i;

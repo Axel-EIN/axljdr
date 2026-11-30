@@ -10,7 +10,7 @@ a {
     }
 
     &:is(.link-strong, .character-icon, .location-icon) {
-        color: var(--color-strong);
+        color: var(--color-link-strong);
 
         &:hover { color: var(--color-link); }
 
@@ -26,6 +26,7 @@ a {
     --color-link: var(--color-linkonimage);
     --color-link-hover: var(--color-linkonimage-hover);
     --color-link-strong: var(--color-linkonimage);
+    --color-muted: var(--color-grayash);
 }
 
 .link-gm {
@@ -40,10 +41,18 @@ a {
 /* BACK OFFICE MJ LINKS TABS */
 
 .gm-link {
-    color: var(--color-linkondark-hover) !important;
+    color: var(--color-paperink);
+    font-weight: 600;
+    transition: color var(--motion-hover);
+
     &:hover {
-        color: var(--color-link-hover) !important;
+        color: var(--color-ink-red);
         text-decoration: none;
     }
-    &.active { color: var(--color-link-hover) !important; }
+
+    &.active {
+        color: var(--color-ink-red);
+        text-decoration: underline 2px;
+        text-underline-offset: 0.35em;
+    }
 }

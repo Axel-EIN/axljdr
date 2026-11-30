@@ -10,7 +10,21 @@
 
     {% set na_image = NA_1610 %}
 
-    <body class="bg-clouds">
+    <body class="bg-paper">
+
+        <script>
+            if ('IntersectionObserver' in window) {
+                const pendingObserver = new MutationObserver(function (records) {
+                    records.forEach(function (record) {
+                        record.addedNodes.forEach(function (node) {
+                            if (node.nodeType === Node.ELEMENT_NODE && node.matches('.animate-on-view')) node.classList.add('pending');
+                        });
+                    });
+                });
+                pendingObserver.observe(document.body, { childList: true, subtree: true });
+                document.addEventListener('DOMContentLoaded', function () { pendingObserver.disconnect(); });
+            }
+        </script>
 
         {{ include('parts/svg-filters.html.twig') }}
 

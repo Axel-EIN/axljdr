@@ -90,10 +90,10 @@
   &.header-chapter {
     min-height: 35.5rem;
 
+    .chapter-body { margin-block: auto; }
+
     @media (max-width: 991.98px) { min-height: 25.5rem; }
     @media (max-width: 575.98px) { min-height: 23rem; }
-
-    .chapter-body { margin-block: auto; }
   }
 
   &.raised {

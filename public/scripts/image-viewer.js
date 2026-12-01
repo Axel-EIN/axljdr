@@ -4,6 +4,7 @@
 
   document.querySelectorAll('.image-viewer').forEach(function (viewer) {
     const picture = viewer.querySelector('.image-viewer-picture');
+    const stage = viewer.querySelector('.image-viewer-stage');
     const zoomIn = viewer.querySelector('[data-viewer-zoom="in"]');
     const zoomOut = viewer.querySelector('[data-viewer-zoom="out"]');
     const fullscreenBtn = viewer.querySelector('[data-viewer-fullscreen]');
@@ -25,12 +26,13 @@
     }
 
     function clamp() {
-      x = clampAxis(picture.offsetLeft, picture.offsetWidth, viewer.clientWidth, x);
-      y = clampAxis(picture.offsetTop, picture.offsetHeight, viewer.clientHeight, y);
+      x = clampAxis(stage.offsetLeft, stage.offsetWidth, viewer.clientWidth, x);
+      y = clampAxis(stage.offsetTop, stage.offsetHeight, viewer.clientHeight, y);
     }
 
     function render() {
-      picture.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + zoom + ')';
+      stage.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + zoom + ')';
+      viewer.style.setProperty('--viewer-zoom', zoom);
       viewer.classList.toggle('zoomed', zoom > 1);
       zoomOut.disabled = zoom <= ZOOM_LEVELS[0];
       zoomIn.disabled = zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
@@ -43,11 +45,11 @@
     }
 
     function zoomAt(next, cx, cy) {
-      const px = (cx - picture.offsetLeft - x) / zoom;
-      const py = (cy - picture.offsetTop - y) / zoom;
+      const px = (cx - stage.offsetLeft - x) / zoom;
+      const py = (cy - stage.offsetTop - y) / zoom;
       zoom = next;
-      x = cx - picture.offsetLeft - px * zoom;
-      y = cy - picture.offsetTop - py * zoom;
+      x = cx - stage.offsetLeft - px * zoom;
+      y = cy - stage.offsetTop - py * zoom;
       if (zoom > 1) loadFullImage();
       clamp();
       render();
@@ -68,8 +70,8 @@
       const ratio = picture.naturalWidth / picture.naturalHeight;
       const maxHeight = document.fullscreenElement === viewer ? viewer.clientHeight : window.innerHeight * MAX_HEIGHT;
       const width = Math.min(viewer.clientWidth, maxHeight * ratio);
-      picture.style.width = width + 'px';
-      picture.style.height = width / ratio + 'px';
+      stage.style.width = width + 'px';
+      stage.style.height = width / ratio + 'px';
     }
 
     function refresh() {
@@ -120,14 +122,15 @@
       viewer.classList.remove('dragging');
     }
 
-    picture.addEventListener('mousedown', function (e) {
+    stage.addEventListener('mousedown', function (e) {
+      if (e.target.closest('.plan-marker')) return;
       e.preventDefault();
       start(e.clientX, e.clientY);
     });
     document.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); });
     document.addEventListener('mouseup', end);
 
-    picture.addEventListener('touchstart', function (e) {
+    stage.addEventListener('touchstart', function (e) {
       if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
     document.addEventListener('touchmove', function (e) {

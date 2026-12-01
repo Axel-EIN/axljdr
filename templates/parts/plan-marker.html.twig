@@ -1,0 +1,12 @@
+{% set linked = marker.target and element_readable(marker.target) %}
+{% set style = '--x: ' ~ marker.x ~ '%; --y: ' ~ marker.y ~ '%;' %}
+{% if linked %}
+  <a class="plan-marker linked" href="{{ path('world_location', {id: marker.target.id}) }}" style="{{ style }}" title="{{ marker.title }}">
+    <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
+    <span class="sr-only">{{ marker.title }}</span>
+  </a>
+{% else %}
+  <span class="plan-marker" style="{{ style }}" title="{{ marker.title }}">
+    <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
+  </span>
+{% endif %}

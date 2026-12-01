@@ -25,6 +25,10 @@
 
 {% set view_class = in_episode ? ' episode-view' : ' chapter-view' %}
 {% set base_rows = in_episode ? 3 : 4 %}
+{% set max_shown = base_rows * 4 %}
+{% set all_characters_url = path('characters', in_episode
+  ? {season: chapter.saisonParent.id, chapter: chapter.id, episode: episode.id}
+  : {season: chapter.saisonParent.id, chapter: chapter.id}) %}
 
 {% if chapter_locations|length > 0 %}
   <div class="chapter-locations">
@@ -43,16 +47,20 @@
   {% if group.characters|length > 0 %}
     <div class="chapter-characters {{ group.key }}{{ view_class }}">
       <div class="group-label {{ group.key == 'npcs' ? 'npcs' : '' }}">{{ group.label }}</div>
-      {% set columns = (group.characters|length / base_rows)|round(0, 'ceil') %}
-      <div class="chapter-portraits-grid" style="--rows: {{ (group.characters|length / columns)|round(0, 'ceil') }};">
+      {% set total = group.characters|length %}
+      {% set shown = total > max_shown ? group.characters|slice(0, max_shown - 1) : group.characters %}
+      {% set hidden = total - shown|length %}
+      {% set cells = shown|length + (hidden > 0 ? 1 : 0) %}
+      {% set columns = (cells / base_rows)|round(0, 'ceil') %}
+      <div class="chapter-portraits-grid" style="--rows: {{ (cells / columns)|round(0, 'ceil') }};">
         {% set offset = group.key == 'npcs' ? pcs|length : 0 %}
-        {% for character in group.characters %}
+        {% for character in shown %}
           {% set fallback = NA_PERSO_PORTRAIT %}
           {% if character.icone is null and character.genre == 'F' %}{% set fallback = attribute(_context, 'NA_PERSO_PORTRAIT_F')|default(NA_PERSO_PORTRAIT) %}
           {% elseif character.icone is null and character.genre == 'M' %}{% set fallback = attribute(_context, 'NA_PERSO_PORTRAIT_M')|default(NA_PERSO_PORTRAIT) %}
           {% endif %}
           <a class="chapter-portrait-link{% if in_episode %} animation-pop{% endif %}" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.prenom }}"{% if in_episode %} style="--i: {{ offset + loop.index }}; --stagger: 60ms;"{% endif %}>
-            <img class="chapter-portrait{{ view_class }}{% if in_episode %} in-episode{% endif %}"
+            <img class="chapter-portrait"
                  src="{{ asset(character.icone|default(fallback)) }}" alt="Portrait de {{ character.prenom }}" />
             {% set state = element_state(character) %}
             {% if is_gm() or (state == 'discovered' and character.manualUnlock) %}
@@ -60,6 +68,9 @@
             {% endif %}
           </a>
         {% endfor %}
+        {% if hidden > 0 %}
+          <a class="chapter-portrait-more{% if in_episode %} animation-pop{% endif %}" href="{{ all_characters_url }}" title="Voir les {{ total }} {{ group.label|lower }}"{% if in_episode %} style="--i: {{ offset + cells }}; --stagger: 60ms;"{% endif %}>+{{ hidden }}</a>
+        {% endif %}
       </div>
     </div>
   {% endif %}

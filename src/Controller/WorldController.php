@@ -140,9 +140,11 @@ class WorldController extends AbstractController
     }
 
     $locations = $locationRepository->findAllSorted();
+    $children = array_values(array_filter($location->getChildren()->toArray(), fn (Lieu $child) => $visibility->isReadable($child)));
+    $ancestors = array_reverse(array_values(array_filter($location->getAncestors(), fn (Lieu $ancestor) => $visibility->isReadable($ancestor))));
     $otherLocations = array_values(array_filter(
       $locations,
-      fn (Lieu $other) => $other->getId() !== $location->getId() && $other->getClan() === $location->getClan() && $visibility->isReadable($other)
+      fn (Lieu $other) => $other->getId() !== $location->getId() && $other->getClan() === $location->getClan() && !in_array($other, $children, true) && $visibility->isReadable($other)
     ));
     shuffle($otherLocations);
     $otherLocations = array_slice($otherLocations, 0, 12);
@@ -156,6 +158,9 @@ class WorldController extends AbstractController
       'category' => 'world',
       'locations' => $locations,
       'other_locations' => $otherLocations,
+      'children' => $children,
+      'ancestors' => $ancestors,
+      'breadcrumb_parents' => array_map(fn (Lieu $ancestor) => ['label' => $ancestor->getNom(), 'path' => $this->generateUrl('world_location', ['id' => $ancestor->getId()])], $ancestors),
       'history' => $history,
       'current_season' => $seasonRepository->findCourante()?->getNumero(),
     ]);

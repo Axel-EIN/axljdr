@@ -23,44 +23,53 @@
     width: min(100%, 62rem);
 
     .level-arrow {
+      --arrow-width: 2.5rem;
+      --arrow-height: 5rem;
+      --arrow-hit: 1rem;
+      --arrow-inset: 0.5rem;
+
       position: absolute;
       z-index: 20;
       top: 50%;
-      width: 2.5rem;
-      height: 5rem;
-      padding: 0;
+      padding: var(--arrow-hit);
       border: 0;
       translate: 0 -50%;
-      background-color: var(--color-white);
-      mask: url('../../assets/ui/level-arrow.svg') center / contain no-repeat;
+      background: none;
       filter: drop-shadow(0 0 0.5rem var(--color-black));
       cursor: pointer;
-      transition: background-color var(--motion-hover), scale var(--motion-hover), opacity var(--motion-hover);
+      transition: opacity var(--motion-hover), visibility var(--motion-hover);
 
-      &[data-direction="-1"] { left: 0.5rem; }
+      &::before {
+        content: '';
+        display: block;
+        width: var(--arrow-width);
+        height: var(--arrow-height);
+        background-color: var(--color-white);
+        mask: url('../../assets/ui/level-arrow.svg') center / contain no-repeat;
+        transition: background-color var(--motion-hover), scale var(--motion-hover);
+      }
+
+      &[data-direction="-1"] { left: calc(var(--arrow-inset) - var(--arrow-hit)); }
 
       &[data-direction="1"] {
-        right: 0.5rem;
+        right: calc(var(--arrow-inset) - var(--arrow-hit));
         rotate: 0 1 0 180deg;
       }
 
-      &:hover:not(:disabled) {
+      &:hover:not(:disabled)::before {
         background-color: var(--color-primary);
         scale: 1.12;
       }
 
       &:disabled {
-        opacity: 0.2;
-        cursor: default;
+        visibility: hidden;
+        opacity: 0;
       }
 
       @media (max-width: 767.98px) {
-        width: 1.75rem;
-        height: 3.5rem;
-
-        &[data-direction="-1"] { left: 0.25rem; }
-
-        &[data-direction="1"] { right: 0.25rem; }
+        --arrow-width: 1.75rem;
+        --arrow-height: 3.5rem;
+        --arrow-inset: 0.25rem;
       }
     }
 
@@ -70,24 +79,18 @@
       width: 100%;
       margin: 0;
       padding: 2rem calc(50% - var(--card) / 2);
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
+      overflow-x: hidden;
       list-style: none;
       mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
       scroll-behavior: smooth;
       scrollbar-width: none;
-      cursor: grab;
 
       &::-webkit-scrollbar { display: none; }
-
-      &.dragging {
-        scroll-behavior: auto;
-        cursor: grabbing;
-      }
 
       .level-card {
         --offset: 0;
         --tilt: 0;
+        --pull: 0;
         --distance: 0;
 
         position: relative;
@@ -96,7 +99,7 @@
         width: var(--card);
         transform:
           perspective(50rem)
-          translateX(calc(var(--offset) * -22%))
+          translateX(calc(var(--offset) * -22% - var(--pull) * 24%))
           rotateY(calc(var(--tilt) * -42deg))
           scale(calc(1 - min(var(--distance), 2) * 0.13));
         filter: brightness(calc(1 - min(var(--distance), 2) * 0.3)) grayscale(min(var(--distance), 1));
@@ -120,25 +123,25 @@
           scale: 1;
         }
 
-        &:not(.selected, .locked):hover .level-link img { filter: brightness(1.5); }
-
-        .level-link {
+        .level-picture {
           position: relative;
           display: block;
           aspect-ratio: 16 / 9;
           overflow: hidden;
           background-color: var(--color-blackonyx);
           box-shadow: 0 1rem 1.5rem rgb(0 0 0 / 60%);
-          outline: none;
           user-select: none;
-          -webkit-user-drag: none;
 
-          &:focus-visible {
-            outline: 2px dashed var(--color-white);
-            outline-offset: 0.6rem;
+          &:is(a) {
+            pointer-events: none;
+
+            &:is(.selected > *) {
+              pointer-events: auto;
+              cursor: pointer;
+            }
+
+            &:focus-visible { outline: 2px solid var(--color-white); outline-offset: 0.6rem; }
           }
-
-          &[aria-disabled] { cursor: default; }
 
           img {
             width: 100%;
@@ -166,7 +169,7 @@
         &.locked {
           &.selected::after { background-color: var(--color-white50); }
 
-          .level-link img { filter: grayscale(1) opacity(0.45); }
+          .level-picture img { filter: grayscale(1) opacity(0.45); }
         }
       }
 
@@ -208,33 +211,6 @@
         animation: level-caption-in 0.3s ease-out;
 
         @media (prefers-reduced-motion: reduce) { animation: none; }
-      }
-    }
-  }
-
-  .level-pips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.45rem;
-    max-width: 100%;
-
-    .level-pip {
-      width: 0.55rem;
-      aspect-ratio: 1;
-      rotate: 45deg;
-      border: 1px solid var(--color-white50);
-      transition: background-color var(--motion-hover), scale var(--motion-hover);
-
-      &.current { border-color: var(--color-primary); }
-
-      &.locked { border-style: dashed; }
-
-      &.selected {
-        background-color: var(--color-white);
-        scale: 1.3;
-
-        &.current { background-color: var(--color-primary); }
       }
     }
   }

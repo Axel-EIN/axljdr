@@ -1,0 +1,60 @@
+.pips {
+  --pip-color: var(--color-white);
+  --pip-rest: 50%;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 100%;
+
+  &:empty { display: none; }
+
+  &.clan {
+    --pip-color: var(--clan-color, var(--color-primary));
+    --pip-rest: 100%;
+  }
+
+  &.on-image {
+    --pip-rest: 100%;
+    --pip-shadow: 0 0 3px var(--color-black50);
+  }
+
+  .pip {
+    position: relative;
+    width: 0.55rem;
+    aspect-ratio: 1;
+    padding: 0;
+    rotate: 45deg;
+    border: 1px solid rgb(from var(--pip-color) r g b / var(--pip-rest));
+    background-color: transparent;
+    box-shadow: var(--pip-shadow, none);
+    transition: background-color var(--motion-hover), scale var(--motion-hover);
+
+    &:is(button) {
+      cursor: pointer;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -0.3rem;
+      }
+
+      &:hover { background-color: rgb(from var(--pip-color) r g b / 40%); }
+
+      &:focus-visible { outline: 1px solid var(--pip-color); outline-offset: 2px; }
+    }
+
+    &.current {
+      --pip-color: var(--color-primary);
+      --pip-rest: 100%;
+    }
+
+    &.locked { border-style: dashed; }
+
+    &.active {
+      background-color: var(--pip-color);
+      scale: 1.3;
+    }
+  }
+}

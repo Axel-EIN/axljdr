@@ -6,19 +6,14 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
     const track = stage.querySelector('.level-track');
     const cards = Array.from(track.children);
     if (!cards.length) return;
+    const pictures = cards.map(function (card) { return card.querySelector('.level-picture'); });
     const arrows = stage.querySelectorAll('.level-arrow');
-    const pips = Array.from(line.querySelectorAll('.level-pip'));
+    const pips = Array.from(line.querySelectorAll('.pip'));
     const caption = line.querySelector('.level-caption');
     const number = caption.querySelector('.level-caption-number');
     const title = caption.querySelector('.level-caption-title');
     let selected = Math.max(0, cards.findIndex(function (card) { return card.classList.contains('current'); }));
     let frame = null;
-    let drag = null;
-    let dragged = false;
-
-    function link(index) {
-        return cards[index].querySelector('.level-link');
-    }
 
     function go(index, behavior) {
         const bounded = Math.min(cards.length - 1, Math.max(0, index));
@@ -27,17 +22,27 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
         return bounded;
     }
 
-    function describe(index) {
-        const card = cards[index];
+    function describe() {
+        const card = cards[selected];
         cards.forEach(function (item, i) { item.classList.toggle('selected', i === selected); });
-        pips.forEach(function (pip, i) { pip.classList.toggle('selected', i === selected); });
+        pips.forEach(function (pip, i) { pip.classList.toggle('active', i === selected); });
+        toggleArrows(selected);
+        pictures.forEach(function (picture, i) { if (picture.href) picture.tabIndex = i === selected ? 0 : -1; });
+        if (pictures.includes(document.activeElement) && document.activeElement !== pictures[selected]) {
+            const target = pictures[selected].href ? pictures[selected] : stage.querySelector('.level-arrow:not(:disabled)');
+            if (target) target.focus({ preventScroll: true });
+        }
+        if (number.textContent === card.dataset.number && title.textContent === card.dataset.title) return;
         number.textContent = card.dataset.number;
         title.textContent = card.dataset.title;
         caption.classList.remove('changed');
         void caption.offsetWidth;
         caption.classList.add('changed');
+    }
+
+    function toggleArrows(index) {
         arrows.forEach(function (arrow) {
-            arrow.disabled = arrow.dataset.direction < 0 ? selected === 0 : selected === cards.length - 1;
+            arrow.disabled = arrow.dataset.direction < 0 ? index === 0 : index === cards.length - 1;
         });
     }
 
@@ -51,6 +56,7 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
             const offset = (card.offsetLeft + card.offsetWidth / 2 - middle) / step;
             card.style.setProperty('--offset', Math.max(-3, Math.min(3, offset)).toFixed(3));
             card.style.setProperty('--tilt', Math.max(-1, Math.min(1, offset)).toFixed(3));
+            card.style.setProperty('--pull', (Math.sign(offset) * Math.min(2, Math.max(0, Math.abs(offset) - 1))).toFixed(3));
             card.style.setProperty('--distance', Math.min(3, Math.abs(offset)).toFixed(3));
             if (Math.abs(offset) < best) {
                 best = Math.abs(offset);
@@ -59,7 +65,7 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
         });
         if (nearest !== selected) {
             selected = nearest;
-            describe(selected);
+            describe();
         }
     }
 
@@ -67,71 +73,29 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
         if (frame === null) frame = requestAnimationFrame(render);
     }
 
-    arrows.forEach(function (arrow) {
-        arrow.addEventListener('click', function () {
-            link(go(selected + Number(arrow.dataset.direction))).focus({ preventScroll: true });
-        });
-    });
-
-    track.addEventListener('click', function (event) {
-        const card = event.target.closest('.level-card');
-        if (!card) {
-            dragged = false;
-            return;
-        }
-        const index = cards.indexOf(card);
-        if (dragged || index !== selected) {
-            event.preventDefault();
-            if (!dragged) go(index);
-        }
-        dragged = false;
-    });
-
-    track.addEventListener('keydown', function (event) {
-        const step = { ArrowLeft: -1, ArrowRight: 1, Home: -cards.length, End: cards.length }[event.key];
-        if (!step) return;
-        event.preventDefault();
-        link(go(selected + step)).focus({ preventScroll: true });
-    });
-
-    track.addEventListener('focusin', function (event) {
-        const card = event.target.closest('.level-card');
-        if (card && cards.indexOf(card) !== selected) go(cards.indexOf(card));
-    });
-
-    track.addEventListener('pointerdown', function (event) {
-        if (event.pointerType !== 'mouse' || event.button !== 0) return;
-        drag = { x: event.clientX, left: track.scrollLeft };
-        dragged = false;
-    });
-
-    window.addEventListener('pointermove', function (event) {
-        if (!drag) return;
-        const delta = event.clientX - drag.x;
-        if (!dragged && Math.abs(delta) > 6) {
-            dragged = true;
-            track.classList.add('dragging');
-        }
-        if (dragged) track.scrollLeft = drag.left - delta;
-    });
-
-    function release() {
-        if (!drag) return;
-        drag = null;
-        if (dragged) {
-            track.classList.remove('dragging');
-            go(selected);
-            setTimeout(function () { dragged = false; });
+    function move(step) {
+        const focused = stage.contains(document.activeElement);
+        const index = go(selected + step);
+        toggleArrows(index);
+        if (focused && (document.activeElement.disabled || !stage.contains(document.activeElement))) {
+            const arrow = Array.from(arrows).find(function (item) { return !item.disabled; });
+            if (arrow) arrow.focus();
         }
     }
 
-    window.addEventListener('pointerup', release);
-    window.addEventListener('pointercancel', release);
-    track.addEventListener('dragstart', function (event) { event.preventDefault(); });
+    arrows.forEach(function (arrow) {
+        arrow.addEventListener('click', function () { move(Number(arrow.dataset.direction)); });
+    });
+
+    stage.addEventListener('keydown', function (event) {
+        const step = { ArrowLeft: -1, ArrowRight: 1, Home: -cards.length, End: cards.length }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        move(step);
+    });
 
     track.addEventListener('scroll', schedule, { passive: true });
     function settle() {
-        if (drag) return;
         render();
         go(selected);
     }
@@ -150,13 +114,8 @@ document.querySelectorAll('.level-stage').forEach(function (stage) {
         schedule();
     }).observe(track);
     go(selected, 'instant');
-    cards.forEach(function (card, i) {
-        card.addEventListener('mouseenter', function () { describe(i); });
-        card.addEventListener('mouseleave', function () { describe(selected); });
-    });
-
     render();
-    describe(selected);
+    describe();
     caption.classList.remove('changed');
 
 });

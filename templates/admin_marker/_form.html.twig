@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="{{ asset('css/components/plan-markers.css') }}" />
+{% set location = marker.location %}
+<div class="col-12">
+  <p class="mb-3">
+    Lieu : <a class="bold" href="{{ path('admin_location_edit', {id: location.id}) }}">{{ location.nom }}</a>
+  </p>
+
+  {{ form_start(form) }}
+    <div class="row form-wrapper">
+      <div class="col-4">{{ form_row(form.plan) }}</div>
+      <div class="col-4">{{ form_row(form.label) }}</div>
+      <div class="col-4">{{ form_row(form.position) }}</div>
+
+      <div class="col-12">
+        <p class="text-muted mb-2">Cliquez sur le plan pour placer le marqueur.</p>
+        <div class="plan-stage picker" data-marker-picker
+             data-plan-interior="{{ location.planMap ? asset(location.planMap) : '' }}"
+             data-plan-surroundings="{{ location.surroundingsMap ? asset(location.surroundingsMap) : '' }}">
+          <img class="plan-stage-picture" src="{{ asset((marker.plan == 'surroundings' ? location.surroundingsMap : location.planMap)|default(NA_MAP)) }}" alt="Plan de {{ location.nom }}" draggable="false" />
+          <span class="plan-marker ghost" data-marker-dot style="--x: {{ marker.x ?? 50 }}%; --y: {{ marker.y ?? 50 }}%;"{% if marker.x is null %} hidden{% endif %}>
+            <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="col-6 mt-3">{{ form_row(form.x) }}</div>
+      <div class="col-6 mt-3">{{ form_row(form.y) }}</div>
+
+      <div class="col-12">{{ form_row(form.title) }}</div>
+      <div class="col-12">{{ form_row(form.text, {'attr': {'rows': '5'}}) }}</div>
+      <div class="col-6">{{ form_row(form.target) }}</div>
+
+      {{ include('/btns/btn-form.html.twig') }}
+    </div>
+  {{ form_end(form) }}
+
+  {% if marker.id %}
+    <form method="POST" action="{{ path('admin_marker_delete', {id: marker.id}) }}" class="text-center mt-4" onsubmit="return confirm('Supprimer ce marqueur ?')">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete-marker' ~ marker.id) }}">
+      <button type="submit" class="btn-quaternary-style link-gm">
+        <i class="fas fa-trash-alt" aria-hidden="true"></i>&nbsp;&nbsp;Supprimer le marqueur
+      </button>
+    </form>
+  {% endif %}
+</div>
+<script src="{{ asset('scripts/marker-picker.js') }}"></script>

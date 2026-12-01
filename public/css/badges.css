@@ -166,7 +166,7 @@
 .badge-chapter {
   display: inline-block;
   margin-left: 0.4em;
-  padding: 0.3em 0.7em;
+  padding: 0.45em 0.7em;
   border: 1px solid var(--color-white50);
   border-radius: 0.25rem;
   background-color: rgb(0 0 0 / 0.45);
@@ -175,6 +175,7 @@
   font-weight: 700;
   line-height: var(--leading-1);
   letter-spacing: 0.15em;
+  text-box: trim-both cap alphabetic;
   text-transform: uppercase;
   white-space: nowrap;
   vertical-align: middle;
@@ -182,7 +183,6 @@
   &.compact {
     margin-left: 0;
     padding: 0.35em 0.5em 0.25em;
-    text-box: trim-both cap alphabetic;
     font-size: var(--fontsize-mini);
     letter-spacing: 0.08em;
   }

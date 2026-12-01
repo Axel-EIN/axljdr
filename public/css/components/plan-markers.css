@@ -1,0 +1,86 @@
+.plan-marker {
+  position: absolute;
+  z-index: 1;
+  top: var(--y);
+  left: var(--x);
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.4rem;
+  border: 2px solid var(--color-white);
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  box-shadow: 0 2px 6px var(--color-black50);
+  color: var(--color-white);
+  font-size: var(--fontsize-small);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  translate: -50% -50%;
+  scale: calc(1 / var(--viewer-zoom, 1));
+  cursor: help;
+  transition: background-color var(--motion-hover);
+
+  &.linked {
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      background-color: var(--color-primarydarken);
+      color: var(--color-white);
+      text-decoration: none;
+    }
+  }
+
+  &.ghost { pointer-events: none; }
+
+  &.static {
+    position: static;
+    flex: none;
+    translate: none;
+    scale: none;
+    cursor: default;
+  }
+}
+
+.plan-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+
+  .plan-stage-picture {
+    display: block;
+    max-width: 100%;
+    user-select: none;
+  }
+
+  &.picker { cursor: crosshair; }
+}
+
+.plan-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 1.5rem 0 0;
+  padding: 0 4rem;
+  list-style: none;
+
+  @media (max-width: 991.98px) { padding: 0 1rem; }
+
+  .plan-legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .plan-legend-title {
+    font-family: 'Amerigo';
+    font-size: var(--fontsize-regular);
+  }
+
+  .plan-legend-text {
+    margin: 0.25rem 0 0;
+    font-size: var(--fontsize-normal);
+  }
+}

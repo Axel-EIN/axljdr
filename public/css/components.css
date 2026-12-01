@@ -147,13 +147,9 @@
             min-height: 0;
             padding: 0.2rem 0.5rem;
             border-radius: 0.5rem;
-            background: var(--color-primarydarken);
+            background: rgb(from var(--color-black) r g b / 75%);
             line-height: var(--leading-base);
-            transform: translate(-50%, -0.5rem);
-            transition:
-                opacity var(--motion-hover),
-                transform var(--motion-hover),
-                visibility var(--motion-hover);
+            transform: translateX(-50%);
 
             .label {
                 overflow: visible;
@@ -162,14 +158,7 @@
                 translate: none;
             }
 
-            &.player {
-                background: var(--color-flashblue);
-                color: var(--color-blackonyx);
-
-                .label { color: var(--color-blackonyx); }
-            }
-
-            :hover > & { transform: translate(-50%, 0); }
+            &.player .label { color: var(--color-flashblue); }
         }
     }
 }

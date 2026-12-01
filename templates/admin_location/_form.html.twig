@@ -11,6 +11,11 @@
       <div class="col-4">{{ form_row(form.clan) }}</div>
       <div class="col-4">{{ form_row(form.population) }}</div>
 
+      <div class="col-6">
+        {{ form_row(form.parent) }}
+        <small class="text-muted">Sans position propre sur la carte, le lieu prend celle du lieu qui le contient.</small>
+      </div>
+
       <div class="col-12 mt-3 mt-3">{{ form_row(form.description,{ 'attr': {'rows': '7'} }) }}</div>
 
       <div class="col-4 mt-3 mb-5 d-flex flex-column text-center">
@@ -43,7 +48,7 @@
         <small class="text-muted">L'image principale ouvre le carrousel ; les images ajoutées la suivent, dans l'ordre d'envoi.</small>
       </div>
 
-      {% set plan_filled = location.planMap|default(null) or location.planDesc|default(null) %}
+      {% set plan_filled = location.planMap|default(null) or location.planDesc|default(null) or location.surroundingsMap|default(null) %}
 
       <div class="col-12 mt-5">
         <h2 class="heading-cardtitle">Carte</h2>
@@ -74,6 +79,16 @@
           </div>
 
           <div class="col-12">{{ form_row(form.planDesc, {'attr': {'rows': '16'}}) }}</div>
+
+          <div class="col-12 mt-3 mb-5">
+            {{ include('parts/image-field.html.twig', {
+                field: form.surroundingsMap, input_id: 'admin_location_surroundingsMap', prefix: 'surroundings', current: location.surroundingsMap|default(null),
+                fallback: NA_MAP, label: 'Plan des alentours', deletable: false }) }}
+          </div>
+
+          {% if location.id|default(null) %}
+            {{ include('admin_location/_markers.html.twig', {location}) }}
+          {% endif %}
 
         </div>
 

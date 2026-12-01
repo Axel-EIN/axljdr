@@ -28,7 +28,8 @@ class MapController extends AbstractController
 
         $targetId = $request->query->getInt('location');
         $target = $targetId ? $locationRepository->find($targetId) : null;
-        if ($target !== null && (!$target->isPlaced() || !$visibility->isListed($target))) {
+        $target = $target !== null && $visibility->isListed($target) ? $target->getPlacedAncestor() : null;
+        if ($target !== null && !$visibility->isListed($target)) {
             $target = null;
         }
 

@@ -62,7 +62,7 @@
     gap: 0.22em;
     padding: 0.1em 0;
     font-family: "Amerigo";
-    font-size: 1.05rem;
+    font-size: 0.84rem;
     line-height: 1;
     letter-spacing: 0.1em;
     white-space: nowrap;
@@ -74,9 +74,9 @@
         letter-spacing: 0.24em;
     }
 
-    &.sm { font-size: 0.95rem; }
+    &.sm { font-size: 0.76rem; }
 
-    &.lg { font-size: 1.25rem; }
+    &.lg { font-size: 1rem; }
 }
 
 @property --brand-emblem-shine {

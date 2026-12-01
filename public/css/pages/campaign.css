@@ -14,7 +14,7 @@
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(ellipse 34% 120% at 50% 0%, color-mix(in srgb, var(--season-accent) 45%, transparent), transparent 75%),
+      radial-gradient(ellipse 34% 120% at 50% 0%, color-mix(in srgb, var(--season-accent) 25%, transparent), transparent 75%),
       linear-gradient(rgb(0 0 0 / 0.25), transparent 40%),
       linear-gradient(color-mix(in srgb, var(--season-accent) 20%, transparent)),
       var(--ink-band-texture),
@@ -27,11 +27,11 @@
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 1rem;
-    min-height: 3.5rem;
+    min-height: 2.75rem;
 
     @media (max-width: 991.98px) {
       gap: 0.5rem;
-      min-height: 3.25rem;
+      min-height: 3rem;
     }
   }
 
@@ -41,25 +41,14 @@
     align-items: center;
     gap: 0.5rem;
     justify-self: start;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
+    translate: 0 4px;
     color: var(--color-graycloud);
     font-family: "Amerigo";
     font-size: var(--fontsize-small);
     letter-spacing: 0.03em;
+    text-decoration: none;
     transition: color var(--motion-hover);
-
-    &::after {
-      content: "";
-      position: absolute;
-      left: -0.15rem;
-      right: -0.15rem;
-      bottom: 0;
-      height: 0.3rem;
-      background-color: var(--season-accent);
-      mask: var(--ink-stroke-mask);
-      scale: 0 1;
-      transition: scale var(--motion-hover);
-    }
 
     &.next { justify-self: end; }
 
@@ -68,7 +57,10 @@
       color: var(--color-white);
       text-decoration: none;
 
-      &::after { scale: 1 1; }
+      .season-bar-link-label {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
     }
 
     > i { font-size: 1.1em; }
@@ -78,10 +70,9 @@
       width: 2.5rem;
       height: 2.5rem;
       padding: 0;
+      translate: none;
       border: 1px solid rgb(255 255 255 / 0.12);
       border-radius: 50%;
-
-      &::after { display: none; }
     }
   }
 
@@ -99,8 +90,8 @@
 
   .season-bar-name {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    gap: 0.75rem;
     min-width: 0;
     font-family: "Amerigo";
     text-align: center;
@@ -109,9 +100,10 @@
     line-height: 1.15;
 
     > small {
+      flex: none;
       color: color-mix(in srgb, var(--season-accent), var(--color-white) 55%);
       font-family: "Barlow";
-      font-size: var(--fontsize-mini);
+      font-size: var(--fontsize-small);
       font-weight: bold;
       letter-spacing: 0.2em;
       text-transform: uppercase;

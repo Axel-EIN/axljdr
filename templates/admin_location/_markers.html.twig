@@ -1,0 +1,28 @@
+<div class="col-12 mb-5 plan-markers-admin">
+  <h2 class="heading-cardtitle">Marqueurs</h2>
+  <hr>
+  {% for plan, plan_label in constant('App\\Entity\\PlanMarker::PLANS') %}
+    {% set plan_image = plan == 'interior' ? location.planMap : location.surroundingsMap %}
+    {% set markers = location.markersOf(plan) %}
+    <h3 class="label-amerigo mt-3">{{ plan_label }}</h3>
+    {% if plan_image is empty %}
+      <p class="text-muted">Ajoutez d'abord l'image de ce plan, puis enregistrez.</p>
+    {% else %}
+      {% if markers is not empty %}
+        <ul class="list-unstyled">
+          {% for marker in markers %}
+            <li class="mb-1">
+              <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
+              <span class="bold">{{ marker.title }}</span>
+              {% if marker.target %}<span class="text-muted">→ {{ marker.target.nom }}</span>{% endif %}
+              <a class="link-gm ml-2" href="{{ path('admin_marker_edit', {id: marker.id}) }}"><i class="fas fa-edit" aria-hidden="true"></i> Modifier</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted">Aucun marqueur.</p>
+      {% endif %}
+      <a class="link-gm" href="{{ path('admin_marker_create', {location: location.id, plan}) }}"><i class="fas fa-plus-square" aria-hidden="true"></i> Ajouter un marqueur</a>
+    {% endif %}
+  {% endfor %}
+</div>

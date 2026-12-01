@@ -10,6 +10,9 @@ if (document.getElementsByClassName('input-map')[0])
 if (document.getElementsByClassName('input-plan')[0])
     previewHandler('input-plan', 'plan');
 
+if (document.getElementsByClassName('input-surroundings')[0])
+    previewHandler('input-surroundings', 'surroundings');
+
 if (document.getElementsByClassName('input-video')[0])
     previewHandler('input-video', 'video');
 

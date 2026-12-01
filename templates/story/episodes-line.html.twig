@@ -13,7 +13,7 @@
   {% endif %}
 {% endfor %}
 {% set count = listed|length %}
-<nav class="episodes-line" aria-label="Épisodes du chapitre {{ episode.chapitreParent.numero }}">
+<div class="episodes-line" role="group" aria-label="Épisodes du chapitre {{ episode.chapitreParent.numero }}">
   <p class="level-count">Chapitre {{ episode.chapitreParent.numero }} · {{ count }} épisode{{ count > 1 ? 's' }}</p>
   <div class="level-stage">
     {% if count > 1 %}
@@ -24,18 +24,17 @@
         {% set current = listed_episode.id == episode.id %}
         {% set locked = listed_episode.id in locked_ids %}
         {% set listed_title = locked ? 'Épisode à découvrir' : listed_episode.titre %}
+        {% set picture_tag = locked or current ? 'div' : 'a' %}
         <li class="level-card animation-pop{{ current ? ' current selected' }}{{ locked ? ' locked' }}"
             data-number="Épisode {{ listed_episode.numero }} · #{{ listed_episode.numeroSaison }}"
             data-title="{{ listed_title }}"
             style="--i: {{ (loop.index - current_index)|abs }}; --stagger: 90ms;">
-          <a class="level-link"
-             {% if locked %}tabindex="-1" aria-disabled="true"{% else %}href="{{ path('story_episode', {id: listed_episode.id, '_fragment': 'read-head'}) }}"{% endif %}
-             {% if current %}aria-current="page"{% endif %}>
+          <{{ picture_tag }} class="level-picture"{% if current %} aria-current="page"{% elseif not locked %} href="{{ path('story_episode', {id: listed_episode.id, '_fragment': 'read-head'}) }}" tabindex="-1" draggable="false"{% endif %}>
             <img src="{{ asset(image_small(locked ? NA_SESSION : listed_episode.image|default(NA_SESSION))) }}" loading="lazy" alt="" />
             <span class="level-number" aria-hidden="true"><span class="level-number-hash">#</span>{{ listed_episode.numeroSaison }}</span>
-            {% if locked %}{{ include('parts/icon-lock.html.twig', {classes: 'reveal-on-hover'}) }}{% endif %}
+            {% if locked %}{{ include('parts/icon-lock.html.twig', {classes: 'reveal-on-select'}) }}{% endif %}
             <span class="sr-only">Épisode {{ listed_episode.numero }}{{ locked ? ', verrouillé' }} : {{ listed_title }}</span>
-          </a>
+          </{{ picture_tag }}>
         </li>
       {% endfor %}
     </ol>
@@ -48,10 +47,10 @@
     <span class="level-caption-title">{{ episode.titre }}</span>
   </div>
   {% if count > 1 %}
-    <div class="level-pips" aria-hidden="true">
+    <div class="pips" aria-hidden="true">
       {% for listed_episode in listed %}
-        <span class="level-pip{{ listed_episode.id == episode.id ? ' current selected' }}{{ listed_episode.id in locked_ids ? ' locked' }}"></span>
+        <span class="pip{{ listed_episode.id == episode.id ? ' current active' }}{{ listed_episode.id in locked_ids ? ' locked' }}"></span>
       {% endfor %}
     </div>
   {% endif %}
-</nav>
+</div>

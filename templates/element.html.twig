@@ -23,10 +23,9 @@
         {% set anchor = {object: 'library', dojo: 'class'}[entity] ?? entity %}
         {% if entity == 'rule' and record is defined and not record.base %}{% set anchor = 'rule-annex' %}{% endif %}
         {% if entity == 'character' and record is defined and not record.estPj %}{% set anchor = 'npc' %}{% endif %}
-        {% set breadcrumb_items = [
-          { label: category_label, path: path(category, {'_fragment': anchor}) },
-          { label: name },
-        ] %}
+        {% set breadcrumb_items = [{ label: category_label, path: path(category, {'_fragment': anchor}) }]
+          |merge(breadcrumb_parents|default([]))
+          |merge([{ label: name }]) %}
       {% endif %}
       {{ include('parts/breadcrumbs.html.twig', {items: breadcrumb_items}) }}
 

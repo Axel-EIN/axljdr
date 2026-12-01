@@ -6,6 +6,7 @@ use App\Repository\LieuRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -31,6 +32,20 @@ class Lieu
   ];
 
   public const CITY_TYPES = ['Cité', 'Ville'];
+
+  public const LEVELS = [
+    'Région' => 1,
+    'Royaume Spirituel' => 1,
+    'Cité' => 2,
+    'Ville' => 2,
+    'Village' => 2,
+    'Palais Fortifié' => 3,
+    'Forteresse' => 3,
+    'Donjon' => 3,
+    'Palais' => 3,
+    'Temple' => 3,
+    'Structure' => 3,
+  ];
 
   /**
    * @ORM\Id
@@ -122,9 +137,34 @@ class Lieu
    */
   private $regionDesc;
 
+  /**
+   * @ORM\ManyToOne(targetEntity=Lieu::class, inversedBy="children")
+   * @ORM\JoinColumn(onDelete="SET NULL")
+   */
+  private $parent;
+
+  /**
+   * @ORM\OneToMany(targetEntity=Lieu::class, mappedBy="parent")
+   * @ORM\OrderBy({"nom" = "ASC"})
+   */
+  private $children;
+
+  /**
+   * @ORM\Column(type="string", length=255, nullable=true)
+   */
+  private $surroundingsMap;
+
+  /**
+   * @ORM\OneToMany(targetEntity=PlanMarker::class, mappedBy="location", orphanRemoval=true)
+   * @ORM\OrderBy({"position" = "ASC", "id" = "ASC"})
+   */
+  private $markers;
+
   public function __construct()
   {
     $this->scenes = new ArrayCollection();
+    $this->children = new ArrayCollection();
+    $this->markers = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -359,5 +399,115 @@ class Lieu
     $this->regionDesc = $regionDesc;
 
     return $this;
+  }
+
+  public function getParent(): ?self
+  {
+    return $this->parent;
+  }
+
+  public function setParent(?self $parent): self
+  {
+    $this->parent = $parent;
+
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, Lieu>
+   */
+  public function getChildren(): Collection
+  {
+    return $this->children;
+  }
+
+  /**
+   * @return Lieu[]
+   */
+  public function getAncestors(): array
+  {
+    $ancestors = [];
+    $seen = [spl_object_id($this) => true];
+    $current = $this->parent;
+
+    while ($current !== null && !isset($seen[spl_object_id($current)])) {
+      $seen[spl_object_id($current)] = true;
+      $ancestors[] = $current;
+      $current = $current->getParent();
+    }
+
+    return $ancestors;
+  }
+
+  public function getPlacedAncestor(): ?self
+  {
+    if ($this->isPlaced()) {
+      return $this;
+    }
+
+    foreach ($this->getAncestors() as $ancestor) {
+      if ($ancestor->isPlaced()) {
+        return $ancestor;
+      }
+    }
+
+    return null;
+  }
+
+  public function getLevel(): ?int
+  {
+    return self::LEVELS[$this->type] ?? null;
+  }
+
+  public function hasUnusualParent(): bool
+  {
+    $level = $this->getLevel();
+    $parentLevel = $this->parent?->getLevel();
+
+    return $level !== null && $parentLevel !== null && $parentLevel >= $level;
+  }
+
+  /**
+   * @Assert\Callback
+   */
+  public function validateParent(ExecutionContextInterface $context): void
+  {
+    if ($this->parent === null) {
+      return;
+    }
+
+    if ($this->parent === $this || in_array($this, $this->parent->getAncestors(), true)) {
+      $context->buildViolation('Ce lieu ne peut pas se trouver dans lui-même ni dans un lieu qu\'il contient.')
+        ->atPath('parent')
+        ->addViolation();
+    }
+  }
+
+  public function getSurroundingsMap(): ?string
+  {
+    return $this->surroundingsMap;
+  }
+
+  public function setSurroundingsMap(?string $surroundingsMap): self
+  {
+    $this->surroundingsMap = $surroundingsMap;
+
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, PlanMarker>
+   */
+  public function getMarkers(): Collection
+  {
+    return $this->markers;
+  }
+
+  /**
+   * @return PlanMarker[]
+   */
+  public function getMarkersOf(string $plan): array
+  {
+    return array_values($this->markers->filter(fn (PlanMarker $marker) => $marker->getPlan() === $plan)->toArray());
   }
 }

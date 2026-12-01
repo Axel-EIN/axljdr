@@ -120,18 +120,18 @@
       {% if free_position or current_position %}
         <li class="list-group-item infos-item{% if map_visible %} with-map{% endif %}">
           Position :
-          <a class="link-strong" href="{{ known_position ? path('map', {location: current_position.id}) : path('map') }}" title="Voir sur la carte">
+          <a class="link-strong" href="{{ known_position ? path('map', {location: current_spot.id}) : path('map') }}" title="Voir sur la carte">
             {{ free_position ? EN_DEPLACEMENT : (known_position ? current_position.nom : 'Inconnue') }}
             <i class="fa-solid fa-map-location-dot"></i>
           </a>
           {% if map_visible %}
             {{ include('parts/map.html.twig', {
               locations,
-              current: known_position ? current_position : null,
-              party: known_position ? {(current_position.id): [character]} : {},
+              current: known_position ? current_spot : null,
+              party: known_position ? {(current_spot.id): [character]} : {},
               center: free_position,
               wanderers: free_position ? [free_position] : [],
-              zoom: known_position ? current_position.zoom : null,
+              zoom: known_position ? current_spot.zoom : null,
               variant: 'mini',
               hide_minimap: true,
               pulse: false,

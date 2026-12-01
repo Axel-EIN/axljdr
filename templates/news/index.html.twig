@@ -176,11 +176,11 @@
                         <h3 class="label-amerigo news-subtitle">Position</h3>
                         {{ include('parts/map.html.twig', {
                             locations,
-                            current: current_position,
-                            party: current_position ? {(current_position.id): [my_character]} : {},
+                            current: current_spot,
+                            party: current_spot ? {(current_spot.id): [my_character]} : {},
                             center: free_position,
                             wanderers: free_position ? [free_position] : [],
-                            zoom: current_position ? current_position.zoom : null,
+                            zoom: current_spot ? current_spot.zoom : null,
                             variant: 'mini',
                         }, with_context = false) }}
                     </div>

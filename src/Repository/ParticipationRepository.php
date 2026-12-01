@@ -178,7 +178,7 @@ class ParticipationRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findPlacedPathsForLivingPlayers(): array
+    public function findPathsForLivingPlayers(): array
     {
         return $this->createQueryBuilder('p')
             ->select('IDENTITY(p.personnage) AS character', 'l.id AS location', 'e.id AS episode')
@@ -188,8 +188,6 @@ class ParticipationRepository extends ServiceEntityRepository
             ->join('s.episodeParent', 'e')
             ->join('e.chapitreParent', 'c')
             ->join('c.saisonParent', 'sa')
-            ->andWhere('l.locX IS NOT NULL')
-            ->andWhere('l.locY IS NOT NULL')
             ->andWhere('personnage.estPj = true')
             ->andWhere('personnage.status = :vivant')
             ->setParameter('vivant', Status::ALIVE)

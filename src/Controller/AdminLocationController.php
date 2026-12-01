@@ -55,6 +55,8 @@ class AdminLocationController extends AbstractController
         'regionDesc:RégionText:bool',
         'planMap:Plan:bool',
         'planDesc:PlanText:bool',
+        'parent.nom:Dans',
+        'surroundingsMap:Alentours:bool',
         'access:Accès:access',
         'publishedAt:Publié le:date',
       ],
@@ -86,6 +88,12 @@ class AdminLocationController extends AbstractController
         $location->setPlanMap($fileHandler->handle($newPlan, null, $prefix, 'lieux', 'map1920'));
       }
 
+      $newSurroundings = $form->get('surroundingsMap')->getData();
+      if (!empty($newSurroundings)) {
+        $prefix = 'lieu-' . $location->getNom() . '-alentours';
+        $location->setSurroundingsMap($fileHandler->handle($newSurroundings, null, $prefix, 'lieux', 'map1920'));
+      }
+
       $newIcon = $form->get('icone')->getData();
       if (!empty($newIcon)) {
         $prefix = 'lieu-' . $location->getNom() . '-icone';
@@ -105,6 +113,7 @@ class AdminLocationController extends AbstractController
       $em->flush();
 
       $this->addFlash('success', 'Le Lieu a bien été ajouté.');
+      $this->warnUnusualParent($location);
 
       if (!empty($request->query->get('redirect')) && $request->query->get('redirect') == 'location')
         return $this->redirectToRoute('world_location', ['id' => $location->getId()]);
@@ -150,6 +159,12 @@ class AdminLocationController extends AbstractController
         $location->setPlanMap($fileHandler->handle($newPlan, $location->getPlanMap(), $prefix, 'lieux', 'map1920'));
       }
 
+      $newSurroundings = $form->get('surroundingsMap')->getData();
+      if (!empty($newSurroundings)) {
+        $prefix = 'lieu-' . $location->getNom() . '-alentours';
+        $location->setSurroundingsMap($fileHandler->handle($newSurroundings, $location->getSurroundingsMap(), $prefix, 'lieux', 'map1920'));
+      }
+
       $newIcon = $form->get('icone')->getData();
       if (!empty($newIcon)) {
         $prefix = 'lieu-' . $location->getNom() . '-icone';
@@ -170,6 +185,7 @@ class AdminLocationController extends AbstractController
 
       $this->getDoctrine()->getManager()->flush();
       $this->addFlash('success', 'Le Lieu a bien été modifié.');
+      $this->warnUnusualParent($location);
 
       if (!empty($request->query->get('redirect')) && $request->query->get('redirect') == 'location')
         return $this->redirectToRoute('world_location', ['id' => $location->getId()]);
@@ -205,6 +221,7 @@ class AdminLocationController extends AbstractController
 
       $fileHandler->handle(null, $location->getImage(), null, 'lieux');
       $fileHandler->handle(null, $location->getPlanMap(), null, 'lieux');
+      $fileHandler->handle(null, $location->getSurroundingsMap(), null, 'lieux');
       foreach ($location->getGallery() as $image) {
         $fileHandler->handle(null, $image, null, 'lieux');
       }
@@ -246,6 +263,13 @@ class AdminLocationController extends AbstractController
     }
 
     $location->setGallery($gallery);
+  }
+
+  private function warnUnusualParent(Lieu $location): void
+  {
+    if ($location->hasUnusualParent()) {
+      $this->addFlash('warning', sprintf('%s (%s) se trouve dans %s (%s) : ordre inhabituel, vérifiez le lieu parent.', $location->getNom(), $location->getType(), $location->getParent()->getNom(), $location->getParent()->getType()));
+    }
   }
 
   private function backToLocation(Request $request, Lieu $location): Response

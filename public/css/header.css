@@ -97,7 +97,7 @@
             linear-gradient(90deg, rgb(255 255 255 / 0.04), transparent 35%, transparent 70%, rgb(255 255 255 / 0.02)),
             var(--nav-texture),
             var(--nav-ink);
-        filter: brightness(1.8);
+        filter: brightness(1.5);
     }
 
     > .container { position: relative; }
@@ -113,7 +113,6 @@
 
     .nav-link {
         --ink-underline-color: var(--nav-red);
-        --ink-underline-hover-scale: 0.6;
 
         padding: 0.5rem 0;
         color: var(--nav-text);
@@ -127,6 +126,11 @@
         &:focus-visible {
             color: var(--color-white);
             text-decoration: none;
+        }
+
+        &:not(.active) {
+            --ink-underline-left: 20%;
+            --ink-underline-right: 20%;
         }
 
         &.active { color: var(--color-white); }

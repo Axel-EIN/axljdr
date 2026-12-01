@@ -219,10 +219,28 @@
       display: block;
       line-height: 0;
 
-      &:hover .chapter-portrait {
+      &:is(:hover, :focus-visible) .chapter-portrait {
         border-color: var(--color-primary, #fff);
         opacity: 1;
       }
+    }
+
+    .chapter-portrait-more {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      background-color: var(--color-black50);
+      box-shadow: 8px 8px 16px var(--color-black25);
+      color: var(--color-white);
+      font-size: var(--fontsize-small);
+      font-weight: 600;
+      opacity: 0.4;
+      text-decoration: none;
+      transition: var(--motion-hover);
+
+      &:is(:hover, :focus-visible) { opacity: 1; }
     }
 
     .chapter-portrait {
@@ -233,13 +251,7 @@
       object-fit: cover;
       border-radius: 4px;
       box-shadow: 8px 8px 16px var(--color-black25);
-      filter: grayscale(1) brightness(0.5);
       transition: var(--motion-hover);
-      &.chapter-view { filter: brightness(1);}
-      &.in-episode {
-        opacity: 1;
-        filter: grayscale(0);
-      }
     }
   }
 

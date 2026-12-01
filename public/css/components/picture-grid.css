@@ -133,39 +133,13 @@
 .scroller-dots {
   position: absolute;
   left: 50%;
-  display: flex;
-  gap: 0.875rem;
   transform: translateX(-50%);
-
-  &:empty { display: none; }
 
   @media (max-width: 575.98px) {
     position: static;
     flex-basis: 100%;
-    justify-content: center;
     margin-top: 0.5rem;
     transform: none;
-  }
-
-  .scroller-dot {
-    --dot-color: var(--clan-color, var(--color-primary));
-
-    width: 0.75rem;
-    height: 0.75rem;
-    padding: 0;
-    border: 2px solid var(--dot-color);
-    border-radius: 50%;
-    background-color: transparent;
-    transition:
-      background-color var(--motion-hover),
-      transform var(--motion);
-
-    &:hover { background-color: rgb(from var(--dot-color) r g b / 40%); }
-
-    &.active {
-      background-color: var(--dot-color);
-      transform: scale(1.3);
-    }
   }
 }
 

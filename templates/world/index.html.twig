@@ -82,7 +82,7 @@
                 </span>
                 {{ group.title }}
                 {% set dots_color = group.clans|default([])|length == 1 ? (group.clans|first).couleur : null %}
-                <span class="scroller-dots" data-scroller="{{ scroller_id }}"{% if dots_color %} style="--clan-color: {{ dots_color }}"{% endif %}></span>
+                <span class="scroller-dots pips clan" data-scroller="{{ scroller_id }}"{% if dots_color %} style="--clan-color: {{ dots_color }}"{% endif %}></span>
             </h3>
             {{ include('/parts/picture-grid.html.twig', {
                 catalog: true,

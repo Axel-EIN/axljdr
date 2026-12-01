@@ -15,9 +15,9 @@
       {% endfor %}
       <button type="button" class="top-carousel-btn prev" data-carousel-prev aria-label="Image précédente"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
       <button type="button" class="top-carousel-btn next" data-carousel-next aria-label="Image suivante"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-      <div class="top-carousel-dots">
+      <div class="top-carousel-dots pips on-image">
         {% for slide in slides %}
-          <button type="button" class="top-carousel-dot{{ loop.first ? ' active' }}" data-carousel-to="{{ loop.index0 }}" aria-label="Image {{ loop.index }}"{% if loop.first %} aria-current="true"{% endif %}></button>
+          <button type="button" class="pip{{ loop.first ? ' active' }}" data-carousel-to="{{ loop.index0 }}" aria-label="Image {{ loop.index }}"{% if loop.first %} aria-current="true"{% endif %}></button>
         {% endfor %}
       </div>
     </div>

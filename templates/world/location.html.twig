@@ -5,6 +5,7 @@
   <link rel="stylesheet" href="{{asset('css/components/history.css')}}" />
   <link rel="stylesheet" href="{{asset('css/components/map.css')}}" />
   <link rel="stylesheet" href="{{asset('css/components/image-viewer.css')}}" />
+  <link rel="stylesheet" href="{{asset('css/components/plan-markers.css')}}" />
   <link rel="stylesheet" href="{{asset('css/components/top-carousel.css')}}" />
   <link rel="stylesheet" href="{{asset('css/pages/location.css')}}" />
 {% endblock %}
@@ -73,17 +74,20 @@
         {{ include('parts/description.html.twig', {text: record.description, variant: 'aerated'}, with_context = false) }}
       {% endif %}
 
-      {% set placed = record.placed %}
+      {% set spot = record.placedAncestor %}
+      {% set map_spot = spot and (spot.id == record.id or element_listed(spot)) ? spot : null %}
+      {% set placed = map_spot is not null %}
       {% set region_visible_mobile = record.regionDesc is not empty %}
       {% set plan_visible = record.planMap is not empty or record.planDesc is not empty %}
+      {% set surroundings_visible = ancestors is not empty or record.surroundingsMap is not empty %}
 
       {% if placed or region_visible_mobile %}
         {{ include('/parts/divider-ornament.html.twig', {classes: region_visible_mobile ? 'my-3' : 'my-3 d-none d-lg-flex'}) }}
 
-        <h2 class="heading-elementpart decorated{% if not region_visible_mobile %} d-none d-lg-block{% endif %}">Carte</h2>
+        <h2 class="heading-elementpart decorated{% if not region_visible_mobile %} d-none d-lg-block{% endif %}">Localisation</h2>
 
         {% if placed %}
-          {{ include('parts/map.html.twig', {locations, current: record, zoom: record.zoom, draggable: true, labels_on: true, territories_on: true}, with_context = false) }}
+          {{ include('parts/map.html.twig', {locations, current: map_spot, zoom: map_spot.zoom ?? record.zoom, draggable: true, labels_on: true, territories_on: true}, with_context = false) }}
         {% endif %}
 
         {% if record.regionDesc is not empty %}
@@ -97,7 +101,9 @@
         <h2 class="heading-elementpart decorated">Plan</h2>
 
         {% if record.planMap is not empty %}
-          {{ include('parts/image-viewer.html.twig', {image: record.planMap, alt: 'Plan de ' ~ record.nom}, with_context = false) }}
+          {% set interior_markers = record.markersOf('interior') %}
+          {{ include('parts/image-viewer.html.twig', {image: record.planMap, alt: 'Plan de ' ~ record.nom, markers: interior_markers}, with_context = false) }}
+          {{ include('parts/plan-legend.html.twig', {markers: interior_markers}, with_context = false) }}
         {% endif %}
 
         {% if record.planDesc is not empty %}
@@ -105,7 +111,28 @@
         {% endif %}
       {% endif %}
 
-      {% if record.description is not empty or placed or region_visible_mobile or plan_visible %}
+      {% if surroundings_visible %}
+        {{ include('/parts/divider-ornament.html.twig') }}
+
+        <h2 class="heading-elementpart decorated">Alentours</h2>
+
+        {% if ancestors is not empty %}
+          <p class="location-parents">
+            Se trouve dans :
+            {% for ancestor in ancestors %}
+              <a class="link-strong" href="{{ path('world_location', {id: ancestor.id}) }}">{{ ancestor.nom }}</a>{% if not loop.last %} <i class="fa-solid fa-angle-right" aria-hidden="true"></i> {% endif %}
+            {% endfor %}
+          </p>
+        {% endif %}
+
+        {% if record.surroundingsMap is not empty %}
+          {% set surroundings_markers = record.markersOf('surroundings') %}
+          {{ include('parts/image-viewer.html.twig', {image: record.surroundingsMap, alt: 'Plan des alentours de ' ~ record.nom, markers: surroundings_markers}, with_context = false) }}
+          {{ include('parts/plan-legend.html.twig', {markers: surroundings_markers}, with_context = false) }}
+        {% endif %}
+      {% endif %}
+
+      {% if record.description is not empty or placed or region_visible_mobile or plan_visible or surroundings_visible %}
         {{ include('/parts/divider-ornament.html.twig') }}
         {% set ornament = true %}
       {% endif %}
@@ -128,6 +155,18 @@
         </div>
       </div>
     </div>
+  {% endif %}
+
+  {% if children is not empty %}
+    {{ include('/parts/picture-grid.html.twig', {
+        title: 'Lieux',
+        catalog: true,
+        variant: 'icon',
+        items: children, route: 'world_location',
+        type_icon: true,
+        na_image: NA_LIEU_ICO,
+        per_row: {desktop: 6, mobile: 2},
+    }) }}
   {% endif %}
 
   {{ include('/parts/picture-grid.html.twig', {

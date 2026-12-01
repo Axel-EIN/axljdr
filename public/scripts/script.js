@@ -58,7 +58,7 @@ document.querySelectorAll('.picture-scroller').forEach(function (scroller) {
         for (let i = 0; i < pages; i++) {
             const dot = document.createElement('button');
             dot.type = 'button';
-            dot.className = 'scroller-dot';
+            dot.className = 'pip';
             dot.setAttribute('aria-label', 'Page ' + (i + 1));
             dot.addEventListener('click', function () { goTo(i); });
             dots.append(dot);

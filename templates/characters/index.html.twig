@@ -78,7 +78,7 @@
                 <h3 class="heading-amerigo category-section-sub-heading relative">
                     <img class="img-40 mr-2" src="{{ asset(group_clan ? image_small(group_clan.mon|default(NA_MON)) : NA_MON) }}" alt="Mon de la faction" />
                     {{ group.title }}
-                    <span class="scroller-dots" data-scroller="{{ scroller_id }}"{% if group_clan and group_clan.couleur %} style="--clan-color: {{ group_clan.couleur }}"{% endif %}></span>
+                    <span class="scroller-dots pips clan" data-scroller="{{ scroller_id }}"{% if group_clan and group_clan.couleur %} style="--clan-color: {{ group_clan.couleur }}"{% endif %}></span>
                 </h3>
                 {% embed 'parts/picture-scroller.html.twig' with {scroller_id, scroller_class: 'desktop-only'} %}
                     {% block track %}

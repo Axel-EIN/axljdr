@@ -51,8 +51,8 @@ class Locator
         $wanderers = $this->wanderers();
         foreach ($this->journeys() as $id => $journey) {
             if (!isset($wanderers[$id])) {
-                $location = $journey['locations'][0];
-                $players[] = ['character' => $journey['character'], 'location' => $location, 'locX' => $location->getLocX(), 'locY' => $location->getLocY()];
+                $spot = $journey['locations'][0]->getPlacedAncestor();
+                $players[] = ['character' => $journey['character'], 'location' => $spot, 'locX' => $spot->getLocX(), 'locY' => $spot->getLocY()];
             }
         }
 
@@ -92,7 +92,9 @@ class Locator
         }
 
         $steps = array_map(function (Lieu $location) {
-            return ['locX' => $location->getLocX(), 'locY' => $location->getLocY()];
+            $spot = $location->getPlacedAncestor();
+
+            return ['locX' => $spot->getLocX(), 'locY' => $spot->getLocY()];
         }, $this->journeys()[$character->getId()]['locations'] ?? []);
         $free = $this->wanderers()[$character->getId()] ?? null;
 
@@ -106,7 +108,7 @@ class Locator
     public function clearFreePositions(Scene $scene, ?array $characters = null): array
     {
         $location = $scene->getLieu();
-        if ($location === null || !$location->isPlaced()) {
+        if ($location === null || $location->getPlacedAncestor() === null) {
             return [];
         }
 
@@ -147,12 +149,14 @@ class Locator
     {
         $freePosition = $this->freePosition($character);
         $currentPosition = $freePosition === null ? $this->position($character) : null;
-        $knownPosition = $currentPosition !== null && ($includeHiddenLocation || $this->visibility->isListed($currentPosition));
+        $currentSpot = $currentPosition?->getPlacedAncestor();
+        $knownPosition = $currentPosition !== null && ($includeHiddenLocation || ($this->visibility->isListed($currentPosition) && $this->visibility->isListed($currentSpot)));
         $mapVisible = $freePosition !== null || $knownPosition;
 
         return [
             'free_position' => $freePosition,
             'current_position' => $currentPosition,
+            'current_spot' => $currentSpot,
             'known_position' => $knownPosition,
             'map_visible' => $mapVisible,
             'locations' => $mapVisible ? $this->locationRepository->findAllSorted() : [],
@@ -191,7 +195,7 @@ class Locator
         }
 
         $this->journeys = [];
-        $paths = $this->participationRepository->findPlacedPathsForLivingPlayers();
+        $paths = $this->participationRepository->findPathsForLivingPlayers();
         $characters = $this->indexById($this->characterRepository->findWithSheet(array_column($paths, 'character')));
         $locations = $this->indexById($this->locationRepository->findBy(['id' => array_unique(array_column($paths, 'location'))]));
         $episodes = $this->indexById($this->entityManager->getRepository(Episode::class)->findBy(['id' => array_unique(array_column($paths, 'episode'))]));
@@ -199,8 +203,9 @@ class Locator
         foreach ($paths as $path) {
             $character = $characters[$path['character']];
             $location = $locations[$path['location']];
+            $spot = $location->getPlacedAncestor();
 
-            if (!$this->visibility->isReadable($episodes[$path['episode']]) || !$this->visibility->isListed($character)) {
+            if ($spot === null || !$this->visibility->isReadable($episodes[$path['episode']]) || !$this->visibility->isListed($character)) {
                 continue;
             }
 
@@ -209,7 +214,7 @@ class Locator
             $last = end($visited);
 
             $this->journeys[$id]['character'] = $character;
-            if ($last === false || $last->getId() !== $location->getId()) {
+            if ($last === false || $last->getPlacedAncestor()->getId() !== $spot->getId()) {
                 $this->journeys[$id]['locations'][] = $location;
             }
         }

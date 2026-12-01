@@ -1,0 +1,20 @@
+{% if markers is not empty %}
+  <ol class="plan-legend">
+    {% for marker in markers %}
+      {% set linked = marker.target and element_readable(marker.target) %}
+      <li class="plan-legend-item">
+        <span class="plan-marker static"><span class="plan-marker-label">{{ marker.label|default('•') }}</span></span>
+        <div class="plan-legend-content">
+          {% if linked %}
+            <a class="plan-legend-title link-strong" href="{{ path('world_location', {id: marker.target.id}) }}">{{ marker.title }}</a>
+          {% else %}
+            <span class="plan-legend-title">{{ marker.title }}</span>
+          {% endif %}
+          {% if marker.text is not empty %}
+            <p class="plan-legend-text">{{ marker.text|text }}</p>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}

@@ -46,8 +46,6 @@
     z-index: 5;
     bottom: calc(1rem + var(--card-image-bottom, 0px));
     left: 50%;
-    display: flex;
-    gap: 0.75rem;
     transform: translateX(-50%);
 
     @media (max-width: 991.98px) {
@@ -55,26 +53,6 @@
       bottom: auto;
       left: 1rem;
       transform: none;
-    }
-  }
-
-  .top-carousel-dot {
-    width: 0.75rem;
-    height: 0.75rem;
-    padding: 0;
-    border: 2px solid var(--color-white);
-    border-radius: 50%;
-    background-color: transparent;
-    box-shadow: 0 1px 3px var(--color-black50);
-    transition:
-      background-color var(--motion-hover),
-      transform var(--motion);
-
-    &:hover { background-color: rgb(from var(--color-white) r g b / 40%); }
-
-    &.active {
-      background-color: var(--color-white);
-      transform: scale(1.3);
     }
   }
 }

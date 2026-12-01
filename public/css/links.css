@@ -47,12 +47,13 @@ a {
         background-color: var(--ink-underline-color, var(--color-primary));
         mask: var(--ink-stroke-mask);
         scale: 0 1;
+        transform-origin: left;
         transition: scale var(--motion-hover);
     }
 
     &:hover,
     &:focus-visible {
-        &::after { scale: var(--ink-underline-hover-scale, 1) 1; }
+        &::after { scale: 1 1; }
     }
 
     &.active::after { scale: 1 1; }

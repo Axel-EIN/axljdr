@@ -21,6 +21,7 @@ class AdminLocationType extends AbstractType
   public function buildForm(FormBuilderInterface $builder, array $options): void
   {
     $types = array_keys(Lieu::TYPE_ICONS);
+    $location = $builder->getData();
 
     $builder
       ->add('nom', TextType::class)
@@ -49,6 +50,23 @@ class AdminLocationType extends AbstractType
         'required' => false,
         'label' => 'Plan',
         'constraints' => [new ImageFile()],
+      ])
+      ->add('surroundingsMap', FileType::class, [
+        'mapped' => false,
+        'data_class' => null,
+        'required' => false,
+        'label' => 'Plan des alentours',
+        'constraints' => [new ImageFile()],
+      ])
+      ->add('parent', EntityType::class, [
+        'class' => Lieu::class,
+        'label' => 'Se trouve dans',
+        'choice_label' => 'nom',
+        'group_by' => fn (Lieu $choice) => $choice->getType() ?? 'Sans type',
+        'query_builder' => fn ($repository) => $repository->createQueryBuilder('l')->orderBy('l.nom', 'ASC'),
+        'choice_filter' => fn (?Lieu $choice) => $choice === null || !$location instanceof Lieu || ($choice !== $location && !in_array($location, $choice->getAncestors(), true)),
+        'placeholder' => 'Aucun lieu',
+        'required' => false,
       ])
       ->add('description', TextareaType::class, array('required' => false))
       ->add('planDesc', TextareaType::class, [

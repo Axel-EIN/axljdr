@@ -331,6 +331,7 @@ class CharacterMarkdown
         }, $this->historyRanker->developmentsFor($character));
 
         $parts = [
+            'Citation' => $this->paragraph($character->getCitation()),
             'Histoire' => $this->paragraph($character->getDescription()),
             'Développements' => $developments ? implode("\n", $developments) : null,
             'Notes du joueur' => $this->paragraph($character->getPlayerNotes()),

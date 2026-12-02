@@ -4,8 +4,8 @@ namespace App\Service;
 
 use App\Entity\Episode;
 use App\Entity\Scene;
+use App\Repository\ChapitreRepository;
 use App\Repository\EpisodeRepository;
-use App\Repository\ParticipationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class CurrentChapter
@@ -18,8 +18,7 @@ class CurrentChapter
 
     private $entityManager;
     private $episodeRepository;
-    private $participationRepository;
-    private $currentPlayer;
+    private $chapitreRepository;
     private $lastEpisode = false;
     private $chapterIds;
     private $elementIds = [];
@@ -28,13 +27,11 @@ class CurrentChapter
     public function __construct(
         EntityManagerInterface $entityManager,
         EpisodeRepository $episodeRepository,
-        ParticipationRepository $participationRepository,
-        CurrentPlayer $currentPlayer
+        ChapitreRepository $chapitreRepository
     ) {
         $this->entityManager = $entityManager;
         $this->episodeRepository = $episodeRepository;
-        $this->participationRepository = $participationRepository;
-        $this->currentPlayer = $currentPlayer;
+        $this->chapitreRepository = $chapitreRepository;
     }
 
     public function lastEpisode(): ?Episode
@@ -56,12 +53,7 @@ class CurrentChapter
     private function chapterIds(): array
     {
         if ($this->chapterIds === null) {
-            $character = $this->currentPlayer->navigatingCharacter();
-
-            $this->chapterIds = array_values(array_unique(array_filter([
-                $this->lastEpisode()?->getChapitreParent()?->getId(),
-                $character === null ? null : $this->participationRepository->findLastChapterId($character),
-            ])));
+            $this->chapterIds = $this->chapitreRepository->findOpenIds();
         }
 
         return $this->chapterIds;

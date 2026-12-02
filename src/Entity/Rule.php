@@ -15,6 +15,8 @@ class Rule
     use PartsTrait;
     use PartLinksTrait;
 
+    public const PART_COUNT = 5;
+
     /**
      * @ORM\Id
      * @ORM\GeneratedValue

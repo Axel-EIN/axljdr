@@ -4,13 +4,14 @@
     {{ parent() }}
     <link rel="stylesheet" href="{{asset('css/components/category.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/banner-scene.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/components/mist-veil.css')}}" />
 {% endblock %}
 
 {% block body %}
 
     <header class="header-bg-img header-bg-{{header_classname}} banner-scene">
         <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('ink-pending');</script>
-        <div class="banner-mist" aria-hidden="true">
+        <div class="mist-veil banner" aria-hidden="true">
             <div class="mist-layer far"></div>
             <div class="mist-layer mid"></div>
             <div class="mist-layer near"></div>

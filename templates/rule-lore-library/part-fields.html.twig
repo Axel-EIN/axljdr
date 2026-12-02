@@ -1,4 +1,4 @@
-{% for i in 1..5 %}
+{% for i in 1..form.vars.data.partCount %}
   {% set filled = record is not empty and (attribute(record, 'part' ~ i) is not empty or record.partLinks(i) is not empty) %}
 
   <section id="part{{ i }}" class="col-12 mt-5">
@@ -11,7 +11,7 @@
       <div class="col-12">{{ form_row(attribute(form, 'part' ~ i ~ 'titre')) }}</div>
       <div class="col-8">{{ form_row(attribute(form, 'part' ~ i), {'attr': {'rows': '20'}}) }}</div>
       <div class="col-4">{{ form_row(attribute(form, 'part' ~ i ~ 'aside'), {'attr': {'rows': '20'}}) }}</div>
-      <div class="col-12">{{ form_row(attribute(form, 'part' ~ i ~ 'links')) }}</div>
+      <div class="col-12">{{ include('rule-lore-library/links-field.html.twig', {field: attribute(form, 'part' ~ i ~ 'links')}, with_context = false) }}</div>
     </div>
   </section>
 {% endfor %}

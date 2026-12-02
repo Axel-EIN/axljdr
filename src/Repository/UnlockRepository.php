@@ -44,6 +44,16 @@ class UnlockRepository extends ServiceEntityRepository
         return $map;
     }
 
+    public function findUnlockedIds(string $entity): array
+    {
+        return $this->createQueryBuilder('u')
+            ->select('DISTINCT u.elementId')
+            ->andWhere('u.entity = :entity')
+            ->setParameter('entity', $entity)
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
+
     public function findForElement(string $entity, int $elementId): array
     {
         return $this->findBy(['entity' => $entity, 'elementId' => $elementId]);

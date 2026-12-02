@@ -15,6 +15,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use App\Validator\ImageFile;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -56,6 +57,12 @@ class AdminCharacterType extends AbstractType
             ->add('description', TextareaType::class, [
                 'required' => false,
                 'empty_data' => null,
+            ])
+            ->add('citation', TextareaType::class, [
+                'required' => false,
+                'empty_data' => null,
+                'attr' => ['maxlength' => PlayerCharacterType::CITATION_MAX_LENGTH],
+                'constraints' => [new Length(['max' => PlayerCharacterType::CITATION_MAX_LENGTH])],
             ])
             ->add('playerNotes', TextareaType::class, [
                 'label' => 'Secrets',

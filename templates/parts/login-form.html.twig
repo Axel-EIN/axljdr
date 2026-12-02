@@ -6,6 +6,9 @@
     <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
 
     <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" >
+    {% if target_path|default(null) %}
+        <input type="hidden" name="_target_path" value="{{ target_path }}">
+    {% endif %}
     
 
    

@@ -29,25 +29,15 @@ class AdminLoreType extends AbstractType
                 'mapped' => false, 'data_class' => null, 'required' => false,
                 'constraints' => [new PdfFile()],
             ])
-            ->add('part1titre', TextType::class, ['required' => false, 'constraints' => [ new Length( [ 'max' => 100 ] ) ] ] )
-            ->add('part1', TextareaType::class, ['required' => false])
-            ->add('part1aside', textareaType::class, ['required' => false])
-            ->add('part2titre', TextType::class, ['required' => false, 'constraints' => [ new Length( [ 'max' => 100 ] ) ] ] )
-            ->add('part2', TextareaType::class, ['required' => false])
-            ->add('part2aside', textareaType::class, ['required' => false])
-            ->add('part3titre', TextType::class, ['required' => false, 'constraints' => [ new Length( [ 'max' => 100 ] ) ] ] )
-            ->add('part3', TextareaType::class, ['required' => false])
-            ->add('part3aside', textareaType::class, ['required' => false])
-            ->add('part4titre', TextType::class, ['required' => false, 'constraints' => [ new Length( [ 'max' => 100 ] ) ] ] )
-            ->add('part4', TextareaType::class, ['required' => false])
-            ->add('part4aside', textareaType::class, ['required' => false])
-            ->add('part5titre', TextType::class, ['required' => false, 'constraints' => [ new Length( [ 'max' => 100 ] ) ] ] )
-            ->add('part5', TextareaType::class, ['required' => false])
-            ->add('part5aside', textareaType::class, ['required' => false])
         ;
 
-        for ($i = 1; $i <= 5; $i++) {
-            $builder->add('part' . $i . 'links', PartLinksType::class, ['part' => $i]);
+        for ($i = 1; $i <= Lore::PART_COUNT; $i++) {
+            $builder
+                ->add('part' . $i . 'titre', TextType::class, ['required' => false, 'constraints' => [ new Length( [ 'max' => 100 ] ) ] ] )
+                ->add('part' . $i, TextareaType::class, ['required' => false])
+                ->add('part' . $i . 'aside', TextareaType::class, ['required' => false])
+                ->add('part' . $i . 'links', PartLinksType::class, ['part' => $i])
+            ;
         }
 
         PublishableFields::add($builder);

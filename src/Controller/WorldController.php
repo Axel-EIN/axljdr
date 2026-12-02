@@ -45,10 +45,10 @@ class WorldController extends AbstractController
 
     $sections = [];
     $i = 0;
-    $sections[$i]['entity'] = 'archive';
-    $sections[$i]['label_one'] = "une archive";
-    $sections[$i]['titleLight'] = 'Les ';
-    $sections[$i]['titleStrong'] = 'Archives';
+    $sections[$i]['entity'] = 'lore';
+    $sections[$i]['label_one'] = "un Lore";
+    $sections[$i]['titleLight'] = 'Le ';
+    $sections[$i]['titleStrong'] = 'Lore';
 
     $i++;
     $sections[$i]['entity'] = 'clan';
@@ -57,16 +57,16 @@ class WorldController extends AbstractController
     $sections[$i]['titleStrong'] = 'Factions';
 
     $i++;
+    $sections[$i]['entity'] = 'archive';
+    $sections[$i]['label_one'] = "une archive";
+    $sections[$i]['titleLight'] = 'Les ';
+    $sections[$i]['titleStrong'] = 'Archives';
+
+    $i++;
     $sections[$i]['entity'] = 'location';
     $sections[$i]['label_one'] = "un lieu";
     $sections[$i]['titleLight'] = 'Les ';
     $sections[$i]['titleStrong'] = 'Lieux';
-
-    $i++;
-    $sections[$i]['entity'] = 'lore';
-    $sections[$i]['label_one'] = "un Lore";
-    $sections[$i]['titleLight'] = 'Le ';
-    $sections[$i]['titleStrong'] = 'Lore';
 
     $header_classname = 'world';
     $header_up = "Univers du Jeu";

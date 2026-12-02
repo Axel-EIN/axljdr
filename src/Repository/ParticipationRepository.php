@@ -9,7 +9,6 @@ use App\Entity\Personnage;
 use App\Entity\Saison;
 use App\Entity\Status;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -44,20 +43,6 @@ class ParticipationRepository extends ServiceEntityRepository
         }
 
         return $ranks;
-    }
-
-    public function findLastChapterId(Personnage $character): ?int
-    {
-        $chapterId = $this->createPublishedQueryBuilder()
-            ->select('IDENTITY(e.chapitreParent)')
-            ->andWhere('p.personnage = :character')
-            ->setParameter('character', $character)
-            ->orderBy('e.numeroSaison', 'DESC')
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult(AbstractQuery::HYDRATE_SINGLE_SCALAR);
-
-        return $chapterId === null ? null : (int) $chapterId;
     }
 
     private function createPublishedQueryBuilder(): QueryBuilder

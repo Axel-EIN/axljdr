@@ -63,8 +63,8 @@ class RulesController extends AbstractController
         $sections[3]['titleStrong'] = 'Règles Annexes';
 
         $header_classname = 'rules';
-        $header_up = "Mécaniques du Jeu";
-        $header_down = "Règles";
+        $header_up = "Mécaniques";
+        $header_down = "Les Règles de Jeu";
         $category = 'rules';
 
         return $this->render('rules/index.html.twig', [

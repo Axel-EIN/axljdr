@@ -1,28 +1,38 @@
-{% for i in 1..5 %}
-  {% if attribute(record, 'part' ~ i ~ 'titre') is not empty %}
-    <div id="part{{ i }}" class="part-header">
-      {% if is_gm() %}
-        {% set position, size, color, redirect, fragment = 'topright-corner-snap', 'btn-icon-medium', 'link-gm', entity, 'part' ~ i %}
-        {{ include('/btns/btn-icon-edit.html.twig') }}
+{% for i in 1..record.partCount %}
+  {% set title = attribute(record, 'part' ~ i ~ 'titre') %}
+  {% set text = attribute(record, 'part' ~ i) %}
+  {% set aside = text is not empty ? attribute(record, 'part' ~ i ~ 'aside') : null %}
+
+  {% if title is not empty or text is not empty %}
+    <div id="part{{ i }}" class="part{{ aside is not empty ? ' with-aside' }}">
+      {% if title is not empty %}
+        <div class="part-header">
+          {% if is_gm() %}
+            <span class="part-edit">
+              {% set position, size, color, redirect, fragment = '', 'btn-icon-small', 'link-gm', entity, 'part' ~ i %}
+              {{ include('/btns/btn-icon-edit.html.twig') }}
+            </span>
+          {% endif %}
+
+          <h2 class="heading-cardtitle">{{ i }}. {{ title }}</h2>
+        </div>
       {% endif %}
 
-      <h2 class="heading-cardtitle">{{ i }}. {{ attribute(record, 'part' ~ i ~ 'titre') }}</h2>
-      <hr>
+      {% if text is not empty %}
+        <div class="articlepart text-description">{{ text|text }}</div>
+
+        {% if aside is not empty %}
+          <aside class="aside">
+            <p>{{ aside|text }}</p>
+          </aside>
+        {% endif %}
+      {% endif %}
     </div>
   {% endif %}
 
-  {% if attribute(record, 'part' ~ i) is not empty %}
-    <div class="part-body">
-      {% if attribute(record, 'part' ~ i ~ 'aside') is not empty %}
-        <aside class="aside">
-          <p>{{ attribute(record, 'part' ~ i ~ 'aside')|text }}</p>
-        </aside>
-      {% endif %}
-      <div class="card-description articlepart text-description">{{ attribute(record, 'part' ~ i)|text }}</div>
-    </div>
-
+  {% if text is not empty %}
     {{ include('rule-lore-library/part-links.html.twig', {links: part_links(record, i)}, with_context = false) }}
 
-    {{ include('/parts/divider-ornament.html.twig') }}
+    {{ include('/parts/divider-ornament.html.twig', {classes: 'my-5'}) }}
   {% endif %}
 {% endfor %}

@@ -34,8 +34,6 @@ class Visibility
 
     private const CHAPTER_REVEALED_RANK = 2;
 
-    private const CHAPTER_REVEALED = [self::SECRET, self::COMMON];
-
     private const INACTIVE_RANKS = [
         Status::MISSING => 5,
         Status::DEAD => 6,
@@ -63,6 +61,7 @@ class Visibility
     private $currentChapter;
     private $unlocks;
     private $owned;
+    private $unlockedByAnyone = [];
 
     public function __construct(CurrentPlayer $currentPlayer, UnlockRepository $unlockRepository, CurrentChapter $currentChapter)
     {
@@ -87,6 +86,10 @@ class Visibility
             return $this->isPublished($element) ? self::PUBLIC : self::HIDDEN;
         }
 
+        if ($access === Access::COMMON) {
+            return $this->isShared($element) ? self::COMMON_DISCOVERED : self::HIDDEN;
+        }
+
         if (($revealSession || $this->currentChapter->isRevealed($element)) && !$this->isIndividuallyHidden($element)) {
             return self::LEVELS[$access];
         }
@@ -94,18 +97,11 @@ class Visibility
         return Access::isHidden($access) ? self::HIDDEN : self::LOCKED;
     }
 
-    public function displayState($element, bool $revealSession = false): string
-    {
-        $state = $this->state($element, $revealSession);
-
-        return $state === self::COMMON && !$this->currentPlayer->seesAll() ? self::LOCKED : $state;
-    }
-
     public function isIndividuallyRevealed($element): bool
     {
         return Access::isHidden($this->accessOf($element))
             && $element->isManualUnlock()
-            && in_array($this->state($element), self::READABLE, true);
+            && ($this->isOwned($element) || $this->isUnlocked($element));
     }
 
     public function isUnseen($element): bool
@@ -139,7 +135,7 @@ class Visibility
 
         $state = $this->state($element);
 
-        if (!$this->currentPlayer->seesAll() && in_array($state, self::CHAPTER_REVEALED, true)) {
+        if (!$this->currentPlayer->seesAll() && $state === self::SECRET) {
             return self::CHAPTER_REVEALED_RANK;
         }
 
@@ -179,14 +175,10 @@ class Visibility
 
     public function freshSince(): \DateTimeInterface
     {
-        $since = new \DateTime('-' . self::FRESHNESS_DAYS . ' days');
         $episodeDate = $this->currentChapter->lastEpisode()?->getPublishedAt();
+        $since = $episodeDate === null ? new \DateTime() : \DateTime::createFromInterface($episodeDate)->setTime(0, 0);
 
-        if ($episodeDate === null) {
-            return $since;
-        }
-
-        return min($since, \DateTime::createFromInterface($episodeDate)->setTime(0, 0)->modify('-' . self::FRESHNESS_DAYS . ' days'));
+        return $since->modify('-' . self::FRESHNESS_DAYS . ' days');
     }
 
     private function publishedAt($element): ?\DateTimeInterface
@@ -213,6 +205,25 @@ class Visibility
         }
 
         return (int) $element->getAccess();
+    }
+
+    private function isShared($element): bool
+    {
+        return $this->currentChapter->isRevealed($element)
+            && (!$element->isManualUnlock() || $this->isUnlockedByAnyone($element));
+    }
+
+    private function isUnlockedByAnyone($element): bool
+    {
+        $key = EntityRegistry::keyOf($element);
+
+        if ($key === null) {
+            return false;
+        }
+
+        $this->unlockedByAnyone[$key] ??= array_fill_keys($this->unlockRepository->findUnlockedIds($key), true);
+
+        return isset($this->unlockedByAnyone[$key][$element->getId()]);
     }
 
     private function isIndividuallyHidden($element): bool

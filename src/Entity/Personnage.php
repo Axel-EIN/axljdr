@@ -121,6 +121,11 @@ class Personnage
      */
     private $genre;
 
+    /**
+     * @ORM\Column(type="text", nullable=true)
+     */
+    private $citation;
+
     public function __construct()
     {
         $this->archives = new ArrayCollection();
@@ -408,6 +413,19 @@ class Personnage
     public function setGenre(?string $genre): self
     {
         $this->genre = $genre;
+
+        return $this;
+    }
+
+    public function getCitation(): ?string
+    {
+        return $this->citation;
+    }
+
+    public function setCitation(?string $citation): self
+    {
+        $citation = preg_replace('/^[\s«"“]+|[\s»"”]+$/u', '', (string) $citation);
+        $this->citation = $citation !== '' ? $citation : null;
 
         return $this;
     }

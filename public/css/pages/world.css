@@ -15,3 +15,9 @@
 
   > img + img { margin-left: -1rem; }
 }
+
+.faction-aside {
+  @media (min-width: 992px) {
+    border-left: 1px solid color-mix(in srgb, var(--color-paperink) 20%, transparent);
+  }
+}

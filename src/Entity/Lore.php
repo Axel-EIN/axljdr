@@ -15,6 +15,9 @@ class Lore
     use PartsTrait;
     use PartLinksTrait;
 
+    public const PART_COUNT = 7;
+    public const BUSHIDO_ID = 2;
+
     /**
      * @ORM\Id
      * @ORM\GeneratedValue
@@ -111,6 +114,36 @@ class Lore
      * @ORM\Column(type="text", nullable=true)
      */
     private $part5aside;
+
+    /**
+     * @ORM\Column(type="text", nullable=true)
+     */
+    private $part6;
+
+    /**
+     * @ORM\Column(type="string", length=255, nullable=true)
+     */
+    private $part6titre;
+
+    /**
+     * @ORM\Column(type="text", nullable=true)
+     */
+    private $part6aside;
+
+    /**
+     * @ORM\Column(type="text", nullable=true)
+     */
+    private $part7;
+
+    /**
+     * @ORM\Column(type="string", length=255, nullable=true)
+     */
+    private $part7titre;
+
+    /**
+     * @ORM\Column(type="text", nullable=true)
+     */
+    private $part7aside;
 
     /**
      * @ORM\Column(type="integer")
@@ -334,6 +367,78 @@ class Lore
     public function setPart5aside(?string $part5aside): self
     {
         $this->part5aside = $part5aside;
+
+        return $this;
+    }
+
+    public function getPart6(): ?string
+    {
+        return $this->part6;
+    }
+
+    public function setPart6(?string $part6): self
+    {
+        $this->part6 = $part6;
+
+        return $this;
+    }
+
+    public function getPart6titre(): ?string
+    {
+        return $this->part6titre;
+    }
+
+    public function setPart6titre(?string $part6titre): self
+    {
+        $this->part6titre = $part6titre;
+
+        return $this;
+    }
+
+    public function getPart6aside(): ?string
+    {
+        return $this->part6aside;
+    }
+
+    public function setPart6aside(?string $part6aside): self
+    {
+        $this->part6aside = $part6aside;
+
+        return $this;
+    }
+
+    public function getPart7(): ?string
+    {
+        return $this->part7;
+    }
+
+    public function setPart7(?string $part7): self
+    {
+        $this->part7 = $part7;
+
+        return $this;
+    }
+
+    public function getPart7titre(): ?string
+    {
+        return $this->part7titre;
+    }
+
+    public function setPart7titre(?string $part7titre): self
+    {
+        $this->part7titre = $part7titre;
+
+        return $this;
+    }
+
+    public function getPart7aside(): ?string
+    {
+        return $this->part7aside;
+    }
+
+    public function setPart7aside(?string $part7aside): self
+    {
+        $this->part7aside = $part7aside;
 
         return $this;
     }

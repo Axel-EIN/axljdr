@@ -11,9 +11,17 @@ use Symfony\Component\Validator\Constraints\Length;
 
 class PlayerCharacterType extends AbstractType
 {
+    public const CITATION_MAX_LENGTH = 300;
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('citation', TextareaType::class, [
+                'required' => false,
+                'label' => 'Citation',
+                'attr' => ['rows' => 3, 'maxlength' => self::CITATION_MAX_LENGTH],
+                'constraints' => [new Length(['max' => self::CITATION_MAX_LENGTH])],
+            ])
             ->add('description', TextareaType::class, [
                 'required' => false,
                 'label' => 'Profil public',

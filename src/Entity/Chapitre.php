@@ -50,6 +50,11 @@ class Chapitre
     private $prologue = false;
 
     /**
+     * @ORM\Column(type="boolean", options={"default": true})
+     */
+    private $closed = true;
+
+    /**
      * @ORM\ManyToOne(targetEntity=Saison::class, inversedBy="chapitres")
      * @ORM\JoinColumn(nullable=false)
      */
@@ -139,6 +144,18 @@ class Chapitre
     public function setPrologue(bool $prologue): self
     {
         $this->prologue = $prologue;
+
+        return $this;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closed;
+    }
+
+    public function setClosed(bool $closed): self
+    {
+        $this->closed = $closed;
 
         return $this;
     }

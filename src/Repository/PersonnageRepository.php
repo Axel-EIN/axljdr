@@ -129,6 +129,16 @@ class PersonnageRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findCitations(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->select('p.prenom', 'p.nom', 'p.citation')
+            ->where('p.citation IS NOT NULL')
+            ->orderBy('p.id')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
     private function createListQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('p')

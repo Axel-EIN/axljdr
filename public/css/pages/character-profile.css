@@ -37,6 +37,24 @@
     font-style: italic;
 }
 
+.profile-quote {
+    margin-bottom: 1.5rem;
+
+    .profile-quote-text {
+        max-width: 36rem;
+        margin: 0 auto;
+        text-align: center;
+        text-wrap: balance;
+        font-size: var(--fontsize-plus);
+        font-style: italic;
+        color: var(--color-strong);
+
+        @media (max-width: 575.98px) {
+            font-size: var(--fontsize-base);
+        }
+    }
+}
+
 /* ----- DEVELOPPEMENT ---------- */
 
 .profile-developments {

@@ -5,6 +5,7 @@
   --ink-step: 110ms;
   --word-pause: 180ms;
   --title-done: calc(var(--ink-delay) + var(--letters, 14) * var(--ink-step) + var(--words, 1) * var(--word-pause) + 0.5s);
+  --mist-delay: calc(var(--reveal-delay) + var(--reveal-duration));
 
   position: relative;
   isolation: isolate;
@@ -23,80 +24,6 @@
     z-index: 2;
     backdrop-filter: blur(2.5rem) brightness(0.6);
     pointer-events: none;
-  }
-
-  .banner-mist {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
-    container-type: size;
-    animation: animation-fade 3s ease-out calc(var(--reveal-delay) + var(--reveal-duration)) both;
-
-    .mist-layer {
-      --mist-tile: calc(var(--mist-height) * var(--mist-ratio));
-
-      position: absolute;
-      left: 0;
-      bottom: var(--mist-bottom);
-      width: calc(100cqw + var(--mist-tile));
-      height: var(--mist-height);
-      background-image: var(--mist-image);
-      background-size: var(--mist-tile) 100%;
-      background-repeat: repeat-x;
-      opacity: calc(var(--mist-opacity) * 0.3);
-      will-change: translate, transform, opacity;
-      animation:
-        banner-mist-drift var(--mist-duration) linear infinite,
-        banner-mist-sway var(--mist-sway-duration) ease-in-out var(--mist-sway-delay, 0s) infinite alternate,
-        banner-mist-pulse var(--mist-pulse-duration) ease-in-out var(--mist-pulse-delay, 0s) infinite;
-
-      &.far {
-        --mist-image: url('../../assets/ui/banner-mist-far.webp');
-        --mist-height: 55cqh;
-        --mist-bottom: 30cqh;
-        --mist-ratio: 4;
-        --mist-opacity: 0.24;
-        --mist-duration: 60s;
-        --mist-sway: 1.5cqh;
-        --mist-sway-duration: 17s;
-        --mist-pulse-duration: 41s;
-        --mist-pulse-delay: -2s;
-      }
-
-      &.mid {
-        --mist-image: url('../../assets/ui/banner-mist-mid.webp');
-        --mist-height: 60cqh;
-        --mist-bottom: 10cqh;
-        --mist-ratio: 4;
-        --mist-opacity: 0.3;
-        --mist-duration: 38s;
-        --mist-sway: 2.5cqh;
-        --mist-sway-duration: 13s;
-        --mist-sway-delay: -5s;
-        --mist-pulse-duration: 29s;
-        --mist-pulse-delay: -4s;
-      }
-
-      &.near {
-        --mist-image: url('../../assets/ui/banner-mist-near.webp');
-        --mist-height: 70cqh;
-        --mist-bottom: -12cqh;
-        --mist-ratio: 3.5;
-        --mist-opacity: 0.36;
-        --mist-duration: 22s;
-        --mist-sway: 3.5cqh;
-        --mist-sway-duration: 11s;
-        --mist-sway-delay: -8s;
-        --mist-pulse-duration: 23s;
-        --mist-pulse-delay: -8s;
-      }
-
-      @media (prefers-reduced-motion: reduce) { animation: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) { animation: none; }
   }
 
   .banner-petals {
@@ -223,31 +150,6 @@
 
     &.stroke-tb { mask-image: url('../../assets/ui/brush-reveal-tb.webp'); }
   }
-}
-
-@keyframes banner-mist-drift {
-  from { translate: calc(-1 * var(--mist-tile)) 0; }
-}
-
-@keyframes banner-mist-sway {
-  from { transform: translateY(calc(-1 * var(--mist-sway))); }
-
-  to { transform: translateY(var(--mist-sway)); }
-}
-
-@keyframes banner-mist-pulse {
-  0%,
-  42%,
-  92%,
-  100% { opacity: 0; }
-
-  12%,
-  55%,
-  80% { opacity: calc(var(--mist-opacity) * 0.3); }
-
-  30% { opacity: calc(var(--mist-opacity) * 0.25); }
-
-  68% { opacity: var(--mist-opacity); }
 }
 
 @keyframes banner-rise {

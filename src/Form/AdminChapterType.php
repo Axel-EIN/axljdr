@@ -23,6 +23,10 @@ class AdminChapterType extends AbstractType
         $builder
             ->add('numero', IntegerType::class)
             ->add('prologue', CheckboxType::class, ['required' => false, 'label' => 'Prologue de saison'])
+            ->add('closed', CheckboxType::class, [
+                'required' => false, 'label' => 'Chapitre terminé',
+                'help' => 'Ses éléments Commun ne restent visibles que pour les personnages qui les ont débloqués.',
+            ])
             ->add('titre', TextType::class)
             ->add('citation', TextareaType::class, ['required' => false, 'empty_data' => null])
             ->add('image', FileType::class, [

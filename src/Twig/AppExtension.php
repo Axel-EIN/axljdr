@@ -9,7 +9,7 @@ use App\Entity\Monnaie;
 use App\Entity\Ring;
 use App\Entity\Sort;
 use App\Entity\Status;
-use App\Service\ChapterQuotes;
+use App\Service\BannerQuotes;
 use App\Service\CurrentPlayer;
 use App\Service\ElementUrl;
 use App\Service\EntityRegistry;
@@ -35,9 +35,9 @@ class AppExtension extends AbstractExtension
     private $packages;
     private $richText;
     private $partLinker;
-    private $chapterQuotes;
+    private $bannerQuotes;
 
-    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, ChapterQuotes $chapterQuotes)
+    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, BannerQuotes $bannerQuotes)
     {
         $this->visibility = $visibility;
         $this->elementUrl = $elementUrl;
@@ -48,7 +48,7 @@ class AppExtension extends AbstractExtension
         $this->packages = $packages;
         $this->richText = $richText;
         $this->partLinker = $partLinker;
-        $this->chapterQuotes = $chapterQuotes;
+        $this->bannerQuotes = $bannerQuotes;
     }
 
     public function getFilters()
@@ -67,7 +67,7 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFunction('roll_map', [$this, 'getRollMap']),
-            new TwigFunction('element_state', [$this->visibility, 'displayState']),
+            new TwigFunction('element_state', [$this->visibility, 'state']),
             new TwigFunction('element_readable', [$this->visibility, 'isReadable']),
             new TwigFunction('element_unseen', [$this->visibility, 'isUnseen']),
             new TwigFunction('element_individual', [$this->visibility, 'isIndividuallyRevealed']),
@@ -78,7 +78,7 @@ class AppExtension extends AbstractExtension
             new TwigFunction('element_key', [EntityRegistry::class, 'keyOf']),
             new TwigFunction('element_icon', [EntityRegistry::class, 'iconOf']),
             new TwigFunction('element_label', [EntityRegistry::class, 'labelOf']),
-            new TwigFunction('chapter_quotes', [$this->chapterQuotes, 'all']),
+            new TwigFunction('banner_quotes', [$this->bannerQuotes, 'all']),
             new TwigFunction('ring_icon', [Sort::class, 'ringIconOf']),
             new TwigFunction('element_url', [$this->elementUrl, 'of']),
             new TwigFunction('pdf_url', [$this->elementUrl, 'pdf']),
@@ -184,7 +184,7 @@ class AppExtension extends AbstractExtension
     {
         $title = preg_replace(
             '/(?<!\p{L})(' . implode('|', self::SMALL_WORDS) . ')\s+/ui',
-            '<span class="small-word">$1&nbsp;</span>',
+            '<span class="small-word">$1</span>&nbsp;',
             $title
         );
 

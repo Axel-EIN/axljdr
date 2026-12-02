@@ -4,9 +4,9 @@
 
   const map = frame.querySelector('.map-drag');
   const mapImage = map.querySelector('.map-image');
-  const pointer = frame.querySelector('.minimap .locator-ui');
   const view = frame.querySelector('.minimap .minimap-view');
   const zoomLevel = frame.querySelector('.map-zoom-level');
+  const mistLayers = Array.from(frame.querySelectorAll('.mist-veil .mist-layer'));
   const world = frame.classList.contains('world');
   const draggable = frame.classList.contains('draggable');
   const markerSize = parseFloat(getComputedStyle(frame).getPropertyValue('--marker-size')) || 1;
@@ -19,12 +19,27 @@
   const NORMAL_IMAGE_SCALE = 0.5;
   const FOCUS_SCALE = 1;
   const MARKER_MIN_SCALE = 0.5;
+  const NEAR_SCALE = ZOOM_LEVELS[ZOOM_LEVELS.length - 2];
   const HOUR_DISTANCE = 24;
   const WALK_BLOCK_HOURS = 4;
   const DAY_HOURS = 24;
   const HALF_DAY_LIMIT_HOURS = 6;
   const REST_CYCLE_HOURS = [1, 1, 10];
   const ROUTE_MARGIN = 0.6;
+  const ZOOM_DURATION = 500;
+  const FOG_WIDTH = 720;
+  const FOG_RADIUS = { region: 0.11, city: 0.09, temple: 0.06, wanderer: 0.04, 'location-pulse-icon': 0.11, other: 0.075 };
+  const MIST_DEPTH = { far: 0.4, mid: 0.7, near: 1 };
+  const CLOUD_GROUPS = [
+    { count: 32, size: [0.7, 1.3], alpha: [0.3, 0.85] },
+    { count: 20, size: [0.4, 0.7], alpha: [0.15, 0.5] },
+    { count: 12, size: [0.8, 1.3], alpha: [0.85, 1] },
+  ];
+  const CLOUD_WIDTH = 600;
+  const CLOUD_HEIGHT = 240;
+  const CLOUD_LANE = 4;
+  const CLOUD_BLUR = 3;
+  const CLOUD_SHADOW_BLUR = 10;
 
   let x = 0, y = 0, scale = 1;
   let mapW = 0, mapH = 0;
@@ -34,7 +49,12 @@
   let drag = null;
   let pinch = null;
   let dragMoved = false;
-  let animationTimer = null;
+  let shown = { x: 0, y: 0, scale: 1 };
+  let mistOffset = { x: 0, y: 0 };
+  let mistCenter = null;
+  let target = null;
+  let tween = null;
+  let animateNext = false;
 
   function frameCenter(clientX, clientY) {
     const rect = frame.getBoundingClientRect();
@@ -76,30 +96,90 @@
     y = clampAxis(y, mapH * scale, frame.clientHeight);
   }
 
-  function updateMinimap() {
-    const width = mapW * scale;
-    const height = mapH * scale;
-
-    if (pointer) {
-      pointer.style.left = (-x / width * 100) + '%';
-      pointer.style.top = (-y / height * 100) + '%';
-    }
+  function updateMinimap(dx, dy, ds) {
+    const width = mapW * ds;
+    const height = mapH * ds;
 
     if (view) {
-      view.style.left = ((-x - frame.clientWidth / 2) / width * 100) + '%';
-      view.style.top = ((-y - frame.clientHeight / 2) / height * 100) + '%';
+      view.style.left = ((-dx - frame.clientWidth / 2) / width * 100) + '%';
+      view.style.top = ((-dy - frame.clientHeight / 2) / height * 100) + '%';
       view.style.width = (frame.clientWidth / width * 100) + '%';
       view.style.height = (frame.clientHeight / height * 100) + '%';
     }
   }
 
+  function draw(dx, dy, ds) {
+    shown = { x: dx, y: dy, scale: ds };
+    map.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + ds + ')';
+    frame.style.setProperty('--marker-scale', markerSize * Math.min(Math.max(ds, MARKER_MIN_SCALE), 1) / ds);
+    frame.style.setProperty('--icon-scale', Math.max(ds, 1));
+    frame.style.setProperty('--map-scale', ds);
+    frame.style.setProperty('--portrait-scale', 1 / (ds * Math.max(ds, 1)));
+    updateMinimap(dx, dy, ds);
+    updateMist(dx, dy, ds);
+  }
+
+  function wrap(value, size) {
+    return ((value % size) + size) % size;
+  }
+
+  function updateMist(dx, dy, ds) {
+    if (mistLayers.length === 0) return;
+    const center = { x: -dx / ds, y: -dy / ds };
+    if (mistCenter) {
+      mistOffset.x -= (center.x - mistCenter.x) * ds;
+      mistOffset.y -= (center.y - mistCenter.y) * ds;
+    }
+    mistCenter = center;
+    const width = frame.clientWidth;
+    const height = frame.clientHeight;
+    frame.style.setProperty('--veil-x', (-width / 2 - dx) / ds + 'px');
+    frame.style.setProperty('--veil-y', (-height / 2 - dy) / ds + 'px');
+    frame.style.setProperty('--veil-scale', 1 / ds);
+    frame.style.setProperty('--veil-width', width + 'px');
+    frame.style.setProperty('--veil-height', height + 'px');
+    const unit = height / 100;
+    mistLayers.forEach(function (layer) {
+      const depth = MIST_DEPTH[Object.keys(MIST_DEPTH).find(function (name) { return layer.classList.contains(name); })];
+      const style = getComputedStyle(layer);
+      const bottom = parseFloat(style.getPropertyValue('--mist-bottom')) * unit;
+      const band = parseFloat(style.getPropertyValue('--mist-height')) * (parseFloat(style.getPropertyValue('--mist-stretch')) || 1) * unit;
+      const shift = -mistOffset.y * depth;
+      layer.style.setProperty('--mist-shift-x', (mistOffset.x * depth).toFixed(1) + 'px');
+      layer.style.setProperty('--mist-shift-y', (wrap(bottom + shift + band, height + band) - band - bottom).toFixed(1) + 'px');
+    });
+  }
+
+  function stopTween() {
+    if (tween === null) return;
+    cancelAnimationFrame(tween);
+    tween = null;
+    x = shown.x;
+    y = shown.y;
+    scale = shown.scale;
+  }
+
   function render() {
-    map.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
     if (zoomLevel) zoomLevel.textContent = '×' + scale.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
-    frame.style.setProperty('--marker-scale', markerSize * Math.min(Math.max(scale, MARKER_MIN_SCALE), 1) / scale);
-    frame.style.setProperty('--icon-scale', Math.max(scale, 1));
-    updateMinimap();
+    frame.classList.toggle('zoom-near', scale >= NEAR_SCALE - 0.001);
+    frame.classList.toggle('zoom-far', scale < FOCUS_SCALE);
     updateImage();
+    cancelAnimationFrame(tween);
+    tween = null;
+    if (!animateNext) {
+      draw(x, y, scale);
+      return;
+    }
+    animateNext = false;
+    const from = shown;
+    const to = { x: x, y: y, scale: scale };
+    const begin = performance.now();
+    (function step(now) {
+      const progress = Math.min(1, Math.max(0, now - begin) / ZOOM_DURATION);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      draw(from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased, from.scale + (to.scale - from.scale) * eased);
+      tween = progress < 1 ? requestAnimationFrame(step) : null;
+    })(begin);
   }
 
   function imageSource() {
@@ -123,9 +203,7 @@
   }
 
   function animate() {
-    map.classList.add('animated');
-    clearTimeout(animationTimer);
-    animationTimer = setTimeout(function () { map.classList.remove('animated'); }, 600);
+    animateNext = true;
   }
 
   function centerOn(locX, locY, nextScale) {
@@ -150,15 +228,221 @@
     render();
   }
 
-  function highlight(id) {
-    frame.querySelectorAll('.other-location-marker.focused').forEach(function (marker) {
-      marker.classList.remove('focused');
+  function between(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function tone(style, name, alpha) {
+    return 'rgb(' + style.getPropertyValue(name).trim() + ' / ' + alpha + ')';
+  }
+
+  function blob(ctx, cx, cy, radius, inner, outer, core) {
+    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    gradient.addColorStop(0, inner);
+    if (core) gradient.addColorStop(core, inner);
+    gradient.addColorStop(1, outer);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  }
+
+  function revealedPoints() {
+    return Array.from(map.querySelectorAll('.other-location-marker[href], .map-party.wanderer, .location-pulse-icon')).map(function (element) {
+      const size = ['region', 'city', 'temple', 'wanderer', 'location-pulse-icon'].find(function (name) { return element.classList.contains(name); });
+      return { x: parseFloat(element.style.left), y: parseFloat(element.style.top), radius: FOG_RADIUS[size || 'other'] };
     });
-    if (!id) return;
-    const marker = frame.querySelector('.other-location-marker[data-location="' + id + '"]');
-    if (!marker) return;
-    void marker.offsetWidth;
-    marker.classList.add('focused');
+  }
+
+  function drawFog(fog) {
+    const width = FOG_WIDTH;
+    const height = Math.round(FOG_WIDTH * mapH / mapW);
+    const ctx = fog.getContext('2d');
+    fog.width = width;
+    fog.height = height;
+
+    ctx.fillStyle = tone(getComputedStyle(fog), '--fog-color', 1);
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'destination-out';
+    revealedPoints().forEach(function (point) {
+      const cx = point.x / 100 * width;
+      const cy = point.y / 100 * height;
+      const radius = point.radius * width;
+      blob(ctx, cx, cy, radius, 'rgb(0 0 0 / 1)', 'rgb(0 0 0 / 0)', 0.4);
+      for (let i = 0; i < 5; i++) {
+        const angle = between(0, Math.PI * 2);
+        const offset = radius * between(0.3, 0.6);
+        blob(ctx, cx + Math.cos(angle) * offset, cy + Math.sin(angle) * offset, radius * between(0.4, 0.7), 'rgb(0 0 0 / 0.8)', 'rgb(0 0 0 / 0)');
+      }
+    });
+  }
+
+  function cloudLayer() {
+    const layer = document.createElement('canvas');
+    layer.width = CLOUD_WIDTH;
+    layer.height = CLOUD_HEIGHT;
+    return layer;
+  }
+
+  function streakWithin(x, width) {
+    return Math.min(width, x, CLOUD_WIDTH - x);
+  }
+
+  function bandCloud() {
+    const base = CLOUD_HEIGHT * 0.55;
+    const shape = { base: base, puffs: [], streaks: [], wisps: [] };
+    for (let cloudlet = Math.round(between(1, 3)); cloudlet > 0; cloudlet--) {
+      const span = CLOUD_WIDTH * between(0.15, 0.35);
+      const left = between(CLOUD_WIDTH * 0.05, CLOUD_WIDTH * 0.95 - span);
+      const height = CLOUD_HEIGHT * between(0.16, 0.3);
+      for (let i = Math.round(between(12, 20)); i > 0; i--) {
+        const along = between(0, 1);
+        const radius = height * (0.25 + 0.5 * Math.sin(along * Math.PI)) * between(0.5, 1);
+        shape.puffs.push({ x: left + span * along, y: base - radius * between(0.3, 1.3), radius: radius });
+      }
+      for (let i = Math.round(between(2, 3)); i > 0; i--) {
+        const x = left + span * between(0.1, 0.9);
+        shape.wisps.push({ x: x, y: base - height * between(0, 0.4), width: streakWithin(x, span * between(0.5, 1.2)) });
+      }
+    }
+    return shape;
+  }
+
+  function cumulusCloud() {
+    const base = CLOUD_HEIGHT * 0.65;
+    const shape = { base: base, puffs: [], streaks: [], wisps: [] };
+    const cx = CLOUD_WIDTH * between(0.35, 0.65);
+    const rx = CLOUD_WIDTH * between(0.1, 0.18);
+    const ry = CLOUD_HEIGHT * between(0.3, 0.45);
+    for (let i = Math.round(between(22, 32)); i > 0; i--) {
+      const angle = between(0, Math.PI);
+      const reach = Math.sqrt(between(0.05, 1));
+      shape.puffs.push({ x: cx + Math.cos(angle) * rx * reach, y: base - Math.sin(angle) * ry * reach * 0.8, radius: ry * between(0.18, 0.32) });
+    }
+    shape.wisps.push({ x: cx, y: base - ry * 0.05, width: streakWithin(cx, rx * between(1.3, 1.8)) });
+    return shape;
+  }
+
+  function scatteredCloud() {
+    const shape = { base: null, puffs: [], streaks: [], wisps: [] };
+    for (let clump = Math.round(between(7, 12)); clump > 0; clump--) {
+      const angle = between(0, Math.PI * 2);
+      const reach = Math.sqrt(between(0, 1));
+      const cx = CLOUD_WIDTH * (0.5 + Math.cos(angle) * 0.36 * reach);
+      const cy = CLOUD_HEIGHT * (0.45 + Math.sin(angle) * 0.28 * reach);
+      const size = CLOUD_HEIGHT * between(0.04, 0.08);
+      for (let i = Math.round(between(5, 9)); i > 0; i--) {
+        shape.puffs.push({ x: cx + between(-2.5, 2.5) * size, y: cy - between(0, 1.2) * size, radius: size * between(0.5, 1.1) });
+      }
+    }
+    return shape;
+  }
+
+  function stratusCloud() {
+    const shape = { base: null, puffs: [], streaks: [], wisps: [] };
+    const cx = CLOUD_WIDTH * between(0.4, 0.6);
+    for (let i = Math.round(between(4, 8)); i > 0; i--) {
+      const x = cx + CLOUD_WIDTH * between(-0.15, 0.15);
+      shape.streaks.push({ x: x, y: CLOUD_HEIGHT * between(0.35, 0.6), width: streakWithin(x, CLOUD_WIDTH * between(0.12, 0.35)), thickness: between(0.05, 0.12) });
+    }
+    for (let i = Math.round(between(1, 2)); i > 0; i--) {
+      shape.wisps.push({ x: cx, y: CLOUD_HEIGHT * between(0.4, 0.55), width: streakWithin(cx, CLOUD_WIDTH * between(0.3, 0.45)) });
+    }
+    return shape;
+  }
+
+  const CLOUD_SHAPES = [bandCloud, bandCloud, cumulusCloud, scatteredCloud, stratusCloud];
+
+  function streak(ctx, x, y, width, thickness, inner, outer, core) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, thickness);
+    blob(ctx, 0, 0, width, inner, outer, core);
+    ctx.restore();
+  }
+
+  function cloudSprite(style) {
+    const sprite = cloudLayer();
+    const body = cloudLayer();
+    const silhouette = cloudLayer();
+    const ctx = sprite.getContext('2d');
+    const bodyCtx = body.getContext('2d');
+    const silhouetteCtx = silhouette.getContext('2d');
+    const shape = CLOUD_SHAPES[Math.floor(Math.random() * CLOUD_SHAPES.length)]();
+    const base = shape.base;
+
+    shape.puffs.forEach(function (puff) {
+      blob(bodyCtx, puff.x, puff.y, puff.radius, tone(style, '--cloud-light', 1), tone(style, '--cloud-light', 0), 0.55);
+    });
+    shape.streaks.forEach(function (line) {
+      streak(bodyCtx, line.x, line.y, line.width, line.thickness, tone(style, '--cloud-light', 0.95), tone(style, '--cloud-light', 0), 0.5);
+    });
+
+    if (base !== null) {
+      bodyCtx.globalCompositeOperation = 'destination-out';
+      const flat = bodyCtx.createLinearGradient(0, base - CLOUD_HEIGHT * 0.04, 0, base + CLOUD_HEIGHT * 0.06);
+      flat.addColorStop(0, 'rgb(0 0 0 / 0)');
+      flat.addColorStop(1, 'rgb(0 0 0 / 1)');
+      bodyCtx.fillStyle = flat;
+      bodyCtx.fillRect(0, base - CLOUD_HEIGHT * 0.04, CLOUD_WIDTH, CLOUD_HEIGHT);
+    }
+
+    bodyCtx.globalCompositeOperation = 'source-atop';
+    if (base !== null) {
+      const shade = bodyCtx.createLinearGradient(0, base - CLOUD_HEIGHT * 0.25, 0, base);
+      shade.addColorStop(0, tone(style, '--cloud-shade', 0));
+      shade.addColorStop(0.5, tone(style, '--cloud-shade', 0.2));
+      shade.addColorStop(1, tone(style, '--cloud-shade', 0.6));
+      bodyCtx.fillStyle = shade;
+      bodyCtx.fillRect(0, 0, CLOUD_WIDTH, CLOUD_HEIGHT);
+    }
+    shape.puffs.forEach(function (puff) {
+      blob(bodyCtx, puff.x + puff.radius * 0.3, puff.y + puff.radius * 0.35, puff.radius * 0.9, tone(style, '--cloud-shade', 0.15), tone(style, '--cloud-shade', 0));
+      blob(bodyCtx, puff.x - puff.radius * 0.25, puff.y - puff.radius * 0.35, puff.radius * 0.6, tone(style, '--cloud-light', 0.4), tone(style, '--cloud-light', 0));
+    });
+    shape.streaks.forEach(function (line) {
+      streak(bodyCtx, line.x, line.y + line.width * line.thickness * 0.5, line.width * 0.9, line.thickness * 0.6, tone(style, '--cloud-shade', 0.45), tone(style, '--cloud-shade', 0));
+    });
+
+    silhouetteCtx.drawImage(body, 0, 0);
+    silhouetteCtx.globalCompositeOperation = 'source-in';
+    silhouetteCtx.fillStyle = tone(style, '--cloud-shadow', 1);
+    silhouetteCtx.fillRect(0, 0, CLOUD_WIDTH, CLOUD_HEIGHT);
+
+    ctx.filter = 'blur(' + CLOUD_SHADOW_BLUR + 'px)';
+    ctx.globalAlpha = 0.22;
+    ctx.drawImage(silhouette, CLOUD_WIDTH * 0.03, CLOUD_HEIGHT * 0.2);
+    ctx.globalAlpha = 1;
+    ctx.filter = 'blur(' + CLOUD_BLUR + 'px)';
+    ctx.drawImage(body, 0, 0);
+    ctx.filter = 'none';
+
+    shape.wisps.forEach(function (wisp) {
+      streak(ctx, wisp.x, wisp.y, wisp.width, 0.15, tone(style, '--cloud-light', between(0.35, 0.6)), tone(style, '--cloud-light', 0));
+    });
+
+    return sprite;
+  }
+
+  function addClouds(clouds) {
+    const style = getComputedStyle(clouds);
+    const points = revealedPoints();
+    function cloudTop() {
+      if (points.length === 0) return between(-5, 95);
+      const point = points[Math.floor(Math.random() * points.length)];
+      return point.y - CLOUD_LANE / 2 + between(-CLOUD_LANE, CLOUD_LANE);
+    }
+    CLOUD_GROUPS.forEach(function (group) {
+      for (let i = 0; i < group.count; i++) {
+        const cloud = cloudSprite(style);
+        const duration = between(300, 480);
+        cloud.className = 'map-cloud';
+        cloud.style.setProperty('--y', cloudTop() + '%');
+        cloud.style.setProperty('--size', between(group.size[0], group.size[1]));
+        cloud.style.setProperty('--alpha', between(group.alpha[0], group.alpha[1]));
+        cloud.style.setProperty('--duration', duration + 's');
+        cloud.style.setProperty('--delay', -between(0, duration) + 's');
+        clouds.appendChild(cloud);
+      }
+    });
   }
 
   function init() {
@@ -183,10 +467,14 @@
       centerOn(locX, locY, parseFloat(frame.dataset.zoom) || FOCUS_SCALE);
     }
 
+    const fog = map.querySelector('.map-fog');
+    const clouds = map.querySelector('.map-clouds');
+    if (fog) drawFog(fog);
+    if (clouds) addClouds(clouds);
+
     ready = true;
     render();
     map.classList.add('ready');
-    highlight(frame.dataset.highlight);
   }
 
   if (mapImage.complete && mapImage.naturalWidth) {
@@ -197,9 +485,9 @@
 
   function start(clientX, clientY) {
     if (!ready || !draggable) return;
+    stopTween();
     drag = { x: clientX, y: clientY, offsetX: x, offsetY: y };
     dragMoved = false;
-    frame.classList.add('dragging');
   }
 
   function move(clientX, clientY) {
@@ -218,7 +506,6 @@
   function end() {
     if (!drag) return;
     drag = null;
-    frame.classList.remove('dragging');
   }
 
   function pinchOf(touches) {
@@ -249,6 +536,7 @@
       start(e.touches[0].clientX, e.touches[0].clientY);
     } else if (world && ready && e.touches.length === 2) {
       end();
+      stopTween();
       pinch = Object.assign(pinchOf(e.touches), { offsetX: x, offsetY: y, scale: scale });
     }
   }, { passive: true });
@@ -306,6 +594,9 @@
     },
     party: function (on) {
       frame.classList.toggle('party-hidden', !on);
+    },
+    fog: function (on) {
+      frame.classList.toggle('fog-hidden', !on);
     },
   };
 
@@ -406,19 +697,26 @@
   const panelContent = panel.querySelector('.map-panel-content');
   let panelRequest = 0;
 
+  function setTarget(element) {
+    if (target) target.classList.remove('target');
+    target = element;
+    if (target) target.classList.add('target');
+  }
+
   function closePanel() {
     panelRequest++;
     panel.hidden = true;
     panelContent.innerHTML = '';
     selectPortrait(null);
+    setTarget(null);
   }
 
   function openPanel(trigger) {
     if (!trigger || !trigger.dataset.panel) return;
+    setTarget(trigger.closest('.map-party, .other-location-marker'));
     const current = ++panelRequest;
     const portrait = trigger.closest('.map-portrait');
     selectPortrait(portrait);
-    if (!portrait) highlight(trigger.dataset.location);
     fetch(trigger.dataset.panel)
       .then(function (response) { return response.ok ? response.text() : Promise.reject(response); })
       .then(function (html) {
@@ -477,9 +775,7 @@
     list.classList.add('show');
   }
 
-  function openPortrait(id) {
-    const portrait = frame.querySelector('.map-portrait[data-character="' + id + '"]');
-    if (!portrait) return;
+  function openPortrait(portrait) {
     if (frame.classList.contains('party-hidden')) frame.querySelector('[data-map-toggle="party"]').click();
     openPanel(portrait.querySelector('.map-portrait-toggle'));
   }
@@ -490,11 +786,13 @@
     input.blur();
     if (!ready) return;
     flyTo(parseFloat(item.dataset.locx), parseFloat(item.dataset.locy));
-    highlight(item.dataset.location);
     if (item.dataset.character) {
-      openPortrait(item.dataset.character);
+      const portrait = frame.querySelector('.map-portrait[data-character="' + item.dataset.character + '"]');
+      if (portrait) openPortrait(portrait);
     } else {
-      openPanel(frame.querySelector('.other-location-marker[data-location="' + item.dataset.location + '"]'));
+      const marker = frame.querySelector('.other-location-marker[data-location="' + item.dataset.location + '"]');
+      setTarget(marker);
+      openPanel(marker);
     }
   }
 

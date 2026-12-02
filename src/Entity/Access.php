@@ -19,7 +19,7 @@ final class Access
     public const CHOICES = [
         self::SECRET => 'Secret — invisible, élément de valeur',
         self::LOCKED => 'Bloqué — teasé sous cadenas',
-        self::COMMON => 'Commun — invisible, élément sans valeur particulière',
+        self::COMMON => 'Commun — élément sans valeur particulière ; lisible par tous tant qu\'il paraît dans une scène d\'un chapitre en cours, sinon seulement par ceux qui l\'ont débloqué',
         self::PUBLIC => 'Public — lisible par tout le monde ; la date de publication, si elle est remplie, programme sa mise en ligne',
     ];
 

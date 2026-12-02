@@ -1,0 +1,11 @@
+{% set count = field.vars.value|length %}
+{% set open = field.vars.errors|length > 0 %}
+
+<a class="chevron-toggle d-inline-flex align-items-center" data-toggle="collapse" href="#{{ field.vars.id }}-collapse" role="button" aria-expanded="{{ open ? 'true' : 'false' }}" aria-controls="{{ field.vars.id }}-collapse">
+  {{ field.vars.label }}{% if count > 0 %} ({{ count }}){% endif %}
+  <i class="fas fa-chevron-down ml-2" aria-hidden="true"></i>
+</a>
+
+<div id="{{ field.vars.id }}-collapse" class="collapse{{ open ? ' show' }}">
+  {{ form_row(field, {label: false}) }}
+</div>

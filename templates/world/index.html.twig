@@ -10,9 +10,9 @@
 {% block section_content1 %}
     {{ include('/parts/picture-grid.html.twig', {
         catalog: true,
-        items: archives, route: 'world_archive', na_image: NA_ARCHIVE,
+        items: lores, route: 'world_lore', na_image: NA_LORE,
         wrapper: 'col-12', per_row: {desktop: 6, mobile: 2},
-        empty_message: "Pas d'archives disponibles.",
+        empty_message: 'Pas de lore disponible.',
     }) }}
 {% endblock %}
 
@@ -68,6 +68,15 @@
 {% endblock %}
 
 {% block section_content3 %}
+    {{ include('/parts/picture-grid.html.twig', {
+        catalog: true,
+        items: archives, route: 'world_archive', na_image: NA_ARCHIVE,
+        wrapper: 'col-12', per_row: {desktop: 6, mobile: 2},
+        empty_message: "Pas d'archives disponibles.",
+    }) }}
+{% endblock %}
+
+{% block section_content4 %}
     {% for group in location_groups %}
         {% set scroller_id = 'lieux-' ~ loop.index %}
         <div class="col-12">
@@ -96,13 +105,4 @@
     {% else %}
         <p class="col-12 text-muted font-italic">Pas de lieux disponibles.</p>
     {% endfor %}
-{% endblock %}
-
-{% block section_content4 %}
-    {{ include('/parts/picture-grid.html.twig', {
-        catalog: true,
-        items: lores, route: 'world_lore', na_image: NA_LORE,
-        wrapper: 'col-12', per_row: {desktop: 6, mobile: 2},
-        empty_message: 'Pas de lore disponible.',
-    }) }}
 {% endblock %}

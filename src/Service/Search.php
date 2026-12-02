@@ -27,7 +27,8 @@ class Search
     private const EXCERPT_BEFORE = 60;
     private const EXCERPT_LENGTH = 160;
 
-    private const PARTS = ['part1', 'part2', 'part3', 'part4', 'part5'];
+    private const RULE_PARTS = ['part1', 'part2', 'part3', 'part4', 'part5'];
+    private const LORE_PARTS = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'];
 
     private const SOURCES = [
         Avantage::class   => ['label' => 'nom', 'names' => ['nom'], 'texts' => ['description'], 'library' => true],
@@ -38,8 +39,8 @@ class Search
         Clan::class       => ['label' => 'nom', 'names' => ['nom'], 'texts' => ['description', 'longDescription']],
         Famille::class    => ['label' => 'nom', 'names' => ['nom'], 'texts' => ['description'], 'parent' => 'clan', 'joins' => ['clan']],
         Personnage::class => ['label' => 'nomComplet', 'names' => ['prenom', 'nom', 'titres'], 'texts' => ['description'], 'joins' => ['fichePersonnage']],
-        Rule::class       => ['label' => 'nom', 'names' => ['nom'], 'texts' => self::PARTS],
-        Lore::class       => ['label' => 'nom', 'names' => ['nom'], 'texts' => self::PARTS],
+        Rule::class       => ['label' => 'nom', 'names' => ['nom'], 'texts' => self::RULE_PARTS],
+        Lore::class       => ['label' => 'nom', 'names' => ['nom'], 'texts' => self::LORE_PARTS],
         Archive::class    => ['label' => 'titre', 'names' => ['titre'], 'texts' => ['contenu']],
         Lieu::class       => ['label' => 'nom', 'names' => ['nom', 'surnom'], 'texts' => ['description']],
         Episode::class    => ['label' => 'titre', 'names' => ['titre'], 'texts' => ['resume']],

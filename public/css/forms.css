@@ -33,3 +33,16 @@
     overflow: hidden;
     white-space: nowrap;
 }
+
+.checkbox-columns {
+    column-count: 3;
+    column-gap: 1.5rem;
+
+    .form-check {
+        break-inside: avoid;
+    }
+
+    @media (max-width: 575.98px) {
+        column-count: 2;
+    }
+}

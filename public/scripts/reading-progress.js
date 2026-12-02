@@ -1,6 +1,6 @@
 (function () {
   const bar = document.querySelector('.reading-progress');
-  const parts = document.querySelectorAll('.part-header, .part-body');
+  const parts = document.querySelectorAll('.part, .part-body');
   if (!bar || parts.length === 0) return;
 
   function update() {

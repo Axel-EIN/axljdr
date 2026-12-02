@@ -44,6 +44,8 @@ class AdminLoreController extends AbstractController
                 'part3:part3:bool',
                 'part4:part4:bool',
                 'part5:part5:bool',
+                'part6:part6:bool',
+                'part7:part7:bool',
                 'access:Accès:access',
                 'publishedAt:Publié le:date',
             ],

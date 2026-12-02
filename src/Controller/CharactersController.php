@@ -410,6 +410,7 @@ class CharactersController extends AbstractController
             } else {
                 $character->setDescription($nameTagger->retag($this->withoutHtml($character->getDescription()), $previousDescription));
                 $character->setPlayerNotes($this->withoutHtml($character->getPlayerNotes()));
+                $character->setCitation($this->withoutHtml($character->getCitation()));
             }
 
             $em->flush();

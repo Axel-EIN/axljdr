@@ -59,4 +59,13 @@ class ChapitreRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
     }
+
+    public function findOpenIds(): array
+    {
+        return $this->createQueryBuilder('chapter')
+            ->select('chapter.id')
+            ->where('chapter.closed = false')
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
 }

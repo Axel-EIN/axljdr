@@ -47,11 +47,24 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        if ($targetPath = $this->postedTargetPath($request)) {
+            return new RedirectResponse($targetPath);
+        }
+
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
         }
 
         return new RedirectResponse($this->urlGenerator->generate('news'));
+    }
+
+    private function postedTargetPath(Request $request): ?string
+    {
+        $targetPath = (string) $request->request->get('_target_path', '');
+        $isLocal = preg_match('#^/(?![/\\\\])[\x21-\x7e]*$#', $targetPath) === 1;
+        $isLoginPage = parse_url($targetPath, PHP_URL_PATH) === $this->urlGenerator->generate(self::LOGIN_ROUTE);
+
+        return $isLocal && !$isLoginPage ? $targetPath : null;
     }
 
     protected function getLoginUrl(Request $request): string

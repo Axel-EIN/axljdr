@@ -5,6 +5,8 @@
 {% block stylesheets %}
   {{ parent() }}
   <link rel="stylesheet" href="{{ asset('css/components/map.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/components/plan-markers.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/components/exploration.css') }}" />
 {% endblock %}
 
 {% block nav %}
@@ -15,17 +17,24 @@
   <main>
     <h1 class="sr-only">Carte de Rokugan</h1>
 
-    {{ include('parts/map.html.twig', {
-      locations,
-      place_groups: location_groups,
-      players,
-      variant: 'world',
-      center: target ?? main_position,
-      recenter: main_position,
-      party: positions,
-      wanderers,
-      trail,
-    }, with_context = false) }}
+    <div class="exploration world" data-exploration data-history>
+      <div class="exploration-frame">
+        <div class="exploration-level" data-level="map" data-label="Empire">
+          {{ include('parts/map.html.twig', {
+            locations,
+            place_groups: location_groups,
+            players,
+            variant: 'world',
+            center: target ?? main_position,
+            recenter: main_position,
+            party: positions,
+            wanderers,
+            trail,
+          }, with_context = false) }}
+        </div>
+        {{ include('parts/exploration-controls.html.twig', with_context = false) }}
+      </div>
+    </div>
   </main>
 {% endblock %}
 
@@ -33,5 +42,7 @@
 
 {% block javascripts %}
   {{ parent() }}
+  <script src="{{ asset('scripts/clouds.js') }}"></script>
   <script src="{{ asset('scripts/map.js') }}"></script>
+  <script src="{{ asset('scripts/exploration.js') }}"></script>
 {% endblock %}

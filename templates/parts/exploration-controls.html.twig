@@ -1,0 +1,37 @@
+<nav class="exploration-trail" aria-label="Fil d'Ariane de l'exploration" hidden></nav>
+
+<button type="button" class="exploration-btn exploration-ui-toggle" data-exploration-ui aria-pressed="false" aria-label="Masquer l'interface" title="Masquer l'interface">
+  <i class="fa-solid fa-eye icon-off" aria-hidden="true"></i>
+  <i class="fa-solid fa-eye-slash icon-on" aria-hidden="true"></i>
+</button>
+
+<div class="exploration-zoom" hidden>
+  <div class="exploration-zoom-column">
+    <span class="exploration-zoom-level" aria-live="polite" title="Niveau de zoom"></span>
+    <button type="button" class="exploration-btn" data-exploration-zoom="in" aria-label="Zoomer" title="Zoomer">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="exploration-btn" data-exploration-zoom="out" aria-label="Dézoomer" title="Dézoomer">
+      <i class="fa-solid fa-minus" aria-hidden="true"></i>
+    </button>
+  </div>
+  <button type="button" class="exploration-btn" data-exploration-fullscreen aria-pressed="false" aria-label="Plein écran" title="Plein écran">
+    <i class="fa-solid fa-expand icon-off" aria-hidden="true"></i>
+    <i class="fa-solid fa-compress icon-on" aria-hidden="true"></i>
+  </button>
+</div>
+
+<div class="exploration-options" hidden>
+  <button type="button" class="exploration-btn active" data-exploration-labels aria-pressed="true" aria-label="Noms des marqueurs" title="Noms des marqueurs">
+    <i class="fa-solid fa-torii-gate" aria-hidden="true"></i>
+  </button>
+</div>
+
+<div class="exploration-gauge" aria-hidden="true" hidden>
+  <span class="exploration-gauge-ring"></span>
+  <span class="exploration-gauge-text"></span>
+</div>
+
+<div class="exploration-curtain" aria-hidden="true">
+  {% for i in 1..8 %}<span style="--i: {{ i }};"></span>{% endfor %}
+</div>

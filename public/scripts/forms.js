@@ -74,3 +74,52 @@ function readURL(input, imgPreviewIDnameString) {
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+document.querySelectorAll('input[type=file][data-preview]').forEach(function (input) {
+    var preview = document.getElementById(input.dataset.preview);
+
+    function show() {
+        if (preview.src) URL.revokeObjectURL(preview.src);
+        preview.hidden = !input.files.length;
+        if (input.files.length) preview.src = URL.createObjectURL(input.files[0]);
+    }
+
+    input.addEventListener('change', show);
+    if (input.form) input.form.addEventListener('reset', function () { setTimeout(show); });
+});
+
+document.querySelectorAll('input[type=file][data-preview-list]').forEach(function (input) {
+    var list = document.getElementById(input.dataset.previewList);
+
+    function show() {
+        list.querySelectorAll('img').forEach(function (img) { URL.revokeObjectURL(img.src); });
+        list.replaceChildren();
+        list.hidden = !input.files.length;
+
+        Array.from(input.files).forEach(function (file) {
+            var item = document.createElement('div');
+            item.className = 'col-3 mb-3 text-center';
+
+            var img = document.createElement('img');
+            img.className = 'img-fluid border-soft';
+            img.src = URL.createObjectURL(file);
+            img.alt = file.name;
+
+            var name = document.createElement('small');
+            name.className = 'd-block text-muted text-truncate';
+            name.textContent = file.name;
+
+            item.append(img, name);
+            list.append(item);
+        });
+    }
+
+    input.addEventListener('change', show);
+    if (input.form) input.form.addEventListener('reset', function () { setTimeout(show); });
+});
+
+document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (!confirm(form.dataset.confirm)) event.preventDefault();
+    });
+});

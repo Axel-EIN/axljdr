@@ -134,7 +134,6 @@
               zoom: known_position ? current_spot.zoom : null,
               variant: 'mini',
               hide_minimap: true,
-              pulse: false,
             }, with_context = false) }}
           {% endif %}
         </li>
@@ -318,7 +317,7 @@
 
 {% block javascripts %}
     {{ parent() }}
-    {% if map_visible %}<script src="{{ asset('scripts/map.js') }}"></script>{% endif %}
+    {% if map_visible %}<script src="{{ asset('scripts/clouds.js') }}"></script><script src="{{ asset('scripts/map.js') }}"></script>{% endif %}
     {% if can_edit %}
         <script>
             (function () {

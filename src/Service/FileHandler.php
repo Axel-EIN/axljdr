@@ -53,8 +53,8 @@ class FileHandler extends AbstractController
             $newFilename = basename($normalizedPath);
         }
 
-        if (!$overwritten) {
-            $this->delete($previousFile, $folder, $root);
+        if (basename((string) $previousFile) !== $newFilename) {
+            $this->delete($previousFile, $folder, $root, $newFilename);
         }
 
         $newPath = 'assets/img/' . $folder . '/' . $newFilename;
@@ -97,7 +97,7 @@ class FileHandler extends AbstractController
         }
     }
 
-    private function delete(?string $previousFile, string $folder, string $root): void
+    private function delete(?string $previousFile, string $folder, string $root, ?string $keptFile = null): void
     {
         if (empty($previousFile)) {
             return;
@@ -105,8 +105,21 @@ class FileHandler extends AbstractController
 
         $path = $root . '/' . $folder . '/' . basename($previousFile);
 
-        if (!is_dir($path)) {
-            (new Filesystem())->remove(array_merge([$path], $this->imageNormalizer->reducedPaths($path)));
+        if (is_dir($path)) {
+            return;
         }
+
+        $paths = array_merge([$path], $this->imageNormalizer->reducedPaths($path));
+
+        if ($keptFile !== null) {
+            $keptExtension = '.' . pathinfo($keptFile, PATHINFO_EXTENSION);
+            $keptReduced = array_filter(
+                $this->imageNormalizer->reducedPaths($root . '/' . $folder . '/' . $keptFile),
+                fn (string $reduced) => str_ends_with($reduced, $keptExtension)
+            );
+            $paths = array_diff($paths, $keptReduced);
+        }
+
+        (new Filesystem())->remove($paths);
     }
 }

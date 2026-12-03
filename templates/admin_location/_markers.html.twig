@@ -1,28 +1,44 @@
-<div class="col-12 mb-5 plan-markers-admin">
-  <h2 class="heading-cardtitle">Marqueurs</h2>
-  <hr>
-  {% for plan, plan_label in constant('App\\Entity\\PlanMarker::PLANS') %}
-    {% set plan_image = plan == 'interior' ? location.planMap : location.surroundingsMap %}
-    {% set markers = location.markersOf(plan) %}
-    <h3 class="label-amerigo mt-3">{{ plan_label }}</h3>
-    {% if plan_image is empty %}
-      <p class="text-muted">Ajoutez d'abord l'image de ce plan, puis enregistrez.</p>
-    {% else %}
-      {% if markers is not empty %}
-        <ul class="list-unstyled">
-          {% for marker in markers %}
-            <li class="mb-1">
-              <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
-              <span class="bold">{{ marker.title }}</span>
-              {% if marker.target %}<span class="text-muted">→ {{ marker.target.nom }}</span>{% endif %}
-              <a class="link-gm ml-2" href="{{ path('admin_marker_edit', {id: marker.id}) }}"><i class="fas fa-edit" aria-hidden="true"></i> Modifier</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="text-muted">Aucun marqueur.</p>
-      {% endif %}
-      <a class="link-gm" href="{{ path('admin_marker_create', {location: location.id, plan}) }}"><i class="fas fa-plus-square" aria-hidden="true"></i> Ajouter un marqueur</a>
-    {% endif %}
-  {% endfor %}
+{% set markers = location.markersOf(plan) %}
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <label class="mb-0">{{ title }}</label>
+  {% if marker_form %}
+    <button type="button" class="btn-primary-style btn-medium gm" aria-controls="{{ marker_form.vars.id }}-panel" aria-expanded="false" title="Ajouter un marqueur" aria-label="Ajouter un marqueur"><i class="fas fa-plus" aria-hidden="true"></i></button>
+  {% endif %}
 </div>
+
+{% if not marker_form %}
+  <p class="text-muted">Ajoutez d'abord l'image de ce plan, puis enregistrez.</p>
+{% else %}
+  {{ include('admin_location/_marker-panel.html.twig', {
+      draft: marker_form, stage, dot: marker_form.vars.id ~ '-dot',
+      hint: "Ajout d'un marqueur : cliquez sur l'image pour le placer.", submit: 'Ajouter' }, with_context = false) }}
+
+  {% if markers is empty %}
+    <p class="text-muted">Aucun marqueur.</p>
+  {% else %}
+    <ul class="list-unstyled">
+      {% for marker in markers %}
+        {% set edit_form = edit_forms[marker.id] %}
+        <li class="mb-3">
+          <div class="d-flex align-items-center">
+            {{ include('parts/plan-marker.html.twig', {marker, variant: 'static'}, with_context = false) }}
+            <span class="bold ml-2 flex-grow-1">
+              {{ marker.title }}
+              {% if marker.target %}<span class="text-muted font-weight-normal">→ {{ marker.target.nom }}</span>{% endif %}
+            </span>
+            <button type="button" class="btn-quaternary-style link-gm ml-2" aria-controls="{{ edit_form.vars.id }}-panel" aria-expanded="false" title="Modifier" aria-label="Modifier {{ marker.title }}"><i class="fas fa-edit" aria-hidden="true"></i></button>
+            <button type="submit" form="delete-marker-{{ marker.id }}" class="btn-quaternary-style link-gm ml-2" title="Supprimer" aria-label="Supprimer {{ marker.title }}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+          </div>
+          {% if marker.text is not empty %}
+            <small class="d-block text-muted mt-1">{{ marker.text|striptags|u.truncate(120, '…', false) }}</small>
+          {% endif %}
+          <div class="mt-2">
+            {{ include('admin_location/_marker-panel.html.twig', {
+                draft: edit_form, stage, dot: 'marker-dot-' ~ marker.id,
+                hint: 'Modification de « ' ~ marker.title ~ " » : cliquez sur l'image pour déplacer le marqueur.", submit: 'Enregistrer' }, with_context = false) }}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endif %}

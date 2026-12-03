@@ -17,6 +17,16 @@ class PlanMarker
     self::INTERIOR => 'Plan',
     self::SURROUNDINGS => 'Alentours',
   ];
+  public const DEFAULT_COLOR = 'vermilion';
+  public const COLORS = [
+    'vermilion' => 'Vermillon',
+    'indigo' => 'Indigo',
+    'pine' => 'Vert pin',
+    'gold' => 'Or',
+    'purple' => 'Violet',
+    'umber' => 'Brun',
+    'ink' => 'Encre',
+  ];
 
   /**
    * @ORM\Id
@@ -58,6 +68,12 @@ class PlanMarker
   private $label;
 
   /**
+   * @ORM\Column(type="string", length=16, options={"default": "vermilion"})
+   * @Assert\Choice(callback="colorKeys")
+   */
+  private $color = self::DEFAULT_COLOR;
+
+  /**
    * @ORM\Column(type="string", length=255)
    * @Assert\NotBlank
    */
@@ -67,6 +83,11 @@ class PlanMarker
    * @ORM\Column(type="text", nullable=true)
    */
   private $text;
+
+  /**
+   * @ORM\Column(type="string", length=255, nullable=true)
+   */
+  private $image;
 
   /**
    * @ORM\ManyToOne(targetEntity=Lieu::class)
@@ -144,6 +165,31 @@ class PlanMarker
     return $this;
   }
 
+  public function getColor(): string
+  {
+    return $this->color;
+  }
+
+  public function setColor(string $color): self
+  {
+    $this->color = $color;
+
+    return $this;
+  }
+
+  public static function nextOn(Lieu $location, string $plan): self
+  {
+    return (new self())
+      ->setLocation($location)
+      ->setPlan($plan)
+      ->setPosition(count($location->getMarkersOf($plan)) + 1);
+  }
+
+  public static function colorKeys(): array
+  {
+    return array_keys(self::COLORS);
+  }
+
   public function getTitle(): ?string
   {
     return $this->title;
@@ -164,6 +210,18 @@ class PlanMarker
   public function setText(?string $text): self
   {
     $this->text = $text;
+
+    return $this;
+  }
+
+  public function getImage(): ?string
+  {
+    return $this->image;
+  }
+
+  public function setImage(?string $image): self
+  {
+    $this->image = $image;
 
     return $this;
   }

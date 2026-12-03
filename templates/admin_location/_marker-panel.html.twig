@@ -1,0 +1,22 @@
+<div id="{{ draft.vars.id }}-panel" class="mb-4" data-marker-panel data-stage="{{ stage }}" data-form="{{ draft.vars.id }}" data-dot="{{ dot }}" data-hint="{{ hint }}" hidden>
+  <div class="row">
+    <div class="col-6">{{ form_row(draft.x) }}</div>
+    <div class="col-6">{{ form_row(draft.y) }}</div>
+    <div class="col-8">{{ form_row(draft.title) }}</div>
+    <div class="col-4">{{ form_row(draft.label) }}</div>
+    <div class="col-12">{{ form_row(draft.color) }}</div>
+    <div class="col-8">{{ form_row(draft.target) }}</div>
+    <div class="col-4">{{ form_row(draft.position) }}</div>
+    <div class="col-12">{{ form_row(draft.text, {attr: {rows: '3', form: draft.vars.id}}) }}</div>
+    {% if draft.removeImage is defined %}
+      <div class="col-12 mb-2"><img class="img-fluid border-soft" src="{{ asset(image_small(draft.vars.value.image)) }}" alt="" /></div>
+      <div class="col-12">{{ form_row(draft.removeImage) }}</div>
+    {% endif %}
+    <div class="col-12">
+      {{ form_row(draft.image, {attr: {form: draft.vars.id, 'data-preview': draft.vars.id ~ '-image-preview'}}) }}
+      <img id="{{ draft.vars.id }}-image-preview" class="img-fluid border-soft mb-3" alt="" hidden />
+    </div>
+  </div>
+  <button type="submit" form="{{ draft.vars.id }}" class="btn-primary-style btn-medium gm">{{ submit }}</button>
+  <button type="button" class="btn-quaternary-style link-gm ml-2" data-marker-panel-cancel>Annuler</button>
+</div>

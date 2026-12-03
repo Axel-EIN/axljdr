@@ -1,12 +1,47 @@
-{% set linked = marker.target and element_readable(marker.target) %}
-{% set style = '--x: ' ~ marker.x ~ '%; --y: ' ~ marker.y ~ '%;' %}
-{% if linked %}
-  <a class="plan-marker linked" href="{{ path('world_location', {id: marker.target.id}) }}" style="{{ style }}" title="{{ marker.title }}">
-    <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
+{% set variant = variant|default(null) %}
+{% set color = marker.color|default(null) %}
+{% set classes = 'plan-marker' ~ (color ? ' tint-' ~ color) ~ (variant ? ' ' ~ variant) %}
+{% set style = variant == 'static' or marker.x|default(null) is null ? '' : '--x: ' ~ marker.x ~ '%; --y: ' ~ marker.y ~ '%;' %}
+{% if variant is null %}
+  {% set linked = marker.target and element_readable(marker.target) %}
+  {% set tip_id = 'plan-marker-tip-' ~ marker.id %}
+  <button type="button" class="{{ classes }}" style="{{ style }}" aria-controls="{{ tip_id }}" aria-expanded="false">
+    <span class="plan-marker-label" aria-hidden="true">{{ marker.label|default('•') }}</span>
     <span class="sr-only">{{ marker.title }}</span>
-  </a>
+    <span aria-hidden="true">{{ include('parts/map-label.html.twig', {name: marker.title, variant: 'marker'}, with_context = false) }}</span>
+  </button>
+  <div id="{{ tip_id }}" class="plan-marker-tip tint-{{ marker.color }}" style="{{ style }}" hidden>
+    <div class="plan-marker-tip-card">
+      {% if marker.image is not empty %}
+        <button type="button" class="plan-marker-tip-image-open" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}" aria-label="Voir l'image" title="Voir l'image">
+          <img class="plan-marker-tip-image" src="{{ asset(image_small(marker.image)) }}" alt="" loading="lazy" />
+          <span class="plan-marker-tip-image-icon" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+        </button>
+      {% endif %}
+      <div class="plan-marker-tip-head">
+        {{ include('parts/plan-marker.html.twig', {marker, variant: 'static'}, with_context = false) }}
+        <span class="plan-marker-tip-title">{{ marker.title }}</span>
+      </div>
+      {% if marker.text is not empty %}
+        <p class="plan-marker-tip-text">{{ marker.text|text }}</p>
+      {% endif %}
+      {% if linked or marker.image is not empty %}
+        <div class="plan-marker-tip-actions">
+          {% if marker.image is not empty %}
+            <button type="button" class="plan-marker-tip-view link-strong" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}"><i class="fa-solid fa-image" aria-hidden="true"></i> Voir l'image</button>
+          {% endif %}
+          {% if linked %}
+            <a class="plan-marker-tip-link link-strong" href="{{ path('world_location', {id: marker.target.id}) }}">Voir {{ marker.target.nom }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            {% if marker.target.explorable %}
+              <button type="button" class="plan-marker-tip-explore link-strong" data-explore="{{ path('world_location_exploration', {id: marker.target.id}) }}" data-location="{{ marker.target.id }}">Explorer <i class="fa-solid fa-compass" aria-hidden="true"></i></button>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
 {% else %}
-  <span class="plan-marker" style="{{ style }}" title="{{ marker.title }}">
+  <span{% if id is defined %} id="{{ id }}"{% endif %} class="{{ classes }}"{% if style %} style="{{ style }}"{% endif %}{% if dot|default(false) %} data-marker-dot{% endif %}{% if hidden|default(false) %} hidden{% endif %}>
     <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
   </span>
 {% endif %}

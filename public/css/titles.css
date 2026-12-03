@@ -78,6 +78,29 @@
     line-height: var(--leading-base);
     text-transform: uppercase;
 
+    &.kicker {
+        margin: 0.5rem 0 0;
+        font-size: var(--fontsize-small);
+        letter-spacing: 0.25em;
+        text-align: center;
+
+        &.faded { color: var(--color-papersepia); }
+
+        .kicker-live {
+            color: var(--color-primary);
+
+            &::before {
+                content: '';
+                display: inline-block;
+                width: 0.4rem;
+                height: 0.4rem;
+                margin: 0 0.6rem 0.12rem;
+                background-color: var(--color-strong);
+                rotate: 45deg;
+            }
+        }
+    }
+
     &.on-banner {
         @media (max-width: 991.98px) {
             position: absolute;
@@ -104,6 +127,8 @@
     line-height: 1;
 
     &.gm { color: var(--color-linkgm); }
+
+    &.faded { color: var(--color-paperink); }
 }
 
 /* ----- STYLE AVENIR ----- */

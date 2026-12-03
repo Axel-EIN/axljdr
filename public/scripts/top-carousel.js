@@ -31,6 +31,10 @@ document.querySelectorAll('[data-carousel]').forEach(function (carousel) {
     });
   });
 
+  carousel.addEventListener('animationend', function (event) {
+    if (event.target === slides[current]) show(current + 1);
+  });
+
   carousel.addEventListener('keydown', function (event) {
     if (event.key === 'ArrowLeft') show(current - 1);
     if (event.key === 'ArrowRight') show(current + 1);

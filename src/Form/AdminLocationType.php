@@ -48,7 +48,7 @@ class AdminLocationType extends AbstractType
         'mapped' => false,
         'data_class' => null,
         'required' => false,
-        'label' => 'Plan',
+        'label' => 'Plan intérieur',
         'constraints' => [new ImageFile()],
       ])
       ->add('surroundingsMap', FileType::class, [
@@ -71,6 +71,10 @@ class AdminLocationType extends AbstractType
       ->add('description', TextareaType::class, array('required' => false))
       ->add('planDesc', TextareaType::class, [
         'label' => 'Description du plan',
+        'required' => false,
+      ])
+      ->add('surroundingsDesc', TextareaType::class, [
+        'label' => 'Description des alentours',
         'required' => false,
       ])
       ->add('locX', MapCoordinateType::class, ['label' => 'Coord. % hori. carte'])

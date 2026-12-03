@@ -136,4 +136,6 @@
 
     @media (max-width: 991.98px) { padding: 1rem; }
   }
+
+  &.headed { padding-top: 0.75rem; }
 }

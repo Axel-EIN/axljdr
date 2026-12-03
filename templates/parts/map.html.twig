@@ -1,7 +1,11 @@
 {% set variant = variant|default('embedded') %}
 {% set worldmap = variant == 'world' %}
+{% set zoomable = worldmap or zoomable|default(false) %}
+{% set draggable = worldmap %}
+{% set expandable = worldmap or expandable|default(false) %}
+{% set explorable = explorable|default(false) %}
+{% set mobile = worldmap or mobile|default(false) %}
 {% set minimap = variant == 'mini' %}
-{% set draggable = worldmap or draggable|default(false) %}
 {% set current = current|default(null) %}
 {% set center = current ?? center|default(null) %}
 {% set party = party|default({}) %}
@@ -11,11 +15,10 @@
 {% set zoom = zoom|default(null) %}
 {% set territories = territories|default(false) %}
 {% set labels = labels|default(false) %}
-{% set territories_on = worldmap or territories or territories_on|default(false) %}
-{% set labels_on = worldmap or labels or labels_on|default(false) %}
+{% set territories_on = territories or territories_on|default(false) %}
+{% set labels_on = labels or labels_on|default(false) %}
 {% set large_markers = large_markers|default(false) %}
 {% set hide_minimap = hide_minimap|default(false) %}
-{% set pulse = pulse ?? true %}
 {% set emblem = emblem|default(null) %}
 {% set emblem_at = emblem_at|default(center) %}
 {% set main_character = navigating_character() %}
@@ -26,12 +29,12 @@
 {% set players = players|default([]) %}
 {% set placed = locations|filter(l => l.placed) %}
 {% set current_city = current and current.type in ['Cité', 'Ville'] %}
-{% set fog = not is_gm() %}
 
-<div class="map-frame {{ variant }}{% if not labels_on %} labels-hidden{% endif %}{% if not worldmap %} d-none d-lg-block{% endif %}{% if large_markers %} large-markers{% endif %}{% if current_city %} current-city{% endif %}{% if draggable %} draggable{% endif %}"
+<div class="map-frame {{ variant }}{% if not labels_on %} labels-hidden{% endif %}{% if not mobile %} d-none d-lg-block{% endif %}{% if large_markers %} large-markers{% endif %}{% if current_city %} current-city{% endif %}{% if draggable %} draggable{% endif %}"
   {% if center %}data-locx="{{ center.locX }}" data-locy="{{ center.locY }}"{% endif %}
   {% if zoom %}data-zoom="{{ zoom }}"{% endif %}
   {% if territories_on %}data-territories{% endif %}
+  {% if worldmap and app.user %}data-remember{% endif %}
 >
 
   {% if worldmap %}
@@ -95,12 +98,6 @@
         <button type="button" class="map-toggle-btn map-controls-toggle" aria-expanded="false" aria-label="Options de la carte">
           <i class="fa-solid fa-sliders"></i>
         </button>
-
-        <button type="button" class="map-toggle-btn" data-map-toggle="fullscreen" aria-pressed="false" title="Plein écran">
-          <i class="fa-solid fa-expand icon-off"></i>
-          <i class="fa-solid fa-compress icon-on"></i>
-          <span class="label">Plein écran</span>
-        </button>
       {% endif %}
 
       {% if not labels %}
@@ -123,12 +120,10 @@
           <span class="label">Personnages</span>
         </button>
 
-        {% if fog %}
-          <button type="button" class="map-toggle-btn active" data-map-toggle="fog" aria-pressed="true" title="Brouillard">
-            <i class="fa-solid fa-smog"></i>
-            <span class="label">Brouillard</span>
-          </button>
-        {% endif %}
+        <button type="button" class="map-toggle-btn active" data-map-toggle="fog" aria-pressed="true" title="Brouillard">
+          <i class="fa-solid fa-smog"></i>
+          <span class="label">Brouillard</span>
+        </button>
 
         <button type="button" class="map-toggle-btn" data-map-route-toggle aria-expanded="false" aria-controls="map-route" title="Calcul itinéraire">
           <i class="fa-solid fa-route"></i>
@@ -161,18 +156,26 @@
     </div>
   {% endif %}
 
-  {% if worldmap %}
+  {% if zoomable %}
     <div class="map-zoom absolute">
-      <span class="map-zoom-level" aria-live="polite" title="Niveau de zoom"></span>
-      <button type="button" class="map-toggle-btn" data-map-zoom="in" aria-label="Zoomer">
-        <i class="fa-solid fa-plus"></i>
-      </button>
-      <button type="button" class="map-toggle-btn" data-map-zoom="out" aria-label="Dézoomer">
-        <i class="fa-solid fa-minus"></i>
-      </button>
-      {% if recenter %}
-        <button type="button" class="map-toggle-btn" data-map-recenter data-locx="{{ recenter.locX }}" data-locy="{{ recenter.locY }}" aria-label="Recentrer sur mon personnage" title="Recentrer sur mon personnage">
-          <i class="fa-solid fa-crosshairs"></i>
+      <div class="map-zoom-column">
+        {% if recenter %}
+          <button type="button" class="map-toggle-btn" data-map-recenter data-locx="{{ recenter.locX }}" data-locy="{{ recenter.locY }}" aria-label="Recentrer sur mon personnage" title="Recentrer sur mon personnage">
+            <i class="fa-solid fa-crosshairs"></i>
+          </button>
+        {% endif %}
+        <span class="map-zoom-level" aria-live="polite" title="Niveau de zoom"></span>
+        <button type="button" class="map-toggle-btn" data-map-zoom="in" aria-label="Zoomer">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <button type="button" class="map-toggle-btn" data-map-zoom="out" aria-label="Dézoomer">
+          <i class="fa-solid fa-minus"></i>
+        </button>
+      </div>
+      {% if expandable %}
+        <button type="button" class="map-toggle-btn" data-exploration-fullscreen aria-pressed="false" aria-label="Plein écran" title="Plein écran">
+          <i class="fa-solid fa-expand icon-off"></i>
+          <i class="fa-solid fa-compress icon-on"></i>
         </button>
       {% endif %}
     </div>
@@ -186,7 +189,7 @@
          data-clean-hd="{{ asset('assets/maps/map-rokugan-clean-zoomed.jpg') }}"
          data-frontier-hd="{{ asset('assets/maps/map-rokugan-frontiers-zoomed.jpg') }}" />
 
-    {% if fog %}<canvas class="map-fog" aria-hidden="true"></canvas>{% endif %}
+    <canvas class="map-fog" aria-hidden="true"></canvas>
 
     {% if worldmap %}
       <svg class="map-route-line" aria-hidden="true"><line /></svg>
@@ -201,7 +204,7 @@
       </svg>
     {% endif %}
 
-    <div class="map-clouds" aria-hidden="true"></div>
+    <div class="cloud-layer map" aria-hidden="true"></div>
     <div class="mist-veil map" aria-hidden="true">
       <div class="mist-layer far"></div>
       <div class="mist-layer mid"></div>
@@ -216,7 +219,7 @@
         {% set other_clan = not other_secret and other.clan and element_listed(other.clan) ? other.clan : null %}
         {% set other_color = other_clan.couleur ?? null %}
         <a {% if element_readable(other) %}href="{{ path('world_location', {id: other.id}) }}"{% if worldmap %} data-panel="{{ path('map_location', {id: other.id}) }}"{% endif %}{% else %}aria-disabled="true"{% endif %}
-           class="absolute other-location-marker{{ other_size }}" data-location="{{ other.id }}"
+           class="absolute other-location-marker{{ other_size }}" data-location="{{ other.id }}"{% if worldmap and element_readable(other) and other.explorable %} data-dive="{{ path('world_location_exploration', {id: other.id}) }}"{% endif %}{% if element_explored(other) %} data-explored{% endif %}
            style="left:{{other.locX}}%; top:{{other.locY}}%;{% if other_color %} --clan-color: {{other_color}};{% endif %}">
           {% if other_secret %}
             <span class="other-location-unknown">?</span>
@@ -259,7 +262,7 @@
     {% endif %}
 
     {% if current %}
-      <img class="absolute location-pulse-icon{{ pulse ? '' : ' still' }}" style="left:{{current.locX}}%; top:{{current.locY}}%" src="{{ asset(current.icone|default(NA_LIEU_ICO)) }}" alt="Icone de {{current.nom}}" />
+      <img class="absolute location-current-icon{% if explorable %} explorable{% endif %}" style="left:{{current.locX}}%; top:{{current.locY}}%" src="{{ asset(current.icone|default(NA_LIEU_ICO)) }}" alt="Icone de {{current.nom}}"{% if explorable %} title="Double-cliquer pour explorer"{% endif %} />
 
       {% if not minimap %}
         <div class="absolute location-current-label" style="left:{{current.locX}}%; top:{{current.locY}}%">Lieu actuel</div>

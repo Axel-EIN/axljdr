@@ -46,3 +46,23 @@
         column-count: 2;
     }
 }
+
+.form-fill {
+    display: flex;
+    flex-direction: column;
+
+    .form-fill-grow {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+
+        .form-group {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            margin-bottom: 0;
+        }
+
+        textarea { flex: 1; }
+    }
+}

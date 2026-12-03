@@ -1,0 +1,45 @@
+{% set map_spot = location_map_spot(location) %}
+{% set explorable = map_spot is not null or location.explorable %}
+
+<section class="exploration" data-exploration data-location="{{ location.id }}" data-name="{{ location.nom }}" data-map-url="{{ path('map', map_spot ? {location: location.id} : {}) }}">
+  <h2 class="heading-elementpart decorated">Cartes</h2>
+
+  {% if explorable %}
+    <div class="exploration-frame">
+      {% if map_spot %}
+        <div class="exploration-level" data-level="map">
+          {{ include('parts/map.html.twig', {locations, current: map_spot, zoom: map_spot.zoom ?? location.zoom, zoomable: true, mobile: true, expandable: true, explorable: location.explorable, labels_on: true, territories_on: true}, with_context = false) }}
+        </div>
+      {% endif %}
+      {{ include('parts/exploration-levels.html.twig', {location, map_tab: map_spot is not null}, with_context = false) }}
+      {{ include('parts/exploration-controls.html.twig', with_context = false) }}
+    </div>
+  {% endif %}
+
+  <div class="exploration-texts">
+    {% if ancestors is not empty %}
+      <p class="exploration-parents">
+        Se trouve dans :
+        {% for ancestor in ancestors %}
+          <a class="link-strong" href="{{ path('world_location', {id: ancestor.id}) }}">{{ ancestor.nom }}</a>{% if not loop.last %} <i class="fa-solid fa-angle-right" aria-hidden="true"></i> {% endif %}
+        {% endfor %}
+      </p>
+    {% endif %}
+
+    {% if location.regionDesc is not empty %}
+      <div{% if map_spot %} data-level-text="map"{% endif %}>
+        <h3 class="heading-articlepart exploration-text-title">Localisation</h3>
+        {{ include('parts/description.html.twig', {text: location.regionDesc, variant: 'aerated headed'}, with_context = false) }}
+      </div>
+    {% endif %}
+
+    {% for level in [{key: 'surroundings', title: 'Alentours', text: location.surroundingsDesc}, {key: 'interior', title: 'Plan intérieur', text: location.planDesc}] %}
+      {% if level.text is not empty %}
+        <div data-level-text="{{ level.key }}" hidden>
+          <h3 class="heading-articlepart exploration-text-title">{{ level.title }}</h3>
+          {{ include('parts/description.html.twig', {text: level.text, variant: 'aerated headed'}, with_context = false) }}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>

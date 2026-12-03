@@ -1,14 +1,25 @@
 .top-carousel {
   display: grid;
+  overflow: hidden;
 
   &:focus-visible { outline: 2px solid var(--color-primary); }
 
   .top-carousel-slide {
     grid-area: 1 / 1;
     opacity: 0;
+    scale: 1.015;
     transition: opacity var(--motion);
 
-    &.active { opacity: 1; }
+    &.active {
+      opacity: 1;
+      animation: top-carousel-zoom 5s linear;
+
+      &:is(.top-carousel:is(:hover, :focus-visible, :has(:focus-visible)) *) { animation-play-state: paused; }
+
+      @media (prefers-reduced-motion: reduce) { animation: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { scale: 1; }
   }
 
   .top-carousel-btn {
@@ -55,4 +66,8 @@
       transform: none;
     }
   }
+}
+
+@keyframes top-carousel-zoom {
+  from { scale: 1; }
 }

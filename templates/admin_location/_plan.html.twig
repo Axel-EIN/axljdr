@@ -1,0 +1,25 @@
+{% set saved = location.id|default(null) is not null %}
+{% set picker = saved and image is not empty and marker_form is not null ? marker_form.vars.id : null %}
+<div class="col-{{ saved ? 8 : 12 }} mt-3 mb-5">
+  {% if picker %}
+    <div id="{{ prefix }}-stage-mode" class="plan-mode" role="status" hidden>
+      <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+      <span data-plan-mode-text></span>
+    </div>
+  {% endif %}
+
+  {{ include('parts/image-field.html.twig', {
+      field: image_field, input_id: image_field.vars.id, prefix: prefix, current: image,
+      fallback: NA_MAP, label: image_label, markers: saved ? location.markersOf(plan) : [], picker,
+      confirm: confirm_text|format(image_label, saved ? location.markersOf(plan)|length : 0) }, with_context = false) }}
+
+  <div class="mt-4">{{ form_row(desc_field, text_area) }}</div>
+</div>
+
+{% if saved %}
+  <div class="col-4 mt-3 mb-5">
+    {{ include('admin_location/_markers.html.twig', {
+        location, plan, title: markers_title, stage: prefix ~ '-stage',
+        marker_form: picker ? marker_form : null, edit_forms }, with_context = false) }}
+  </div>
+{% endif %}

@@ -13,7 +13,7 @@
         const hidden = wrap.querySelector('input[type=hidden]');
         btn.addEventListener('click', function () {
             if (hidden.value === '0') {
-                if (!confirm("Marquer l'image pour suppression à l'enregistrement ?")) return;
+                if (!confirm("{{ (confirm ?? "Marquer l'image pour suppression à l'enregistrement ?")|e('js') }}")) return;
                 hidden.value = '1';
                 btn.classList.remove('btn-outline-danger');
                 btn.classList.add('btn-warning');

@@ -1,0 +1,13 @@
+{% set tabs = [
+  {key: 'map', label: 'Empire', icon: 'fa-solid fa-earth-asia', available: map_tab},
+  {key: 'surroundings', label: 'Alentours', icon: 'fa-solid fa-mountain-sun', available: location.hasSurroundings},
+  {key: 'interior', label: 'Plan intérieur', icon: 'fa-solid fa-house', available: location.hasInterior},
+]|filter(tab => tab.available) %}
+
+{% if tabs|length > 1 %}
+  <div class="exploration-switch" role="tablist" aria-label="Niveaux d'exploration" data-location="{{ location.id }}" hidden>
+    {% for tab in tabs %}
+      <button type="button" class="exploration-switch-option" role="tab" data-tab="{{ tab.key }}" aria-selected="false" aria-label="{{ tab.label }}" title="{{ tab.label }}"><i class="{{ tab.icon }}" aria-hidden="true"></i></button>
+    {% endfor %}
+  </div>
+{% endif %}

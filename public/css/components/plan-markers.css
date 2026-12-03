@@ -1,36 +1,46 @@
 .plan-marker {
+  --marker-color: var(--color-primary);
+
   position: absolute;
   z-index: 1;
   top: var(--y);
   left: var(--x);
   display: inline-grid;
   place-items: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  padding: 0 0.4rem;
-  border: 2px solid var(--color-white);
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.45rem;
+  border: 2px solid var(--color-paperlight);
   border-radius: 999px;
-  background-color: var(--color-primary);
-  box-shadow: 0 2px 6px var(--color-black50);
+  background-color: var(--marker-color);
+  background-image:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.3), transparent 60%),
+    url('/assets/ui/paper-aged.jpg');
+  background-position: center;
+  background-size: auto, 400%;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 0 0 2px var(--marker-color),
+    inset 0 0 0 3px rgb(255 255 255 / 0.55),
+    0 2px 6px var(--color-black50);
   color: var(--color-white);
+  font-family: 'Avenir';
   font-size: var(--fontsize-small);
-  font-weight: 600;
   line-height: 1;
+  letter-spacing: 0.02em;
   text-decoration: none;
+  text-shadow: 0 1px 1px var(--color-black50);
   translate: -50% -50%;
   scale: calc(1 / var(--viewer-zoom, 1));
-  cursor: help;
-  transition: background-color var(--motion-hover);
+  cursor: pointer;
+  transition: filter var(--motion-hover);
 
-  &.linked {
-    cursor: pointer;
-
-    &:is(:hover, :focus-visible) {
-      background-color: var(--color-primarydarken);
-      color: var(--color-white);
-      text-decoration: none;
-    }
+  &:is(button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+    z-index: 2;
+    filter: brightness(0.85);
   }
+
+  &[hidden] { display: none; }
 
   &.ghost { pointer-events: none; }
 
@@ -40,6 +50,233 @@
     translate: none;
     scale: none;
     cursor: default;
+  }
+}
+
+.plan-marker-tip {
+  --marker-color: var(--color-primary);
+  --tip-anchor: 50%;
+
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% - var(--y));
+  left: var(--x);
+  width: max-content;
+  max-width: 18rem;
+  padding-bottom: 1.6rem;
+  transform-origin: var(--tip-anchor) 100%;
+  translate: calc(-1 * var(--tip-anchor)) 0;
+  scale: calc(1 / var(--viewer-zoom, 1));
+  line-height: 1.4;
+  text-align: left;
+  cursor: auto;
+  pointer-events: none;
+
+  &[hidden] { display: none; }
+
+  &.below {
+    top: var(--y);
+    bottom: auto;
+    padding-top: 1.6rem;
+    padding-bottom: 0;
+    transform-origin: var(--tip-anchor) 0;
+
+    .plan-marker-tip-card::after {
+      top: -0.55rem;
+      bottom: auto;
+      border: 0;
+      border-top: 3px solid var(--marker-color);
+      border-left: 3px solid var(--marker-color);
+    }
+  }
+
+  &:is(.left, .right) {
+    top: var(--y);
+    bottom: auto;
+    padding: 0;
+    translate: 0 calc(-1 * var(--tip-anchor));
+
+    .plan-marker-tip-card::after {
+      top: var(--tip-anchor);
+      bottom: auto;
+      border: 0;
+      translate: 0 -50%;
+    }
+  }
+
+  &.left {
+    right: calc(100% - var(--x));
+    left: auto;
+    padding-right: 1.6rem;
+    transform-origin: 100% var(--tip-anchor);
+
+    .plan-marker-tip-card::after {
+      right: -0.45rem;
+      left: auto;
+      border-top: 1px solid var(--color-paperdeep);
+      border-right: 1px solid var(--color-paperdeep);
+    }
+  }
+
+  &.right {
+    padding-left: 1.6rem;
+    transform-origin: 0 var(--tip-anchor);
+
+    .plan-marker-tip-card::after {
+      left: -0.45rem;
+      border-bottom: 1px solid var(--color-paperdeep);
+      border-left: 1px solid var(--color-paperdeep);
+    }
+  }
+
+  &.no-image .plan-marker-tip-image-open { display: none; }
+
+  .plan-marker-tip-card {
+    position: relative;
+    pointer-events: auto;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--color-paperdeep);
+    border-top: 3px solid var(--marker-color);
+    border-radius: 0.4rem;
+    background: url('/assets/ui/paper-aged.jpg') center / 600px, var(--color-paper);
+    box-shadow: 0 6px 18px var(--color-black50);
+    color: var(--color-paperink);
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -0.45rem;
+      left: var(--tip-anchor);
+      width: 0.9rem;
+      height: 0.9rem;
+      border-right: 1px solid var(--color-paperdeep);
+      border-bottom: 1px solid var(--color-paperdeep);
+      background-color: var(--color-paper);
+      translate: -50% 0;
+      rotate: 45deg;
+    }
+  }
+
+  .plan-marker-tip-image-open {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: 0.6rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    cursor: zoom-in;
+
+    .plan-marker-tip-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: var(--tip-image-max, none);
+      object-fit: cover;
+      transition: scale var(--motion), filter var(--motion-hover);
+    }
+
+    .plan-marker-tip-image-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid rgb(from var(--color-earthlight) r g b / 70%);
+      border-radius: 0.5rem;
+      background-color: rgb(from var(--color-blackonyx) r g b / 85%);
+      color: var(--color-white);
+      opacity: 0;
+      translate: -50% -50%;
+      scale: 0.8;
+      transition: opacity var(--motion-hover), scale var(--motion-hover);
+    }
+
+    &:is(:hover, :focus-visible) {
+      .plan-marker-tip-image {
+        filter: brightness(1.1);
+        scale: 1.05;
+      }
+
+      .plan-marker-tip-image-icon {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+  }
+
+  .plan-marker-tip-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .plan-marker-tip-title {
+    font-family: 'Amerigo';
+    font-size: var(--fontsize-regular);
+  }
+
+  .plan-marker-tip-text {
+    max-height: var(--tip-text-max, 9rem);
+    margin: 0.5rem 0 0;
+    overflow-y: auto;
+    font-size: var(--fontsize-small);
+  }
+
+  .plan-marker-tip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .plan-marker-tip-link { font-size: var(--fontsize-small); }
+
+  :is(.plan-marker-tip-view, .plan-marker-tip-explore) {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--fontsize-small);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .plan-marker-tip-explore {
+    display: none;
+
+    .exploration.expanded & { display: inline-block; }
+  }
+}
+
+.plan-marker-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+
+  .form-check { padding-left: 0; }
+
+  .form-check-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+
+    &.required::after { content: none; }
+  }
+
+  .form-check-input:checked + .form-check-label .plan-marker {
+    outline: 2px solid var(--color-stamp);
+    outline-offset: 2px;
+  }
+
+  .form-check-input:focus-visible + .form-check-label .plan-marker {
+    outline: 2px dashed var(--color-stamp);
+    outline-offset: 2px;
   }
 }
 
@@ -58,29 +295,25 @@
   &.picker { cursor: crosshair; }
 }
 
-.plan-legend {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem 2rem;
-  margin: 1.5rem 0 0;
-  padding: 0 4rem;
-  list-style: none;
+.plan-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--accent);
+  background-color: var(--accent-lightest);
+  color: var(--color-paperink);
+  font-weight: 600;
 
-  @media (max-width: 991.98px) { padding: 0 1rem; }
+  &[hidden] { display: none; }
 
-  .plan-legend-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .plan-legend-title {
-    font-family: 'Amerigo';
-    font-size: var(--fontsize-regular);
-  }
-
-  .plan-legend-text {
-    margin: 0.25rem 0 0;
-    font-size: var(--fontsize-normal);
-  }
+  .fa-map-marker-alt { color: var(--accent); }
 }
+
+.tint-indigo { --marker-color: #165E83; }
+.tint-pine { --marker-color: #007B43; }
+.tint-gold { --marker-color: #B7791F; }
+.tint-purple { --marker-color: #884898; }
+.tint-umber { --marker-color: #6C3524; }
+.tint-ink { --marker-color: var(--color-blackobsidian); }

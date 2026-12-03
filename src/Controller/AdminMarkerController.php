@@ -5,9 +5,11 @@ namespace App\Controller;
 use App\Entity\PlanMarker;
 use App\Form\AdminMarkerType;
 use App\Repository\LieuRepository;
+use App\Service\FileHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -20,7 +22,7 @@ class AdminMarkerController extends AbstractController
    * @Route("/admin/marker/create", name="admin_marker_create")
    * @IsGranted("ROLE_GM")
    */
-  public function addMarker(Request $request, LieuRepository $locationRepository, EntityManagerInterface $em): Response
+  public function addMarker(Request $request, LieuRepository $locationRepository, EntityManagerInterface $em, FileHandler $fileHandler): Response
   {
     $location = $locationRepository->find($request->query->getInt('location'));
     if ($location === null) {
@@ -29,20 +31,18 @@ class AdminMarkerController extends AbstractController
 
     $plan = $request->query->get('plan');
     $plan = isset(PlanMarker::PLANS[$plan]) ? $plan : PlanMarker::INTERIOR;
-    $marker = (new PlanMarker())
-      ->setLocation($location)
-      ->setPlan($plan)
-      ->setPosition(count($location->getMarkersOf($plan)) + 1);
+    $marker = PlanMarker::nextOn($location, $plan);
 
-    $form = $this->createForm(AdminMarkerType::class, $marker);
+    $form = $this->container->get('form.factory')->createNamed(AdminMarkerType::nameFor($marker), AdminMarkerType::class, $marker);
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
+      $this->storeImage($form, $marker, $fileHandler);
       $em->persist($marker);
       $em->flush();
       $this->addFlash('success', 'Le marqueur a bien été ajouté.');
 
-      return $this->backToLocation($marker);
+      return $this->backToLocation($request, $marker);
     }
 
     return $this->render('back_office/create.html.twig', [
@@ -58,16 +58,17 @@ class AdminMarkerController extends AbstractController
    * @Route("/admin/marker/{id}/edit", name="admin_marker_edit")
    * @IsGranted("ROLE_GM")
    */
-  public function editMarker(Request $request, PlanMarker $marker, EntityManagerInterface $em): Response
+  public function editMarker(Request $request, PlanMarker $marker, EntityManagerInterface $em, FileHandler $fileHandler): Response
   {
-    $form = $this->createForm(AdminMarkerType::class, $marker);
+    $form = $this->container->get('form.factory')->createNamed(AdminMarkerType::nameFor($marker), AdminMarkerType::class, $marker);
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
+      $this->storeImage($form, $marker, $fileHandler);
       $em->flush();
       $this->addFlash('success', 'Le marqueur a bien été modifié.');
 
-      return $this->backToLocation($marker);
+      return $this->backToLocation($request, $marker);
     }
 
     return $this->renderForm('back_office/edit.html.twig', [
@@ -83,21 +84,36 @@ class AdminMarkerController extends AbstractController
    * @Route("/admin/marker/{id}/delete", name="admin_marker_delete", methods={"POST"})
    * @IsGranted("ROLE_GM")
    */
-  public function deleteMarker(Request $request, PlanMarker $marker, EntityManagerInterface $em): Response
+  public function deleteMarker(Request $request, PlanMarker $marker, EntityManagerInterface $em, FileHandler $fileHandler): Response
   {
     if (!$this->validToken($request, 'delete-marker' . $marker->getId())) {
       return $this->redirectToRoute('admin_marker_edit', ['id' => $marker->getId()]);
     }
 
+    $fileHandler->handle(null, $marker->getImage(), null, 'lieux');
     $em->remove($marker);
     $em->flush();
     $this->addFlash('success', 'Le marqueur a bien été supprimé.');
 
-    return $this->backToLocation($marker);
+    return $this->backToLocation($request, $marker);
   }
 
-  private function backToLocation(PlanMarker $marker): Response
+  private function storeImage(FormInterface $form, PlanMarker $marker, FileHandler $fileHandler): void
   {
-    return $this->redirectToRoute('admin_location_edit', ['id' => $marker->getLocation()->getId(), '_fragment' => 'part-location-collapse']);
+    $file = $form->get('image')->getData();
+    $removed = $form->has('removeImage') && $form->get('removeImage')->getData();
+    if (empty($file) && !$removed) {
+      return;
+    }
+
+    $prefix = 'lieu-' . $marker->getLocation()->getNom() . '-marqueur';
+    $marker->setImage($fileHandler->handle($file, $marker->getImage(), $prefix, 'lieux', 'landscape720'));
+  }
+
+  private function backToLocation(Request $request, PlanMarker $marker): Response
+  {
+    $section = $marker->getPlan() === PlanMarker::SURROUNDINGS ? 'location-surroundings-collapse' : 'location-plan-collapse';
+
+    return $this->redirectToRoute('admin_location_edit', ['id' => $marker->getLocation()->getId(), 'redirect' => $request->query->get('redirect'), '_fragment' => $section]);
   }
 }

@@ -1,0 +1,41 @@
+{% set world_overview = {image: 'assets/maps/map-rokugan-frontiers-mini.jpg', spot: location_map_spot(location)} %}
+{% set levels = [] %}
+{% if location.hasSurroundings %}
+  {% set levels = levels|merge([{key: 'surroundings', label: 'Alentours', image: location.surroundingsMap, overview: world_overview}]) %}
+{% endif %}
+{% if location.hasInterior %}
+  {% set overview = location.surroundingsMap ? {image: image_small(location.surroundingsMap), spot: null} : world_overview %}
+  {% set levels = levels|merge([{key: 'interior', label: 'Plan intérieur', image: location.planMap, overview: overview}]) %}
+{% endif %}
+
+{{ include('parts/exploration-switch.html.twig', {location, map_tab}, with_context = false) }}
+
+{% for level in levels %}
+  {% set image = level.image|default(NA_MAP) %}
+  {% set srcset = image_srcset(image) %}
+  <div class="exploration-level image" data-level="{{ level.key }}" data-label="{{ level.label }}" data-location="{{ location.id }}" data-name="{{ location.nom }}">
+    <div class="exploration-stage">
+      <img class="exploration-picture" src="{{ asset(image) }}"
+        {% if srcset %}srcset="{{ srcset }}" sizes="(max-width: 991.98px) 100vw, 1080px"{% endif %}
+        alt="{{ level.label }} de {{ location.nom }}" draggable="false" />
+      <div class="cloud-layer picture" aria-hidden="true"></div>
+      <div class="mist-veil" aria-hidden="true">
+        <div class="mist-layer far"></div>
+        <div class="mist-layer mid"></div>
+        <div class="mist-layer near"></div>
+      </div>
+      {% for marker in location.markersOf(level.key) %}
+        {{ include('parts/plan-marker.html.twig', {marker}, with_context = false) }}
+      {% endfor %}
+    </div>
+
+    {% if map_tab or not loop.first %}
+      <button type="button" class="exploration-overview" data-exploration-up title="Remonter d'un niveau" aria-label="Remonter d'un niveau">
+        <img src="{{ asset(level.overview.image) }}" alt="" draggable="false" />
+        {% if level.overview.spot %}
+          <span class="exploration-overview-spot" style="--x: {{ level.overview.spot.locX }}%; --y: {{ level.overview.spot.locY }}%;"></span>
+        {% endif %}
+      </button>
+    {% endif %}
+  </div>
+{% endfor %}

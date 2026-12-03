@@ -69,7 +69,14 @@
     {% if character %}
       <a class="btn-primary-style btn-medium text-center" href="{{ path('characters_profile', {id: character.id}) }}">Voir le profil</a>
     {% else %}
-      <a class="btn-primary-style btn-medium text-center" href="{{ path('world_location', {id: location.id}) }}">Ouvrir la fiche</a>
+      <div class="map-panel-actions">
+        {% if location.explorable %}
+          <button type="button" class="btn-primary-style btn-medium" data-explore="{{ path('world_location_exploration', {id: location.id}) }}" data-location="{{ location.id }}">
+            <i class="fa-solid fa-compass" aria-hidden="true"></i> Explorer
+          </button>
+        {% endif %}
+        <a class="btn-primary-style btn-medium text-center" href="{{ path('world_location', {id: location.id}) }}">Ouvrir la fiche</a>
+      </div>
     {% endif %}
   {% endif %}
 </div>

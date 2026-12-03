@@ -1,100 +1,122 @@
+<link rel="stylesheet" href="{{ asset('css/components/plan-markers.css') }}" />
+{% set text_area = {'attr': {'rows': '7'}} %}
 <div class="col-12">
   {{ form_start(form) }}
     <div class="row form-wrapper">
 
       {{ include('parts/form-publication.html.twig', {form: form}) }}
 
-      <div class="col-6">{{ form_row(form.nom) }}</div>
-      <div class="col-6">{{ form_row(form.surnom) }}</div>
+      <div class="col-3">{{ form_row(form.nom) }}</div>
+      <div class="col-3">{{ form_row(form.surnom) }}</div>
+      <div class="col-3">{{ form_row(form.type) }}</div>
+      <div class="col-3">{{ form_row(form.population) }}</div>
 
-      <div class="col-4">{{ form_row(form.type) }}</div>
-      <div class="col-4">{{ form_row(form.clan) }}</div>
-      <div class="col-4">{{ form_row(form.population) }}</div>
-
-      <div class="col-6">
+      <div class="col-3">
         {{ form_row(form.parent) }}
         <small class="text-muted">Sans position propre sur la carte, le lieu prend celle du lieu qui le contient.</small>
       </div>
+      <div class="col-3">{{ form_row(form.clan) }}</div>
 
-      <div class="col-12 mt-3 mt-3">{{ form_row(form.description,{ 'attr': {'rows': '7'} }) }}</div>
+      <div class="col-12 mt-3">{{ form_row(form.description, text_area) }}</div>
 
-      <div class="col-4 mt-3 mb-5 d-flex flex-column text-center">
-        {{ include('parts/image-field.html.twig', {
-            field: form.icone, input_id: 'admin_location_icone', prefix: 'icon', current: location.icone|default(null),
-            fallback: NA_LIEU_ICO, label: 'Icone (192×192 1:1 recommandé)', width: 192, height: 192 }) }}
-      </div>
+      {% set plan_confirm = "Marquer « %s » pour suppression à l'enregistrement ? Ses marqueurs (%d) seront aussi supprimés." %}
+      {% set submitted = form.vars.submitted %}
+      {% set gallery = location.gallery ?? [] %}
 
-      <div class="col-8 mt-3 mb-5">
-        {{ include('parts/image-field.html.twig', {
-            field: form.image, input_id: 'admin_location_image', prefix: 'image', current: location.image|default(null),
-            fallback: NA_LIEU, label: 'Image (1280×720 16:9 recommandé)', width: 1280, height: 720 }) }}
-      </div>
+      {% embed 'parts/form-collapse.html.twig' with {
+          id: 'location-pictures-collapse', title: 'Illustrations',
+          open: submitted or location.icone|default(null) is not empty or location.image|default(null) is not empty or gallery is not empty } %}
+        {% block content %}
+          <div class="col-4 mt-3 mb-5 d-flex flex-column text-center">
+            {{ include('parts/image-field.html.twig', {
+                field: form.icone, input_id: 'admin_location_icone', prefix: 'icon', current: location.icone|default(null),
+                fallback: NA_LIEU_ICO, label: 'Icone (192×192 1:1 recommandé)', width: 192, height: 192 }) }}
+          </div>
 
-      <div class="col-12 mb-5">
-        <h2 class="heading-cardtitle">Carrousel</h2>
-        <hr>
-        {% set gallery = location.gallery ?? [] %}
-        {% if gallery is not empty %}
-          <div class="row">
-            {% for image in gallery %}
-              <div class="col-3 mb-3 text-center">
-                <img class="img-fluid border-soft" src="{{ asset(image) }}" alt="Image {{ loop.index }} du carrousel" />
-                <label class="mt-1"><input type="checkbox" name="remove_gallery[]" value="{{ image }}" /> Retirer</label>
+          <div class="col-8 mt-3 mb-5">
+            {{ include('parts/image-field.html.twig', {
+                field: form.image, input_id: 'admin_location_image', prefix: 'image', current: location.image|default(null),
+                fallback: NA_LIEU, label: 'Image (1280×720 16:9 recommandé)', width: 1280, height: 720 }) }}
+          </div>
+
+          <div class="col-12 mb-5">
+            <label class="d-block">Carrousel</label>
+            {% if gallery is not empty %}
+              <div class="row">
+                {% for image in gallery %}
+                  <div class="col-3 mb-3 text-center">
+                    <img class="img-fluid border-soft" src="{{ asset(image) }}" alt="Image {{ loop.index }} du carrousel" />
+                    <label class="mt-1"><input type="checkbox" name="remove_gallery[]" value="{{ image }}" /> Retirer</label>
+                  </div>
+                {% endfor %}
               </div>
-            {% endfor %}
+            {% endif %}
+            {{ form_row(form.gallery, {attr: {'data-preview-list': 'location-gallery-preview'}}) }}
+            <div id="location-gallery-preview" class="row" hidden></div>
+            <small class="text-muted">L'image principale ouvre le carrousel ; les images ajoutées la suivent, dans l'ordre d'envoi.</small>
           </div>
-        {% endif %}
-        {{ form_row(form.gallery) }}
-        <small class="text-muted">L'image principale ouvre le carrousel ; les images ajoutées la suivent, dans l'ordre d'envoi.</small>
-      </div>
+        {% endblock %}
+      {% endembed %}
 
-      {% set plan_filled = location.planMap|default(null) or location.planDesc|default(null) or location.surroundingsMap|default(null) %}
-
-      <div class="col-12 mt-5">
-        <h2 class="heading-cardtitle">Carte</h2>
-        <hr>
-      </div>
-
-      <div class="col-4">{{ form_row(form.locX) }}</div>
-      <div class="col-4">{{ form_row(form.locY) }}</div>
-      <div class="col-4">{{ form_row(form.zoom) }}</div>
-
-      <div class="col-12">{{ form_row(form.regionDesc, {'attr': {'rows': '7'}}) }}</div>
-
-      <div class="col-12 mt-5">
-
-        <a class="w-100" data-toggle="collapse" href="#part-location-collapse" role="button"
-          aria-expanded="{{ plan_filled ? 'true' : 'false' }}"
-          aria-controls="part-location-collapse">
-          <h2 class="heading-cardtitle">Plan ...</h2>
-        </a>
-        <hr>
-
-        <div id="part-location-collapse" class="collapse{% if plan_filled %} show{% endif %}">
-
-          <div class="col-12 mt-3 mb-5">
-            {{ include('parts/image-field.html.twig', {
-                field: form.planMap, input_id: 'admin_location_planMap', prefix: 'plan', current: location.planMap|default(null),
-                fallback: NA_MAP, deletable: false }) }}
+      {% embed 'parts/form-collapse.html.twig' with {
+          id: 'location-map-collapse', title: 'Localisation',
+          open: submitted or location.locX|default(null) is not null or location.regionDesc|default(null) is not empty } %}
+        {% block content %}
+          <div class="col-4">
+            <p class="text-muted mb-2">Cliquez sur la carte pour placer le lieu.</p>
+            <div class="plan-stage picker" data-marker-picker data-field-x="locX" data-field-y="locY">
+              <img class="plan-stage-picture" src="{{ asset('assets/maps/map-rokugan-frontiers.jpg') }}" alt="Carte de Rokugan" draggable="false" />
+              {{ include('parts/plan-marker.html.twig', {marker: {x: location.locX|default(null), y: location.locY|default(null)}, variant: 'ghost', dot: true, hidden: location.locX|default(null) is null}, with_context = false) }}
+            </div>
           </div>
 
-          <div class="col-12">{{ form_row(form.planDesc, {'attr': {'rows': '16'}}) }}</div>
-
-          <div class="col-12 mt-3 mb-5">
-            {{ include('parts/image-field.html.twig', {
-                field: form.surroundingsMap, input_id: 'admin_location_surroundingsMap', prefix: 'surroundings', current: location.surroundingsMap|default(null),
-                fallback: NA_MAP, label: 'Plan des alentours', deletable: false }) }}
+          <div class="col-8 form-fill">
+            <div class="row">
+              <div class="col-4">{{ form_row(form.locX) }}</div>
+              <div class="col-4">{{ form_row(form.locY) }}</div>
+              <div class="col-4">{{ form_row(form.zoom) }}</div>
+            </div>
+            <div class="form-fill-grow">{{ form_row(form.regionDesc, text_area) }}</div>
           </div>
+        {% endblock %}
+      {% endembed %}
 
-          {% if location.id|default(null) %}
-            {{ include('admin_location/_markers.html.twig', {location}) }}
-          {% endif %}
+      {% embed 'parts/form-collapse.html.twig' with {
+          id: 'location-surroundings-collapse', title: 'Alentours',
+          open: submitted or location.surroundingsMap|default(null) is not empty or location.surroundingsDesc|default(null) is not empty } %}
+        {% block content %}
+          {{ include('admin_location/_plan.html.twig', {
+              location: location|default(null), plan: 'surroundings', prefix: 'surroundings',
+              image_field: form.surroundingsMap, image: location.surroundingsMap|default(null), image_label: 'Plan des alentours',
+              desc_field: form.surroundingsDesc, markers_title: 'Marqueurs sur les Alentours',
+              marker_form: marker_forms.new.surroundings|default(null), edit_forms: marker_forms.edit|default({}), text_area, confirm_text: plan_confirm }, with_context = false) }}
+        {% endblock %}
+      {% endembed %}
 
-        </div>
-
-      </div>
+      {% embed 'parts/form-collapse.html.twig' with {
+          id: 'location-plan-collapse', title: 'Plan',
+          open: submitted or location.planMap|default(null) is not empty or location.planDesc|default(null) is not empty } %}
+        {% block content %}
+          {{ include('admin_location/_plan.html.twig', {
+              location: location|default(null), plan: 'interior', prefix: 'plan',
+              image_field: form.planMap, image: location.planMap|default(null), image_label: 'Plan intérieur',
+              desc_field: form.planDesc, markers_title: 'Marqueurs sur le Plan',
+              marker_form: marker_forms.new.interior|default(null), edit_forms: marker_forms.edit|default({}), text_area, confirm_text: plan_confirm }, with_context = false) }}
+        {% endblock %}
+      {% endembed %}
 
       {{ include('/btns/btn-form.html.twig') }}
     </div>
   {{ form_end(form) }}
+
+  {% for marker_form in (marker_forms.new|default({}))|merge(marker_forms.edit|default({})) %}
+    <form id="{{ marker_form.vars.id }}" method="POST" action="{{ marker_form.vars.action }}" enctype="multipart/form-data">{{ form_widget(marker_form._token) }}</form>
+  {% endfor %}
+
+  {% for marker in location.markers|default([]) %}
+    <form id="delete-marker-{{ marker.id }}" method="POST" action="{{ path('admin_marker_delete', {id: marker.id, redirect: app.request.query.get('redirect')}) }}" data-confirm="Supprimer le marqueur « {{ marker.title }} » ?" hidden>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete-marker' ~ marker.id) }}">
+    </form>
+  {% endfor %}
 </div>
+<script src="{{ asset('scripts/marker-picker.js') }}"></script>

@@ -167,6 +167,18 @@ class WorldController extends AbstractController
   }
 
   /**
+   * @Route("/world/location/{id}/exploration", name="world_location_exploration")
+   */
+  public function showLocationExploration(Lieu $location, Visibility $visibility): Response
+  {
+    if (!$visibility->isReadable($location) || !$location->isExplorable()) {
+      throw $this->createNotFoundException();
+    }
+
+    return $this->render('parts/exploration-levels.html.twig', ['location' => $location, 'map_tab' => true]);
+  }
+
+  /**
    * @Route("/world/lore/{id}", name="world_lore")
    */
   public function showLore(Lore $lore, LoreRepository $loreRepository, Visibility $visibility): Response

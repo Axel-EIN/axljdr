@@ -1,4 +1,5 @@
 @import url('mist-veil.css');
+@import url('clouds.css');
 
 .map-frame {
   --map-gap: 0.75rem;
@@ -39,6 +40,13 @@
 
   &.draggable { cursor: move; }
 
+  .exploration & { touch-action: pan-x pan-y; }
+
+  .exploration.expanded & {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
   &.mini {
     --current-size: 64px;
 
@@ -58,12 +66,7 @@
     aspect-ratio: auto;
     touch-action: none;
 
-    &:fullscreen {
-      --map-top: var(--map-gap);
-
-      width: 100%;
-      height: 100%;
-    }
+    .exploration.expanded & { --map-top: var(--map-gap); }
 
     .map-drag:not(.ready) { visibility: hidden; }
 
@@ -86,6 +89,8 @@
 
   .map-controls {
     z-index: 8;
+    opacity: var(--ui-opacity, 1);
+    visibility: var(--ui-visibility, inherit);
     right: calc(var(--map-gap) + var(--minimap-width) + 0.5rem);
     bottom: var(--map-gap);
     display: flex;
@@ -172,12 +177,20 @@
 
   .map-zoom {
     z-index: 8;
+    opacity: var(--ui-opacity, 1);
+    visibility: var(--ui-visibility, inherit);
     bottom: var(--map-gap);
     left: var(--map-gap);
     display: flex;
-    flex-direction: column;
+    align-items: flex-end;
     gap: 0.5rem;
     cursor: default;
+
+    .map-zoom-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
 
     .map-toggle-btn {
       justify-content: center;
@@ -238,6 +251,8 @@
 
   .map-search {
     z-index: 9;
+    opacity: var(--ui-opacity, 1);
+    visibility: var(--ui-visibility, inherit);
     top: var(--map-top);
     left: var(--map-gap);
     width: var(--map-panel-width);
@@ -246,6 +261,8 @@
 
   .map-panel {
     z-index: 9;
+    opacity: var(--ui-opacity, 1);
+    visibility: var(--ui-visibility, inherit);
     top: calc(var(--map-top) + 3rem);
     left: var(--map-gap);
     width: var(--map-panel-width);
@@ -290,6 +307,14 @@
       flex-direction: column;
       gap: 0.75rem;
       padding: 1rem;
+    }
+
+    .map-panel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      > * { justify-content: center; }
     }
 
     .map-panel-title {
@@ -401,35 +426,6 @@
     .fog-hidden & { display: none; }
   }
 
-  .map-clouds {
-    --cloud-light: 255 255 255;
-    --cloud-shade: 120 140 165;
-    --cloud-shadow: 10 12 18;
-
-    position: absolute;
-    z-index: 4;
-    inset: 0;
-    overflow: hidden;
-    opacity: 0.6;
-    pointer-events: none;
-    transition: opacity var(--motion);
-
-    .zoom-far & { opacity: 1; }
-    .zoom-near & { opacity: 0; }
-
-    .map-cloud {
-      position: absolute;
-      top: var(--y);
-      left: -20%;
-      width: 12%;
-      opacity: var(--alpha);
-      scale: var(--size);
-      animation: map-cloud-drift var(--duration) linear var(--delay) infinite;
-
-      @media (prefers-reduced-motion: reduce) { animation-play-state: paused; }
-    }
-  }
-
   .map-route-line {
     position: absolute;
     z-index: 5;
@@ -483,6 +479,8 @@
 
   .minimap {
     z-index: 4;
+    opacity: var(--ui-opacity, 1);
+    visibility: var(--ui-visibility, inherit);
     right: var(--map-gap);
     bottom: var(--map-gap);
     width: var(--minimap-width);
@@ -538,7 +536,7 @@
     pointer-events: none;
   }
 
-  .location-pulse-icon {
+  .location-current-icon {
     z-index: 6;
     width: var(--current-size);
     height: var(--current-size);
@@ -546,11 +544,11 @@
     filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.8));
     transform: translate(-50%, -50%);
     pointer-events: none;
-    animation: lieu-pulse 1.6s ease-in-out infinite;
 
-    &.still { animation: none; }
-
-    @media (prefers-reduced-motion: reduce) { animation: none; }
+    &.explorable {
+      pointer-events: auto;
+      cursor: zoom-in;
+    }
   }
 
   .location-current-label {
@@ -751,6 +749,8 @@
       box-shadow: 0 0 0 2px var(--color-primarylighter), 0 0 8px var(--color-black);
     }
   }
+
+  @media (max-width: 575.98px) { --minimap-width: 96px; }
 }
 
 .map-label {
@@ -854,21 +854,22 @@
     }
   }
 
+  &.marker {
+    top: calc(100% + 4px);
+    padding: 0.15rem 0.8rem;
+    transition: opacity var(--motion-hover);
+
+    &::before { content: none; }
+
+    .labels-hidden & { opacity: 0; }
+  }
+
   &.current {
     z-index: 7;
     transform: translate(-50%, calc(var(--current-size) / 2 + 2px));
 
     .map-label-name { font-size: var(--fontsize-regular); }
   }
-}
-
-@keyframes lieu-pulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  50%      { transform: translate(-50%, -50%) scale(1.15); }
-}
-
-@keyframes map-cloud-drift {
-  to { translate: 1100% 10%; }
 }
 
 @keyframes map-trail-march {

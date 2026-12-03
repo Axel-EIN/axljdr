@@ -4,7 +4,7 @@
   {{parent()}}
   <link rel="stylesheet" href="{{asset('css/components/history.css')}}" />
   <link rel="stylesheet" href="{{asset('css/components/map.css')}}" />
-  <link rel="stylesheet" href="{{asset('css/components/image-viewer.css')}}" />
+  <link rel="stylesheet" href="{{asset('css/components/exploration.css')}}" />
   <link rel="stylesheet" href="{{asset('css/components/plan-markers.css')}}" />
   <link rel="stylesheet" href="{{asset('css/components/top-carousel.css')}}" />
   <link rel="stylesheet" href="{{asset('css/pages/location.css')}}" />
@@ -74,66 +74,15 @@
         {{ include('parts/description.html.twig', {text: record.description, variant: 'aerated'}, with_context = false) }}
       {% endif %}
 
-      {% set spot = record.placedAncestor %}
-      {% set map_spot = spot and (spot.id == record.id or element_listed(spot)) ? spot : null %}
-      {% set placed = map_spot is not null %}
-      {% set region_visible_mobile = record.regionDesc is not empty %}
-      {% set plan_visible = record.planMap is not empty or record.planDesc is not empty %}
-      {% set surroundings_visible = ancestors is not empty or record.surroundingsMap is not empty %}
+      {% set exploration_shown = location_map_spot(record) or record.explorable or record.regionDesc is not empty or ancestors is not empty %}
 
-      {% if placed or region_visible_mobile %}
-        {{ include('/parts/divider-ornament.html.twig', {classes: region_visible_mobile ? 'my-3' : 'my-3 d-none d-lg-flex'}) }}
-
-        <h2 class="heading-elementpart decorated{% if not region_visible_mobile %} d-none d-lg-block{% endif %}">Localisation</h2>
-
-        {% if placed %}
-          {{ include('parts/map.html.twig', {locations, current: map_spot, zoom: map_spot.zoom ?? record.zoom, draggable: true, labels_on: true, territories_on: true}, with_context = false) }}
-        {% endif %}
-
-        {% if record.regionDesc is not empty %}
-          {{ include('parts/description.html.twig', {text: record.regionDesc, variant: 'aerated'}, with_context = false) }}
-        {% endif %}
+      {% if exploration_shown %}
+        {{ include('/parts/divider-ornament.html.twig', {classes: 'my-3'}) }}
+        {{ include('parts/exploration.html.twig', {location: record, locations, ancestors}, with_context = false) }}
       {% endif %}
 
-      {% if plan_visible %}
-        {{ include('/parts/divider-ornament.html.twig') }}
-
-        <h2 class="heading-elementpart decorated">Plan</h2>
-
-        {% if record.planMap is not empty %}
-          {% set interior_markers = record.markersOf('interior') %}
-          {{ include('parts/image-viewer.html.twig', {image: record.planMap, alt: 'Plan de ' ~ record.nom, markers: interior_markers}, with_context = false) }}
-          {{ include('parts/plan-legend.html.twig', {markers: interior_markers}, with_context = false) }}
-        {% endif %}
-
-        {% if record.planDesc is not empty %}
-          {{ include('parts/description.html.twig', {text: record.planDesc, variant: 'aerated'}, with_context = false) }}
-        {% endif %}
-      {% endif %}
-
-      {% if surroundings_visible %}
-        {{ include('/parts/divider-ornament.html.twig') }}
-
-        <h2 class="heading-elementpart decorated">Alentours</h2>
-
-        {% if ancestors is not empty %}
-          <p class="location-parents">
-            Se trouve dans :
-            {% for ancestor in ancestors %}
-              <a class="link-strong" href="{{ path('world_location', {id: ancestor.id}) }}">{{ ancestor.nom }}</a>{% if not loop.last %} <i class="fa-solid fa-angle-right" aria-hidden="true"></i> {% endif %}
-            {% endfor %}
-          </p>
-        {% endif %}
-
-        {% if record.surroundingsMap is not empty %}
-          {% set surroundings_markers = record.markersOf('surroundings') %}
-          {{ include('parts/image-viewer.html.twig', {image: record.surroundingsMap, alt: 'Plan des alentours de ' ~ record.nom, markers: surroundings_markers}, with_context = false) }}
-          {{ include('parts/plan-legend.html.twig', {markers: surroundings_markers}, with_context = false) }}
-        {% endif %}
-      {% endif %}
-
-      {% if record.description is not empty or placed or region_visible_mobile or plan_visible or surroundings_visible %}
-        {{ include('/parts/divider-ornament.html.twig') }}
+      {% if record.description is not empty or exploration_shown %}
+        {{ include('/parts/divider-ornament.html.twig', {classes: 'my-3'}) }}
         {% set ornament = true %}
       {% endif %}
 
@@ -183,7 +132,8 @@
 
 {% block javascripts %}
   {{ parent() }}
+  <script src="{{ asset('scripts/clouds.js') }}"></script>
   <script src="{{ asset('scripts/map.js') }}"></script>
-  <script src="{{ asset('scripts/image-viewer.js') }}"></script>
+  <script src="{{ asset('scripts/exploration.js') }}"></script>
   {% if record.slides|length > 1 %}<script src="{{ asset('scripts/top-carousel.js') }}"></script>{% endif %}
 {% endblock %}

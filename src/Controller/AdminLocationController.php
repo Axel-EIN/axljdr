@@ -5,11 +5,14 @@ namespace App\Controller;
 use App\Service\TableFilter;
 use App\Service\DeletionGuard;
 use App\Entity\Lieu;
+use App\Entity\PlanMarker;
 use App\Service\FileHandler;
 use App\Form\AdminLocationType;
+use App\Form\AdminMarkerType;
 use App\Repository\LieuRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -57,6 +60,7 @@ class AdminLocationController extends AbstractController
         'planDesc:PlanText:bool',
         'parent.nom:Dans',
         'surroundingsMap:Alentours:bool',
+        'surroundingsDesc:AlentoursText:bool',
         'access:Accès:access',
         'publishedAt:Publié le:date',
       ],
@@ -157,12 +161,20 @@ class AdminLocationController extends AbstractController
       if (!empty($newPlan)) {
         $prefix = 'lieu-' . $location->getNom() . '-plan';
         $location->setPlanMap($fileHandler->handle($newPlan, $location->getPlanMap(), $prefix, 'lieux', 'map1920'));
+      } elseif ($request->request->get('remove_planMap') === '1' && $location->getPlanMap()) {
+        $fileHandler->handle(null, $location->getPlanMap(), null, 'lieux');
+        $this->removeMarkers($location, PlanMarker::INTERIOR, $fileHandler);
+        $location->setPlanMap(null);
       }
 
       $newSurroundings = $form->get('surroundingsMap')->getData();
       if (!empty($newSurroundings)) {
         $prefix = 'lieu-' . $location->getNom() . '-alentours';
         $location->setSurroundingsMap($fileHandler->handle($newSurroundings, $location->getSurroundingsMap(), $prefix, 'lieux', 'map1920'));
+      } elseif ($request->request->get('remove_surroundingsMap') === '1' && $location->getSurroundingsMap()) {
+        $fileHandler->handle(null, $location->getSurroundingsMap(), null, 'lieux');
+        $this->removeMarkers($location, PlanMarker::SURROUNDINGS, $fileHandler);
+        $location->setSurroundingsMap(null);
       }
 
       $newIcon = $form->get('icone')->getData();
@@ -195,6 +207,7 @@ class AdminLocationController extends AbstractController
 
     return $this->renderForm('back_office/edit.html.twig', [
       'location' => $location,
+      'marker_forms' => $this->markerForms($location, $request->query->get('redirect')),
       'entity' => 'location',
       'label' => 'Lieu',
       'article' => 'un',
@@ -224,6 +237,9 @@ class AdminLocationController extends AbstractController
       $fileHandler->handle(null, $location->getSurroundingsMap(), null, 'lieux');
       foreach ($location->getGallery() as $image) {
         $fileHandler->handle(null, $image, null, 'lieux');
+      }
+      foreach ($location->getMarkers() as $marker) {
+        $fileHandler->handle(null, $marker->getImage(), null, 'lieux');
       }
       $nameTagger->replaceWithDefaultIcon($location);
       $fileHandler->handle(null, $location->getIcone(), null, 'lieux');
@@ -277,5 +293,35 @@ class AdminLocationController extends AbstractController
     return $request->query->get('redirect') === 'world'
       ? $this->redirectToRoute('world_location', ['id' => $location->getId()])
       : $this->redirectToRoute('admin_location');
+  }
+
+  private function removeMarkers(Lieu $location, string $plan, FileHandler $fileHandler): void
+  {
+    foreach ($location->getMarkersOf($plan) as $marker) {
+      $fileHandler->handle(null, $marker->getImage(), null, 'lieux');
+    }
+    $location->removeMarkersOf($plan);
+  }
+
+  private function markerForms(Lieu $location, ?string $redirect): array
+  {
+    $forms = ['new' => [], 'edit' => []];
+    foreach (array_keys(PlanMarker::PLANS) as $plan) {
+      $forms['new'][$plan] = $this->markerForm(PlanMarker::nextOn($location, $plan), $this->generateUrl('admin_marker_create', ['location' => $location->getId(), 'plan' => $plan, 'redirect' => $redirect]));
+    }
+    foreach ($location->getMarkers() as $marker) {
+      $forms['edit'][$marker->getId()] = $this->markerForm($marker, $this->generateUrl('admin_marker_edit', ['id' => $marker->getId(), 'redirect' => $redirect]));
+    }
+
+    return $forms;
+  }
+
+  private function markerForm(PlanMarker $marker, string $action): FormView
+  {
+    $name = AdminMarkerType::nameFor($marker);
+
+    return $this->container->get('form.factory')
+      ->createNamed($name, AdminMarkerType::class, $marker, ['action' => $action, 'form_id' => $name])
+      ->createView();
   }
 }

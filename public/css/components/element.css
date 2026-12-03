@@ -18,7 +18,11 @@
         padding-left: calc(var(--gap) / 2);
         padding-right: calc(var(--gap) / 2);
 
-        > .card { height: 100%; }
+        > .card {
+          height: 100%;
+
+          &:has(.card-top-image) { height: auto; }
+        }
 
         &.card-stack {
           display: flex;

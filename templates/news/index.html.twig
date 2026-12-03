@@ -322,5 +322,5 @@
 
 {% block javascripts %}
     {{ parent() }}
-    {% if map_visible %}<script src="{{ asset('scripts/map.js') }}"></script>{% endif %}
+    {% if map_visible %}<script src="{{ asset('scripts/clouds.js') }}"></script><script src="{{ asset('scripts/map.js') }}"></script>{% endif %}
 {% endblock %}

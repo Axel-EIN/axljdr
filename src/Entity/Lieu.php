@@ -155,6 +155,11 @@ class Lieu
   private $surroundingsMap;
 
   /**
+   * @ORM\Column(type="text", nullable=true)
+   */
+  private $surroundingsDesc;
+
+  /**
    * @ORM\OneToMany(targetEntity=PlanMarker::class, mappedBy="location", orphanRemoval=true)
    * @ORM\OrderBy({"position" = "ASC", "id" = "ASC"})
    */
@@ -495,6 +500,18 @@ class Lieu
     return $this;
   }
 
+  public function getSurroundingsDesc(): ?string
+  {
+    return $this->surroundingsDesc;
+  }
+
+  public function setSurroundingsDesc(?string $surroundingsDesc): self
+  {
+    $this->surroundingsDesc = $surroundingsDesc;
+
+    return $this;
+  }
+
   /**
    * @return Collection<int, PlanMarker>
    */
@@ -503,11 +520,35 @@ class Lieu
     return $this->markers;
   }
 
+  public function hasSurroundings(): bool
+  {
+    return !empty($this->surroundingsMap) || !empty($this->surroundingsDesc);
+  }
+
+  public function hasInterior(): bool
+  {
+    return !empty($this->planMap) || !empty($this->planDesc);
+  }
+
+  public function isExplorable(): bool
+  {
+    return $this->hasSurroundings() || $this->hasInterior();
+  }
+
   /**
    * @return PlanMarker[]
    */
   public function getMarkersOf(string $plan): array
   {
     return array_values($this->markers->filter(fn (PlanMarker $marker) => $marker->getPlan() === $plan)->toArray());
+  }
+
+  public function removeMarkersOf(string $plan): self
+  {
+    foreach ($this->getMarkersOf($plan) as $marker) {
+      $this->markers->removeElement($marker);
+    }
+
+    return $this;
   }
 }

@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Access;
 use App\Entity\FichePersonnage;
+use App\Entity\Lieu;
 use App\Entity\Personnage;
 use App\Entity\Status;
 use App\Repository\UnlockRepository;
@@ -111,8 +112,12 @@ class Visibility
 
     public function isReadable($element): bool
     {
-        return $this->currentPlayer->seesAll()
-            || in_array($this->state($element), self::READABLE, true);
+        return $this->currentPlayer->seesAll() || $this->isExplored($element);
+    }
+
+    public function isExplored($element): bool
+    {
+        return in_array($this->state($element), self::READABLE, true);
     }
 
     public function sortByAccess(iterable $elements, bool $freshFirst = false, bool $revealSession = false): array
@@ -145,6 +150,13 @@ class Visibility
     public function isListed($element, bool $revealSession = false): bool
     {
         return $this->currentPlayer->seesAll() || $this->state($element, $revealSession) !== self::HIDDEN;
+    }
+
+    public function mapSpot(Lieu $location): ?Lieu
+    {
+        $spot = $location->getPlacedAncestor();
+
+        return $spot !== null && ($spot === $location || $this->isListed($spot)) ? $spot : null;
     }
 
     public function listedOnly(iterable $elements, bool $revealSession = false): array

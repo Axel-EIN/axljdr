@@ -14,6 +14,7 @@ use App\Entity\Lieu;
 use App\Entity\Lore;
 use App\Entity\Objet;
 use App\Entity\Personnage;
+use App\Entity\PlanMarker;
 use App\Entity\Rule;
 use App\Entity\Saison;
 use App\Entity\Scene;
@@ -51,6 +52,7 @@ final class OptimizeImagesCommand extends Command
         'location-icon' => ['entity' => Lieu::class,       'field' => 'icone',        'preset' => 'square192'],
         'plan'          => ['entity' => Lieu::class,       'field' => 'planMap',      'preset' => 'map1920'],
         'alentours'     => ['entity' => Lieu::class,       'field' => 'surroundingsMap', 'preset' => 'map1920'],
+        'marker'        => ['entity' => PlanMarker::class, 'field' => 'image',        'preset' => 'landscape720'],
         'object'        => ['entity' => Objet::class,      'field' => 'image',        'preset' => 'landscape720'],
         'object-icon'   => ['entity' => Objet::class,      'field' => 'icon',         'preset' => 'square320'],
         'portrait'      => ['entity' => Personnage::class, 'field' => 'icone',        'preset' => 'square240'],

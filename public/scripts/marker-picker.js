@@ -1,41 +1,97 @@
-document.querySelectorAll('[data-marker-picker]').forEach(function (stage) {
-    const form = stage.closest('form');
+function bindMarkerPicker(stage, form, dot) {
+    const fields = Array.from(form.elements);
+    const field = function (name) {
+        return fields.find(function (element) { return element.name.endsWith('[' + name + ']'); });
+    };
     const picture = stage.querySelector('.plan-stage-picture');
-    const dot = stage.querySelector('[data-marker-dot]');
     const dotLabel = dot.querySelector('.plan-marker-label');
-    const fieldX = form.querySelector('[name$="[x]"]');
-    const fieldY = form.querySelector('[name$="[y]"]');
-    const fieldPlan = form.querySelector('[name$="[plan]"]');
-    const fieldLabel = form.querySelector('[name$="[label]"]');
+    const fieldX = field(stage.dataset.fieldX || 'x');
+    const fieldY = field(stage.dataset.fieldY || 'y');
+    const fieldLabel = field('label');
+    const colors = fields.filter(function (element) { return element.name.endsWith('[color]'); });
 
-    function place(x, y) {
-        if (Number.isNaN(x) || Number.isNaN(y)) return;
-        dot.hidden = false;
-        dot.style.setProperty('--x', x + '%');
-        dot.style.setProperty('--y', y + '%');
+    function number(input) {
+        return parseFloat(input.value.replace(',', '.'));
     }
 
-    picture.addEventListener('click', function (event) {
-        const box = picture.getBoundingClientRect();
-        const x = Math.min(100, Math.max(0, (event.clientX - box.left) / box.width * 100)).toFixed(2);
-        const y = Math.min(100, Math.max(0, (event.clientY - box.top) / box.height * 100)).toFixed(2);
-        fieldX.value = x;
-        fieldY.value = y;
-        place(x, y);
+    function within(input, value) {
+        const min = input.min === '' ? 0 : parseFloat(input.min);
+        const max = input.max === '' ? 100 : parseFloat(input.max);
+        return Math.min(max, Math.max(min, value)).toFixed(2);
+    }
+
+    function sync() {
+        const x = number(fieldX);
+        const y = number(fieldY);
+        dot.hidden = Number.isNaN(x) || Number.isNaN(y);
+        if (!dot.hidden) {
+            dot.style.setProperty('--x', x + '%');
+            dot.style.setProperty('--y', y + '%');
+        }
+        if (fieldLabel) dotLabel.textContent = fieldLabel.value || '•';
+        const checked = colors.find(function (radio) { return radio.checked; });
+        if (checked) dot.className = dot.className.replace(/\btint-\S+/, 'tint-' + checked.value);
+    }
+
+    fields.forEach(function (element) {
+        element.addEventListener('input', sync);
+        element.addEventListener('change', sync);
     });
 
-    [fieldX, fieldY].forEach(function (field) {
-        field.addEventListener('input', function () {
-            place(parseFloat(fieldX.value.replace(',', '.')), parseFloat(fieldY.value.replace(',', '.')));
-        });
+    return {
+        sync: sync,
+        pick: function (event) {
+            const box = picture.getBoundingClientRect();
+            fieldX.value = within(fieldX, (event.clientX - box.left) / box.width * 100);
+            fieldY.value = within(fieldY, (event.clientY - box.top) / box.height * 100);
+            sync();
+        },
+    };
+}
+
+document.querySelectorAll('[data-marker-picker]').forEach(function (stage) {
+    const dot = stage.querySelector('[data-marker-dot]');
+    if (dot) stage.markerPicker = bindMarkerPicker(stage, stage.closest('form'), dot);
+
+    stage.querySelector('.plan-stage-picture').addEventListener('click', function (event) {
+        if (!stage.classList.contains('picker') || !stage.markerPicker) return;
+        event.preventDefault();
+        stage.markerPicker.pick(event);
+    });
+});
+
+document.querySelectorAll('[data-marker-panel]').forEach(function (panel) {
+    const stage = document.getElementById(panel.dataset.stage);
+    const form = document.getElementById(panel.dataset.form);
+    const picker = bindMarkerPicker(stage, form, document.getElementById(panel.dataset.dot));
+    const toggle = document.querySelector('[aria-controls="' + panel.id + '"]');
+    const banner = document.getElementById(stage.id + '-mode');
+
+    function close() {
+        form.reset();
+        picker.sync();
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        stage.classList.remove('picker');
+        banner.hidden = true;
+        stage.markerPicker = null;
+        stage.markerPanel = null;
+    }
+
+    function open() {
+        if (stage.markerPanel) stage.markerPanel.close();
+        panel.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        stage.classList.add('picker');
+        banner.querySelector('[data-plan-mode-text]').textContent = panel.dataset.hint;
+        banner.hidden = false;
+        stage.markerPicker = picker;
+        stage.markerPanel = { close: close };
+    }
+
+    toggle.addEventListener('click', function () {
+        if (panel.hidden) open(); else close();
     });
 
-    fieldLabel.addEventListener('input', function () {
-        dotLabel.textContent = fieldLabel.value || '•';
-    });
-
-    fieldPlan.addEventListener('change', function () {
-        const source = stage.dataset['plan' + fieldPlan.value.charAt(0).toUpperCase() + fieldPlan.value.slice(1)];
-        if (source) picture.src = source;
-    });
+    panel.querySelector('[data-marker-panel-cancel]').addEventListener('click', close);
 });

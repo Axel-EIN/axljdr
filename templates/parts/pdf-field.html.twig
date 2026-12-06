@@ -1,0 +1,30 @@
+{% set current = record is defined and record ? record.pdf : null %}
+<div class="form-group file-field{{ current ? ' has-current' }}" data-file-field
+    data-status-add="Sera ajouté à l'enregistrement."
+    data-status-replace="Remplacera le PDF actuel à l'enregistrement."
+    data-status-remove="Sera supprimé à l'enregistrement.">
+    {{ form_label(field, 'PDF') }}
+    <div class="form-control file-field-box">
+        <img class="file-field-icon" src="{{ asset(PDF) }}" alt="" />
+        <span class="file-field-names">
+            {% if current %}
+                <a class="file-field-current" href="{{ pdf_url(record) }}" target="_blank" rel="noopener" title="Ouvrir le PDF">{{ current|split('/')|last }}</a>
+            {% else %}
+                <span class="file-field-current file-field-empty">Aucun PDF</span>
+            {% endif %}
+            <span class="file-field-new" data-file-new></span>
+        </span>
+        <label for="{{ field.vars.id }}" class="file-field-btn file-field-pick">{{ current ? 'Remplacer' : 'Choisir' }}</label>
+        <button type="button" class="file-field-btn file-field-remove" data-file-remove
+            data-title-remove="Supprimer le PDF"
+            data-title-undo="Annuler la suppression"
+            data-title-clear="Retirer le fichier choisi">
+            <i class="fas fa-trash file-field-remove-icon" aria-hidden="true"></i>
+            <i class="fas fa-undo file-field-undo-icon" aria-hidden="true"></i>
+        </button>
+        <input type="hidden" name="remove_{{ field.vars.name }}" value="0" data-file-remove-flag />
+        <div class="sr-only">{{ form_widget(field, {attr: {accept: 'application/pdf'}}) }}</div>
+    </div>
+    <small class="file-field-status" data-file-status></small>
+    {{ form_errors(field) }}
+</div>

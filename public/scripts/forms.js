@@ -126,3 +126,39 @@ document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         if (!confirm(form.dataset.confirm)) event.preventDefault();
     });
 });
+
+document.querySelectorAll('[data-file-field]').forEach(function (field) {
+    var input = field.querySelector('input[type=file]');
+    var flag = field.querySelector('[data-file-remove-flag]');
+    var newName = field.querySelector('[data-file-new]');
+    var remove = field.querySelector('[data-file-remove]');
+    var status = field.querySelector('[data-file-status]');
+    var hasCurrent = field.classList.contains('has-current');
+
+    function render() {
+        var file = input.files[0];
+        var removed = flag.value === '1';
+
+        field.classList.toggle('is-new', !!file);
+        field.classList.toggle('is-removed', removed);
+        newName.textContent = file ? file.name : '';
+        status.textContent = file
+            ? field.dataset[hasCurrent ? 'statusReplace' : 'statusAdd']
+            : removed ? field.dataset.statusRemove : '';
+        remove.title = remove.dataset[file ? 'titleClear' : removed ? 'titleUndo' : 'titleRemove'];
+        remove.setAttribute('aria-label', remove.title);
+    }
+
+    input.addEventListener('change', function () {
+        flag.value = '0';
+        render();
+    });
+
+    remove.addEventListener('click', function () {
+        if (input.files.length) input.value = '';
+        else flag.value = flag.value === '1' ? '0' : '1';
+        render();
+    });
+
+    render();
+});

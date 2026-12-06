@@ -31,6 +31,7 @@
 
     {{ include('/parts/picture-grid.html.twig', {
         title: 'Autres Classes',
+        readable_only: true,
         variant: 'emblem',
         items: classes|filter(other => other.id != character_class.id), route: 'rules_class',
         na_image: NA_CLASS_ICO, field: 'icone',

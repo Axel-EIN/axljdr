@@ -220,7 +220,7 @@
         {% set other_clan = not other_secret and other.clan and element_listed(other.clan) ? other.clan : null %}
         {% set other_color = other_clan.couleur ?? null %}
         <a {% if element_readable(other) %}href="{{ path('world_location', {id: other.id}) }}"{% if worldmap %} data-panel="{{ path('map_location', {id: other.id}) }}"{% endif %}{% else %}aria-disabled="true"{% endif %}
-           class="absolute other-location-marker{{ other_size }}" data-location="{{ other.id }}"{% if worldmap and element_readable(other) and other.explorable %} data-dive="{{ path('world_location_exploration', {id: other.id}) }}"{% endif %}{% if element_explored(other) %} data-explored{% endif %}
+           class="absolute other-location-marker{{ other_size }}" data-location="{{ other.id }}"{% if worldmap and element_readable(other) and exploration_explorable(other) %} data-dive="{{ path('world_location_exploration', {id: other.id}) }}"{% endif %}{% if element_explored(other) %} data-explored{% endif %}
            style="left:{{other.locX}}%; top:{{other.locY}}%;{% if other_color %} --clan-color: {{other_color}};{% endif %}">
           {% if other_secret %}
             <span class="other-location-unknown">?</span>

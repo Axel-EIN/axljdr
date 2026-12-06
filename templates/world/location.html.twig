@@ -74,7 +74,7 @@
         {{ include('parts/description.html.twig', {text: record.description, variant: 'aerated'}, with_context = false) }}
       {% endif %}
 
-      {% set exploration_shown = location_map_spot(record) or record.explorable or record.regionDesc is not empty or ancestors is not empty %}
+      {% set exploration_shown = location_map_spot(record) or exploration_explorable(record) or record.regionDesc is not empty or ancestors is not empty %}
 
       {% if exploration_shown %}
         {{ include('/parts/divider-ornament.html.twig', {classes: 'my-3'}) }}

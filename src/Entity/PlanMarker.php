@@ -13,9 +13,11 @@ class PlanMarker
 {
   public const INTERIOR = 'interior';
   public const SURROUNDINGS = 'surroundings';
+  public const EXTERIOR = 'exterior';
   public const PLANS = [
-    self::INTERIOR => 'Plan',
+    self::INTERIOR => 'Plan intérieur',
     self::SURROUNDINGS => 'Alentours',
+    self::EXTERIOR => 'Extérieur',
   ];
   public const DEFAULT_COLOR = 'vermilion';
   public const COLORS = [
@@ -43,7 +45,7 @@ class PlanMarker
 
   /**
    * @ORM\Column(type="string", length=20)
-   * @Assert\Choice(choices={"interior", "surroundings"})
+   * @Assert\Choice(callback="planKeys")
    */
   private $plan = self::INTERIOR;
 
@@ -183,6 +185,16 @@ class PlanMarker
       ->setLocation($location)
       ->setPlan($plan)
       ->setPosition(count($location->getMarkersOf($plan)) + 1);
+  }
+
+  public function isSelf(): bool
+  {
+    return $this->target !== null && $this->target === $this->location;
+  }
+
+  public static function planKeys(): array
+  {
+    return array_keys(self::PLANS);
   }
 
   public static function colorKeys(): array

@@ -66,11 +66,11 @@ class AdminMarkerType extends AbstractType
       ])
       ->add('target', EntityType::class, [
         'class' => Lieu::class,
-        'label' => 'Lien vers un lieu',
+        'label' => 'Lieu lié',
         'choice_label' => 'nom',
         'group_by' => fn (Lieu $choice) => $choice->getType() ?? 'Sans type',
         'query_builder' => fn ($repository) => $repository->createQueryBuilder('l')->orderBy('l.nom', 'ASC'),
-        'placeholder' => 'Aucun lien',
+        'placeholder' => 'Aucun : point d\'intérêt',
         'required' => false,
       ])
       ->add('position', IntegerType::class, [

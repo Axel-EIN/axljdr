@@ -33,7 +33,7 @@
       </div>
     {% endif %}
 
-    {% for level in [{key: 'surroundings', title: 'Alentours', text: location.surroundingsDesc}, {key: 'interior', title: 'Plan intérieur', text: location.planDesc}] %}
+    {% for level in [{key: 'surroundings', title: 'Alentours', text: location.surroundingsDesc}, {key: 'exterior', title: 'Extérieur', text: location.exteriorDesc}, {key: 'interior', title: 'Plan intérieur', text: location.planDesc}] %}
       {% if level.text is not empty %}
         <div data-level-text="{{ level.key }}" hidden>
           <h3 class="heading-articlepart exploration-text-title">{{ level.title }}</h3>

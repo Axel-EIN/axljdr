@@ -5,8 +5,8 @@ function bindMarkerPicker(stage, form, dot) {
     };
     const picture = stage.querySelector('.plan-stage-picture');
     const dotLabel = dot.querySelector('.plan-marker-label');
-    const fieldX = field(stage.dataset.fieldX || 'x');
-    const fieldY = field(stage.dataset.fieldY || 'y');
+    const fieldX = field(dot.dataset.fieldX || stage.dataset.fieldX || 'x');
+    const fieldY = field(dot.dataset.fieldY || stage.dataset.fieldY || 'y');
     const fieldLabel = field('label');
     const colors = fields.filter(function (element) { return element.name.endsWith('[color]'); });
 
@@ -50,14 +50,26 @@ function bindMarkerPicker(stage, form, dot) {
 }
 
 document.querySelectorAll('[data-marker-picker]').forEach(function (stage) {
-    const dot = stage.querySelector('[data-marker-dot]');
-    if (dot) stage.markerPicker = bindMarkerPicker(stage, stage.closest('form'), dot);
+    stage.querySelectorAll('[data-marker-dot]').forEach(function (dot) {
+        dot.markerPicker = bindMarkerPicker(stage, stage.closest('form'), dot);
+        stage.markerPicker = stage.markerPicker || dot.markerPicker;
+    });
 
     stage.querySelector('.plan-stage-picture').addEventListener('click', function (event) {
         if (!stage.classList.contains('picker') || !stage.markerPicker) return;
         event.preventDefault();
         stage.markerPicker.pick(event);
     });
+});
+
+document.querySelectorAll('[data-picker-dot]').forEach(function (radio) {
+    function select() {
+        const dot = document.getElementById(radio.dataset.pickerDot);
+        if (radio.checked) dot.closest('[data-marker-picker]').markerPicker = dot.markerPicker;
+    }
+
+    radio.addEventListener('change', select);
+    select();
 });
 
 document.querySelectorAll('[data-marker-panel]').forEach(function (panel) {

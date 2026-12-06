@@ -1,6 +1,7 @@
 {% if element_listed(character) %}
 
 {% set readable = element_readable(character) %}
+{% set locked = not readable or element_state(character) == 'locked' %}
 {% set hide_clan = hide_clan|default(false) %}
 {% set compact = compact|default(false) %}
 
@@ -12,7 +13,7 @@
 
     {% set zoom, translucent, hover_opaque, text, tint, grayscale = 'hover-zoom', '', '', 'text-white', '', '' %}
 
-    {% if not readable %}
+    {% if locked %}
         {% set zoom, translucent, hover_opaque, text, tint, grayscale = '', 'translucent', '', 'text-white', '', 'grayscale' %}
     {% elseif character.dead %}
         {% set zoom, translucent, hover_opaque, text, tint, grayscale = 'hover-zoom', 'translucent', 'hover-opaque', 'text-danger', 'effect-dead', '' %}
@@ -20,9 +21,9 @@
         {% set zoom, translucent, hover_opaque, text, tint, grayscale = 'hover-zoom', 'translucent', 'hover-opaque', 'text-AIR', 'missing', '' %}
     {% endif %}
 
-            <div class="card character-card text-white shadow-more {{zoom}} {{translucent}} {{hover_opaque}} relative {{ not readable ? 'locked' }} {{ is_gm() and element_unseen(character) ? 'access-hidden' }}">
+            <div class="card character-card text-white shadow-more {{zoom}} {{translucent}} {{hover_opaque}} relative {{ locked ? 'locked' }} {{ is_gm() and element_unseen(character) ? 'access-hidden' }}">
 
-                {% if not readable %}
+                {% if locked %}
                     {{ include('parts/icon-lock.html.twig', {classes: 'in-character-card reveal-on-hover'}) }}
                 {% endif %}
 

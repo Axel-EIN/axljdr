@@ -1,1 +1,1 @@
-{{ include('parts/badge-access.html.twig', {state: element_state(item), variant: 'hover-only'}) }}
+{{ include('parts/badge-access.html.twig', {state: element_state(item), variant: is_gm() ? '' : 'hover-only'}) }}

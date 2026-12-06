@@ -4,7 +4,7 @@
 {% set style = variant == 'static' or marker.x|default(null) is null ? '' : '--x: ' ~ marker.x ~ '%; --y: ' ~ marker.y ~ '%;' %}
 {% if variant is null %}
   {% set linked = marker.target and element_readable(marker.target) %}
-  {% set tip_id = 'plan-marker-tip-' ~ marker.id %}
+  {% set tip_id = 'plan-marker-tip-' ~ (scope|default(null) ? scope ~ '-') ~ marker.id %}
   <button type="button" class="{{ classes }}" style="{{ style }}" aria-controls="{{ tip_id }}" aria-expanded="false">
     <span class="plan-marker-label" aria-hidden="true">{{ marker.label|default('•') }}</span>
     <span class="sr-only">{{ marker.title }}</span>
@@ -27,7 +27,7 @@
       {% endif %}
       {% set target = marker.target %}
       {% set deeper = {surroundings: linked and (target.hasExterior or target.hasInterior), exterior: linked and target.hasInterior} %}
-      {% set viewable = linked and not marker.self %}
+      {% set viewable = linked and not marker.self and scope|default(null) != target.id %}
       {% set explorable = linked and (marker.self ? deeper[marker.plan]|default(false) : target.explorable) %}
       {% if viewable or explorable or marker.image is not empty %}
         <div class="plan-marker-tip-actions">

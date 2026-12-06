@@ -1,6 +1,5 @@
 (function () {
   const ZOOM_LEVELS = [1, 1.5, 2, 3, 4];
-  const MARKER_IMAGE_MAX_ZOOM = 1;
   const GAUGE_STEPS = 2;
   const GAUGE_DECAY = 1500;
   const TRANSITION = 900;
@@ -86,9 +85,9 @@
     }
 
     function imageViewer(level) {
-      const steps = level.dataset.level === 'marker'
-        ? ZOOM_LEVELS.filter(function (value) { return value <= MARKER_IMAGE_MAX_ZOOM; })
-        : ZOOM_LEVELS;
+      const steps = 'noZoom' in level.dataset ? ZOOM_LEVELS.slice(0, 1) : ZOOM_LEVELS;
+      const diveZoom = Math.min(IMAGE_DIVE_ZOOM, steps[steps.length - 1]);
+      const cover = !('fit' in level.dataset);
       const stage = level.querySelector('.exploration-stage');
       const picture = level.querySelector('.exploration-picture');
       let x = 0, y = 0, zoom = 1;
@@ -107,7 +106,7 @@
       function fit() {
         if (!picture.naturalWidth) return;
         const ratio = picture.naturalWidth / picture.naturalHeight;
-        const width = Math.max(level.clientWidth, level.clientHeight * ratio);
+        const width = (cover ? Math.max : Math.min)(level.clientWidth, level.clientHeight * ratio);
         const height = width / ratio;
         stage.style.width = width + 'px';
         stage.style.height = height + 'px';
@@ -278,7 +277,7 @@
           return;
         }
         const target = direction > 0 ? selectedImage() : null;
-        if (target && zoom >= IMAGE_DIVE_ZOOM - 0.001) {
+        if (target && zoom >= diveZoom - 0.001) {
           press(1, pointOf(target.marker), function () { openMarkerImage(target.button, target.marker); });
           return;
         }
@@ -293,7 +292,7 @@
           return direction > 0 ? candidate > zoom + 0.001 : candidate < zoom - 0.001;
         });
         if (next === undefined) {
-          if (direction > 0 && interiorOf(level)) diveInterior();
+          if (direction > 0 && deeperOf(level)) diveDeeper(level);
           return;
         }
         animate();
@@ -311,20 +310,6 @@
         x = 0;
         y = 0;
         refresh();
-      }
-
-      function focusOn(marker, target) {
-        reset();
-        const next = Math.min(target, steps[steps.length - 1]);
-        if (next <= zoom) return;
-        const px = marker ? parseFloat(marker.style.getPropertyValue('--x')) / 100 * stage.offsetWidth : stage.offsetWidth / 2;
-        const py = marker ? parseFloat(marker.style.getPropertyValue('--y')) / 100 * stage.offsetHeight : stage.offsetHeight / 2;
-        zoom = next;
-        x = level.clientWidth / 2 - stage.offsetLeft - px * zoom;
-        y = level.clientHeight / 2 - stage.offsetTop - py * zoom;
-        loadFullImage();
-        clamp();
-        render();
       }
 
       function localPoint(clientX, clientY) {
@@ -399,12 +384,12 @@
         end();
         if (!pinch || e.touches.length >= 2) return;
         const climb = pinch.zoom <= steps[0] + 0.001 && pinch.requested < PINCH_BEYOND;
-        const target = pinch.requested > IMAGE_DIVE_ZOOM * PINCH_IMAGE ? selectedImage() : null;
-        const deeper = !target && pinch.requested > steps[steps.length - 1] * PINCH_IMAGE && interiorOf(level);
+        const target = pinch.requested > diveZoom * PINCH_IMAGE ? selectedImage() : null;
+        const deeper = !target && pinch.requested > steps[steps.length - 1] * PINCH_IMAGE && deeperOf(level);
         pinch = null;
         if (climb) climbPressure(true);
         if (target) press(1, pointOf(target.marker), function () { openMarkerImage(target.button, target.marker); }, true);
-        if (deeper) diveInterior(true);
+        if (deeper) diveDeeper(level, true);
       }
       level.addEventListener('touchend', touchEnd);
       level.addEventListener('touchcancel', touchEnd);
@@ -438,8 +423,8 @@
           const destination = tip.querySelector('[data-explore]');
           if (image) {
             openMarkerImage(image, marker);
-          } else if (destination && expanded()) {
-            explore(destination.dataset.explore, destination.dataset.location, pointOf(marker), marker);
+          } else if (destination) {
+            explore(destination.dataset.explore, destination.dataset.location, pointOf(marker));
           }
         });
 
@@ -466,12 +451,11 @@
       return {
         step: step,
         reset: reset,
-        focusOn: focusOn,
         refresh: refresh,
         closeTips: closeTips,
         zoom: function () { return zoom; },
         maxZoom: steps[steps.length - 1],
-        diveReady: function () { return selectedImage() !== null || interiorOf(level) !== null; },
+        diveReady: function () { return selectedImage() !== null || deeperOf(level) !== null; },
       };
     }
 
@@ -548,29 +532,30 @@
       return loaded[here.location].find(function (level) { return level.dataset.level === key; }) || null;
     }
 
-    function interiorOf(level) {
-      if (level.dataset.level !== 'surroundings' || !Array.isArray(loaded[level.dataset.location])) return null;
-      return loaded[level.dataset.location].find(function (candidate) { return candidate.dataset.level === 'interior'; }) || null;
+    function deeperOf(level) {
+      const levels = loaded[level.dataset.location];
+      const position = Array.isArray(levels) ? levels.indexOf(level) : -1;
+      return position < 0 ? null : levels[position + 1] || null;
     }
 
-    function choose(key) {
+    function choose(key, origin) {
       const here = scope();
       const target = here ? levelOf(here, key) : null;
       if (busy || !target || target === current()) return;
       const levels = here.base.concat(loaded[here.location]);
       const next = levels.lastIndexOf(target);
       if (path[next] === target) {
-        navigate(next);
+        navigate(next, origin);
       } else if (next > index) {
         path = levels;
-        navigate(next);
+        navigate(next, origin);
       } else {
         go(next, null, levels);
       }
     }
 
-    function diveInterior(force) {
-      press(1, pointOf(null), function () { choose('interior'); }, force);
+    function diveDeeper(level, force) {
+      press(1, pointOf(null), function () { choose(deeperOf(level).dataset.level); }, force);
     }
 
     function addSwitch(levelSwitch) {
@@ -678,10 +663,7 @@
         Clouds.fill(clouds, function () { return Clouds.between(-5, 95); }, CLOUD_DENSITY);
       }
       const viewer = viewers.get(level);
-      if (viewer && child) {
-        const marker = child.dataset.fromMarker ? level.querySelector('[aria-controls="' + child.dataset.fromMarker + '"]') : null;
-        viewer.focusOn(marker, child === interiorOf(level) ? viewer.maxZoom : IMAGE_DIVE_ZOOM);
-      } else if (viewer) {
+      if (viewer) {
         viewer.reset();
       } else if (child) {
         const map = level.querySelector('.map-frame');
@@ -781,10 +763,16 @@
       press(-1, pointOf(null), climb, force);
     }
 
-    function explore(url, location, origin, marker) {
+    function explore(url, location, origin) {
+      const here = current();
+      if (isImage(here) && here.dataset.location === location) {
+        const deeper = deeperOf(here);
+        if (deeper) choose(deeper.dataset.level, origin);
+        return;
+      }
       if (loaded[location] instanceof Promise) return;
       if (loaded[location]) {
-        enter(loaded[location], origin, marker);
+        enter(loaded[location], origin);
         return;
       }
       loaded[location] = fetch(url)
@@ -805,7 +793,7 @@
             addSwitch(levelSwitch);
           }
           loaded[location] = levels;
-          enter(levels, origin, marker);
+          enter(levels, origin);
         })
         .catch(function () { delete loaded[location]; });
     }
@@ -820,7 +808,7 @@
       level.dataset.label = button.dataset.markerTitle;
       level.dataset.location = parent.dataset.location;
       level.dataset.name = parent.dataset.name;
-      level.dataset.fromMarker = marker.getAttribute('aria-controls');
+      level.dataset.noZoom = '';
       level.setAttribute('inert', '');
       const stage = document.createElement('div');
       stage.className = 'exploration-stage';
@@ -856,9 +844,8 @@
       enter([markerLevel(button, marker)], pointOf(marker));
     }
 
-    function enter(levels, origin, marker) {
+    function enter(levels, origin) {
       if (busy) return;
-      if (marker !== undefined) levels[0].dataset.fromMarker = marker && marker.getAttribute('aria-controls') || '';
       path = path.slice(0, index + 1).concat(levels);
       navigate(index + 1, origin);
     }
@@ -902,7 +889,7 @@
         const marker = button.closest('.plan-marker-tip')
           ? frame.querySelector('[aria-controls="' + button.closest('.plan-marker-tip').id + '"]')
           : frame.querySelector('.other-location-marker[data-location="' + button.dataset.location + '"]');
-        explore(button.dataset.explore, button.dataset.location, pointOf(marker), marker);
+        explore(button.dataset.explore, button.dataset.location, pointOf(marker));
         return;
       }
       if (e.target.closest('[data-exploration-up]')) climb();

@@ -58,6 +58,21 @@
         }
     }
 
+    .heading-edit {
+        position: absolute;
+        z-index: 10;
+        top: 0;
+        bottom: 0;
+        right: 100%;
+        height: auto;
+        margin-right: var(--spacer-semi);
+
+        @media (max-width: 1199.98px) {
+            right: 0;
+            margin-right: 0;
+        }
+    }
+
     &.heading-episodedetail {
         color: var(--color-white);
         text-shadow: 4px 4px 1rem var(--color-strong);

@@ -156,6 +156,7 @@
 
     {{ include('/parts/picture-grid.html.twig', {
         title: 'Autres Clans',
+        readable_only: true,
         variant: 'emblem',
         items: all_clans|filter(other => other.id != clan.id), route: 'world_clan',
         na_image: NA_MON,

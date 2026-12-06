@@ -14,6 +14,7 @@ use App\Repository\ArchiveRepository;
 use App\Repository\SaisonRepository;
 use App\Service\HistoryRanker;
 use App\Service\LocationGrouper;
+use App\Service\Exploration;
 use App\Service\Visibility;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -133,7 +134,7 @@ class WorldController extends AbstractController
   /**
    * @Route("/world/location/{id}", name="world_location")
    */
-  public function showLocation(Lieu $location, LieuRepository $locationRepository, HistoryRanker $historyRanker, SaisonRepository $seasonRepository, Visibility $visibility): Response
+  public function showLocation(Lieu $location, LieuRepository $locationRepository, HistoryRanker $historyRanker, SaisonRepository $seasonRepository, Visibility $visibility, Exploration $exploration): Response
   {
     if ($response = $this->accessGuard($visibility, $location, 'location', 'world')) {
       return $response;
@@ -141,7 +142,7 @@ class WorldController extends AbstractController
 
     $locations = $locationRepository->findAllSorted();
     $children = array_values(array_filter($location->getChildren()->toArray(), fn (Lieu $child) => $visibility->isReadable($child)));
-    $ancestors = array_reverse(array_values(array_filter($location->getAncestors(), fn (Lieu $ancestor) => $visibility->isReadable($ancestor))));
+    $ancestors = array_values(array_filter($exploration->ancestors($location), fn (Lieu $ancestor) => $visibility->isReadable($ancestor)));
     $otherLocations = array_values(array_filter(
       $locations,
       fn (Lieu $other) => $other->getId() !== $location->getId() && $other->getClan() === $location->getClan() && !in_array($other, $children, true) && $visibility->isReadable($other)
@@ -169,9 +170,9 @@ class WorldController extends AbstractController
   /**
    * @Route("/world/location/{id}/exploration", name="world_location_exploration")
    */
-  public function showLocationExploration(Lieu $location, Visibility $visibility): Response
+  public function showLocationExploration(Lieu $location, Visibility $visibility, Exploration $exploration): Response
   {
-    if (!$visibility->isReadable($location) || !$location->isExplorable()) {
+    if (!$visibility->isReadable($location) || !$exploration->isExplorable($location)) {
       throw $this->createNotFoundException();
     }
 

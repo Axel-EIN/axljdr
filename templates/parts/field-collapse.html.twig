@@ -1,0 +1,12 @@
+{% set open = field.vars.errors|length > 0 or field.vars.value is not empty %}
+{% set target = field.vars.id ~ '-collapse' %}
+{% set row = row|default({}) %}
+
+<a class="chevron-toggle d-inline-flex align-items-center" data-toggle="collapse" href="#{{ target }}" role="button" aria-expanded="{{ open ? 'true' : 'false' }}" aria-controls="{{ target }}">
+  {{ field.vars.label }}
+  <i class="fas fa-chevron-down ml-2" aria-hidden="true"></i>
+</a>
+
+<div id="{{ target }}" class="collapse{{ open ? ' show' }}">
+  {{ form_row(field, row|merge({label: false, attr: (row.attr|default({}))|merge({'aria-label': field.vars.label})})) }}
+</div>

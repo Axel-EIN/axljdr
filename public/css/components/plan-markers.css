@@ -7,9 +7,9 @@
   left: var(--x);
   display: inline-grid;
   place-items: center;
-  min-width: 2rem;
-  height: 2rem;
-  padding: 0 0.45rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
   border: 2px solid var(--color-paperlight);
   border-radius: 999px;
   background-color: var(--marker-color);
@@ -25,7 +25,7 @@
     0 2px 6px var(--color-black50);
   color: var(--color-white);
   font-family: 'Avenir';
-  font-size: var(--fontsize-small);
+  font-size: var(--fontsize-mini);
   line-height: 1;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -67,7 +67,7 @@
   left: var(--x);
   width: max-content;
   max-width: 18rem;
-  padding-bottom: 1.6rem;
+  padding-bottom: 1.2rem;
   transform-origin: var(--tip-anchor) 100%;
   translate: calc(-1 * var(--tip-anchor)) 0;
   scale: calc(1 / var(--viewer-zoom, 1));
@@ -81,7 +81,7 @@
   &.below {
     top: var(--y);
     bottom: auto;
-    padding-top: 1.6rem;
+    padding-top: 1.2rem;
     padding-bottom: 0;
     transform-origin: var(--tip-anchor) 0;
 
@@ -111,7 +111,7 @@
   &.left {
     right: calc(100% - var(--x));
     left: auto;
-    padding-right: 1.6rem;
+    padding-right: 1.2rem;
     transform-origin: 100% var(--tip-anchor);
 
     .plan-marker-tip-card::after {
@@ -123,7 +123,7 @@
   }
 
   &.right {
-    padding-left: 1.6rem;
+    padding-left: 1.2rem;
     transform-origin: 0 var(--tip-anchor);
 
     .plan-marker-tip-card::after {

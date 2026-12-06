@@ -43,7 +43,7 @@
                         </div>
 
                         <div class="family-header">
-                            <h3><span class="bold">{{ family.nom }}</span></h3>
+                            <h3 class="heading-amerigo text-uppercase mb-2">{{ family.nom }}</h3>
                             {% if family.bonusStatNom %}
                                 <span class="bold family-bonus">Trait bonus : {{ trait_label(family.bonusStatNom) }} +1</span>
                             {% endif %}
@@ -83,7 +83,7 @@
 
             {% if territory_placed %}
                 {{ include('parts/map.html.twig', {
-                    locations: clan.lieux.toArray, center: clan, zoom: clan.zoom, territories: true, labels: true, large_markers: true, emblem: clan.mon|default(NA_MON),
+                    locations: clan.lieux.toArray, center: clan, zoom: clan.zoom, territories: true, labels: true, large_markers: true, fog: false, emblem: clan.mon|default(NA_MON),
                     emblem_at: clan.emblemX is not null and clan.emblemY is not null ? {locX: clan.emblemX, locY: clan.emblemY} : null,
                 }, with_context = false) }}
             {% endif %}
@@ -97,13 +97,6 @@
     {% endif %}
 
     {% set clan_locations = clan.lieux.toArray|filter(l => element_listed(l)) %}
-    {% set fortified_types = ['Palais Fortifié', 'Forteresse', 'Palais'] %}
-    {% set urban_types = ['Cité', 'Ville', 'Village'] %}
-    {% set location_groups = [
-        {title: 'Forteresses & Palais', column: '', per_row: 6, items: clan_locations|filter(l => l.type in fortified_types)},
-        {title: 'Cités, Villes & Villages', column: 'col-lg-6', per_row: 3, items: clan_locations|filter(l => l.type in urban_types)},
-        {title: 'Autres', column: 'col-lg-6', per_row: 3, items: clan_locations|filter(l => l.type not in fortified_types|merge(urban_types))},
-    ] %}
 
     <div class="col-12">
         <div class="card card-body">
@@ -118,15 +111,18 @@
 
             {% if clan_locations is not empty %}
                 <div class="row">
-                    {% for group in location_groups|filter(group => group.items is not empty) %}
-                        <div class="col-12 {{ group.column }} mt-2 mb-4">
-                            <h3 class="heading-amerigo mb-3">{{ group.title }}</h3>
-                            {{ include('/parts/picture-grid.html.twig', {
-                                variant: 'icon',
-                                items: group.items, route: 'world_location', na_image: NA_LIEU_ICO,
-                                per_row: {desktop: group.per_row, tablet: 4, mobile: 2},
-                            }) }}
-                        </div>
+                    {% for group_title, group in constant('App\\Entity\\Lieu::CLAN_GROUPS') %}
+                        {% set group_locations = clan_locations|filter(l => l.clanGroup == group_title) %}
+                        {% if group_locations is not empty %}
+                            <div class="col-12 mt-2 mb-4">
+                                <h3 class="heading-amerigo mb-3"><i class="{{ group.icon }} mr-2" aria-hidden="true"></i>{{ group_title }}</h3>
+                                {{ include('/parts/picture-grid.html.twig', {
+                                    variant: 'icon',
+                                    items: group_locations, route: 'world_location', na_image: NA_LIEU_ICO,
+                                    per_row: {desktop: 6, tablet: 4, mobile: 2},
+                                }) }}
+                            </div>
+                        {% endif %}
                     {% endfor %}
                 </div>
             {% else %}
@@ -140,7 +136,7 @@
         {% set col_side, portraits_per_row = "col-12 col-lg-4", 2 %}
         <div class="col-12 col-lg-8">
             <div class="card card-body">
-                <h2 class="heading-cardtitle">Autres</h2>
+                <h2 class="heading-cardtitle">Lore</h2>
                 <hr>
                 {{ include('parts/description.html.twig', {text: clan.longDescription, variant: 'aerated p-4'}, with_context = false) }}
             </div>

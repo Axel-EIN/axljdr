@@ -114,6 +114,29 @@ mark {
   }
 }
 
+.text-table {
+  display: block;
+  overflow-x: auto;
+  margin: var(--spacer-semi) 0;
+  border-collapse: collapse;
+
+  .text-table-row {
+    display: table-row;
+
+    &.text-table-head {
+      font-weight: bold;
+      color: var(--color-strong);
+    }
+  }
+
+  .text-table-cell {
+    display: table-cell;
+    padding: 0.25rem var(--spacer-semi);
+    border-bottom: 1px solid var(--color-paperdeep);
+    text-align: left;
+  }
+}
+
 /* ----- DESCRIPTION ----- */
 
 .text-description {

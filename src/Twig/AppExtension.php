@@ -13,6 +13,7 @@ use App\Service\BannerQuotes;
 use App\Service\CurrentPlayer;
 use App\Service\ElementUrl;
 use App\Service\EntityRegistry;
+use App\Service\Exploration;
 use App\Service\ImageTone;
 use App\Service\ImageNormalizer;
 use App\Service\PartLinker;
@@ -36,8 +37,9 @@ class AppExtension extends AbstractExtension
     private $richText;
     private $partLinker;
     private $bannerQuotes;
+    private $exploration;
 
-    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, BannerQuotes $bannerQuotes)
+    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, BannerQuotes $bannerQuotes, Exploration $exploration)
     {
         $this->visibility = $visibility;
         $this->elementUrl = $elementUrl;
@@ -49,6 +51,7 @@ class AppExtension extends AbstractExtension
         $this->richText = $richText;
         $this->partLinker = $partLinker;
         $this->bannerQuotes = $bannerQuotes;
+        $this->exploration = $exploration;
     }
 
     public function getFilters()
@@ -74,6 +77,9 @@ class AppExtension extends AbstractExtension
             new TwigFunction('element_individual', [$this->visibility, 'isIndividuallyRevealed']),
             new TwigFunction('element_listed', [$this->visibility, 'isListed']),
             new TwigFunction('location_map_spot', [$this->visibility, 'mapSpot']),
+            new TwigFunction('exploration_levels', [$this->exploration, 'levels']),
+            new TwigFunction('exploration_explorable', [$this->exploration, 'isExplorable']),
+            new TwigFunction('exploration_trail', [$this->exploration, 'trail']),
             new TwigFunction('episode_visible', [$this, 'isEpisodeVisible']),
             new TwigFunction('element_fresh', [$this->visibility, 'isFresh']),
             new TwigFunction('element_sort', [$this->visibility, 'sortByAccess']),

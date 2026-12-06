@@ -15,7 +15,7 @@
       <div class="col-12">
         <p class="text-muted mb-2">Cliquez sur le plan pour placer le marqueur.</p>
         <div class="plan-stage picker" data-marker-picker>
-          <img class="plan-stage-picture" src="{{ asset((marker.plan == 'surroundings' ? location.surroundingsMap : location.planMap)|default(NA_MAP)) }}" alt="Plan de {{ location.nom }}" draggable="false" />
+          <img class="plan-stage-picture" src="{{ asset(location.mapOf(marker.plan)|default(NA_MAP)) }}" alt="Plan de {{ location.nom }}" draggable="false" />
           {{ include('parts/plan-marker.html.twig', {marker, variant: 'ghost', dot: true, hidden: marker.x is null}, with_context = false) }}
         </div>
       </div>

@@ -1,25 +1,16 @@
 {% set map_spot = location_map_spot(location) %}
-{% set world_overview = {image: 'assets/maps/map-rokugan-frontiers-mini.jpg', spot: map_spot ? {x: map_spot.locX, y: map_spot.locY} : null} %}
-{% set levels = [] %}
-{% set overview = world_overview %}
-{% for level in [
-  {key: 'surroundings', label: 'Alentours', image: location.surroundingsMap, available: location.hasSurroundings, fit: location.surroundingsFit, zoomable: location.surroundingsZoomable},
-  {key: 'exterior', label: 'Extérieur', image: location.exteriorMap, available: location.hasExterior, fit: location.exteriorFit, zoomable: location.exteriorZoomable},
-  {key: 'interior', label: 'Plan intérieur', image: location.planMap, available: location.hasInterior, fit: location.planFit, zoomable: location.planZoomable},
-]|filter(level => level.available) %}
-  {% set levels = levels|merge([level|merge({overview})]) %}
-  {% if level.image %}
-    {% set self_marker = location.selfMarkerOf(level.key) %}
-    {% set overview = {image: image_small(level.image), spot: self_marker ? {x: self_marker.x, y: self_marker.y} : null} %}
-  {% endif %}
-{% endfor %}
+{% set levels = exploration_levels(location) %}
+{% set trail = exploration_trail(location)|json_encode %}
+{% set overview = map_tab ? {image: 'assets/maps/map-rokugan-frontiers-mini.jpg', spot: map_spot ? {x: map_spot.locX, y: map_spot.locY} : null} : null %}
 
-{{ include('parts/exploration-switch.html.twig', {location, map_tab}, with_context = false) }}
+{{ include('parts/exploration-switch.html.twig', {location, levels, map_tab}, with_context = false) }}
 
 {% for level in levels %}
   {% set image = level.image|default(NA_MAP) %}
   {% set srcset = image_srcset(image) %}
-  <div class="exploration-level image" data-level="{{ level.key }}" data-label="{{ level.label }}" data-location="{{ location.id }}" data-name="{{ location.nom }}"{% if level.fit %} data-fit{% endif %}{% if not level.zoomable %} data-no-zoom{% endif %}>
+  <div class="exploration-level image" data-level="{{ level.key }}" data-label="{{ level.label }}" data-location="{{ location.id }}" data-name="{{ location.nom }}" data-source="{{ level.source }}" data-trail="{{ trail }}"
+    {%- if level.inherited %} data-focus-x="{{ level.spot.x }}" data-focus-y="{{ level.spot.y }}"{% endif %}
+    {%- if level.fit %} data-fit{% endif %}{% if not level.zoomable %} data-no-zoom{% endif %}>
     <div class="exploration-stage">
       <img class="exploration-picture" src="{{ asset(image) }}"
         {% if srcset %}srcset="{{ srcset }}" sizes="(max-width: 991.98px) 100vw, 1080px"{% endif %}
@@ -30,18 +21,19 @@
         <div class="mist-layer mid"></div>
         <div class="mist-layer near"></div>
       </div>
-      {% for marker in location.markersOf(level.key) %}
-        {{ include('parts/plan-marker.html.twig', {marker}, with_context = false) }}
+      {% for marker in level.markers %}
+        {{ include('parts/plan-marker.html.twig', {marker, scope: level.inherited ? location.id : null}, with_context = false) }}
       {% endfor %}
     </div>
 
-    {% if map_tab or not loop.first %}
+    {% if overview %}
       <button type="button" class="exploration-overview" data-exploration-up title="Remonter d'un niveau" aria-label="Remonter d'un niveau">
-        <img src="{{ asset(level.overview.image) }}" alt="" draggable="false" />
-        {% if level.overview.spot %}
-          <span class="exploration-overview-spot" style="--x: {{ level.overview.spot.x }}%; --y: {{ level.overview.spot.y }}%;"></span>
+        <img src="{{ asset(overview.image) }}" alt="" draggable="false" />
+        {% if overview.spot %}
+          <span class="exploration-overview-spot" style="--x: {{ overview.spot.x }}%; --y: {{ overview.spot.y }}%;"></span>
         {% endif %}
       </button>
     {% endif %}
   </div>
+  {% set overview = level.image ? {image: image_small(level.image), spot: level.spot} : null %}
 {% endfor %}

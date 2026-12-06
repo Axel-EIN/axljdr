@@ -580,21 +580,13 @@
       background-color: var(--tag-bottom);
       transform: translate(-50%, -50%) rotate(45deg);
     }
+  }
 
-    &.explore {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      pointer-events: auto;
-      transition: filter 0.15s ease, box-shadow 0.15s ease;
-
-      &:hover,
-      &:focus-visible {
-        filter: brightness(1.08);
-        box-shadow: 0 0 0 2px var(--tag-bottom), 0 4px 14px var(--color-black50);
-      }
-    }
+  .location-current-explore {
+    z-index: 7;
+    transform: translate(-50%, calc(-50% - var(--current-size) / 2 - 32px));
+    filter: drop-shadow(0 4px 10px var(--color-black50));
+    white-space: nowrap;
   }
 
   .other-location-marker {

@@ -45,7 +45,7 @@
     </div>
   </div>
 {% else %}
-  <span{% if id is defined %} id="{{ id }}"{% endif %} class="{{ classes }}"{% if style %} style="{{ style }}"{% endif %}{% if dot|default(false) %} data-marker-dot{% endif %}{% if hidden|default(false) %} hidden{% endif %}>
+  <span{% if id is defined %} id="{{ id }}"{% endif %} class="{{ classes }}"{% if style %} style="{{ style }}"{% endif %}{% if dot|default(false) %} data-marker-dot{% endif %}{% if field_x is defined %} data-field-x="{{ field_x }}" data-field-y="{{ field_y|default('') }}"{% endif %}{% if hidden|default(false) %} hidden{% endif %}>
     <span class="plan-marker-label">{{ marker.label|default('•') }}</span>
   </span>
 {% endif %}

@@ -20,13 +20,11 @@ class NewsFeed
     private $participationRepository;
     private $characterRepository;
     private $xpRanker;
-    private $currentChapter;
 
     public function __construct(
         EntityManagerInterface $entityManager,
         CurrentPlayer $currentPlayer,
         Visibility $visibility,
-        CurrentChapter $currentChapter,
         EpisodeRepository $episodeRepository,
         ParticipationRepository $participationRepository,
         PersonnageRepository $characterRepository,
@@ -35,7 +33,6 @@ class NewsFeed
         $this->entityManager = $entityManager;
         $this->currentPlayer = $currentPlayer;
         $this->visibility = $visibility;
-        $this->currentChapter = $currentChapter;
         $this->episodeRepository = $episodeRepository;
         $this->participationRepository = $participationRepository;
         $this->characterRepository = $characterRepository;
@@ -134,16 +131,11 @@ class NewsFeed
             $filter .= ' AND e.' . $field . (is_array($value) ? ' IN (:' . $field . ')' : ' = :' . $field);
         }
 
-        $recentIds = $this->currentChapter->lastEpisodeIds($key);
-        $recent = $recentIds === [] ? [] : ['recentIds' => $recentIds];
-
         $elements = array_merge(
             $this->latestPublished($class, 'e.access = :access' . $filter, ['access' => Access::PUBLIC] + $criteria, $limit),
-            $this->visibility->listedOnly($this->latestPublished(
-                $class,
-                'e.access <> :access AND (e.access = :locked OR e.publishedAt >= :freshSince' . ($recent ? ' OR e.id IN (:recentIds)' : '') . ')' . $filter,
-                ['access' => Access::PUBLIC, 'locked' => Access::LOCKED, 'freshSince' => $this->visibility->freshSince()] + $recent + $criteria
-            ), true)
+            $this->visibility->readableOnly(
+                $this->latestPublished($class, 'e.access <> :access' . $filter, ['access' => Access::PUBLIC] + $criteria)
+            )
         );
 
         return array_slice($this->newestFirst($elements), 0, $limit);
@@ -170,7 +162,7 @@ class NewsFeed
             $this->latest('character', $limit, ['estPj' => true]),
             fn ($character) => $this->visibility->isFresh($character)
         );
-        $others = $this->visibility->listedOnly(
+        $others = $this->visibility->readableOnly(
             $this->latestPublished(Personnage::class, 'e.estPj = :estPj', ['estPj' => false])
         );
 

@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use App\Validator\ImageFile;
 use Symfony\Component\Validator\Constraints\All;
 
@@ -58,6 +59,13 @@ class AdminLocationType extends AbstractType
         'label' => 'Plan des alentours',
         'constraints' => [new ImageFile()],
       ])
+      ->add('exteriorMap', FileType::class, [
+        'mapped' => false,
+        'data_class' => null,
+        'required' => false,
+        'label' => 'Plan extérieur',
+        'constraints' => [new ImageFile()],
+      ])
       ->add('parent', EntityType::class, [
         'class' => Lieu::class,
         'label' => 'Se trouve dans',
@@ -75,6 +83,10 @@ class AdminLocationType extends AbstractType
       ])
       ->add('surroundingsDesc', TextareaType::class, [
         'label' => 'Description des alentours',
+        'required' => false,
+      ])
+      ->add('exteriorDesc', TextareaType::class, [
+        'label' => "Description de l'extérieur",
         'required' => false,
       ])
       ->add('locX', MapCoordinateType::class, ['label' => 'Coord. % hori. carte'])
@@ -100,6 +112,20 @@ class AdminLocationType extends AbstractType
         'required' => false
       ])
     ;
+
+    foreach (['surroundings', 'exterior', 'plan'] as $plan) {
+      $builder
+        ->add($plan . 'Fit', ChoiceType::class, [
+          'label' => "Affichage à l'arrivée",
+          'choices' => ['Remplir le cadre' => false, 'Image entière' => true],
+          'expanded' => true,
+          'label_attr' => ['class' => 'radio-inline'],
+        ])
+        ->add($plan . 'Zoomable', CheckboxType::class, [
+          'label' => 'Zoom autorisé',
+          'required' => false,
+        ]);
+    }
 
     PublishableFields::add($builder);
   }

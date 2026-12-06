@@ -34,17 +34,16 @@
       <section>
 
         <h1 class="heading-elementdetail relative">
+          {% if is_gm() %}
+            {% set redirect, size, color, position = entity, 'btn-icon-medium', 'link-gm', 'heading-edit' %}
+            {{ include('/btns/btn-icon-edit.html.twig') }}
+          {% endif %}
           {% if category == 'characters' and entity == 'sheet' %}
             <span class="bold">Fiche de Jeu : {{ name }}</span>
           {% else %}
             <span class="bold">{{ name }}</span>
           {% endif %}
           {% if record is defined and element_fresh(record) %}{{ include('parts/badge-new.html.twig', {variant: 'inline'}) }}{% endif %}
-
-          {% if is_gm() %}
-            {% set redirect, size, color, position = entity, 'btn-icon-medium', 'link-gm', 'topright-corner-snap' %}
-            {{ include('/btns/btn-icon-edit.html.twig') }}
-          {% endif %}
         </h1>
         <hr class="hr-title">
         {% if subtitle|default(null) %}

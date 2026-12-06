@@ -63,22 +63,24 @@
             <h2 class="heading-cardtitle">Techniques</h2>
             <hr>
 
-            {% for i in 1..5 %}
-                {% if attribute(dojo, 'tech' ~ i ~ 'Nom') is not empty %}
-                    <div class="technique" id="technique-{{ i }}">
-                        <div class="tech-rank">
-                            <span class="bold">Rang</span><br/>
-                            <span class="number-skillrank-effect skill-rank-number">{{ i }}</span>
-                        </div>
-                        <div>
-                            <h3 class="label-amerigo">{{ attribute(dojo, 'tech' ~ i ~ 'Nom') }}</h3>
-                            <p class="text-justify text-regular">{{ attribute(dojo, 'tech' ~ i ~ 'Desc')|text }}</p>
-                        </div>
+            {% set ranks = (1..5)|filter(i => attribute(dojo, 'tech' ~ i ~ 'Nom') is not empty) %}
+
+            {% for i in ranks %}
+                {% if not loop.first %}<hr>{% endif %}
+                <div class="technique" id="technique-{{ i }}">
+                    <div class="tech-rank">
+                        <span class="bold">Rang</span><br/>
+                        <span class="number-skillrank-effect skill-rank-number">{{ i }}</span>
                     </div>
-                {% endif %}
+                    <div>
+                        <h3 class="label-amerigo">{{ attribute(dojo, 'tech' ~ i ~ 'Nom') }}</h3>
+                        <p class="text-justify text-regular">{{ attribute(dojo, 'tech' ~ i ~ 'Desc')|text }}</p>
+                    </div>
+                </div>
             {% endfor %}
 
             {% if dojo.techSpecialNom is not empty %}
+                {% if ranks is not empty %}<hr>{% endif %}
                 <div class="technique-special" id="technique-special">
                     <h3 class="label-amerigo">{{ dojo.techSpecialNom }}</h3>
                     <p>{{ dojo.techSpecialDesc|text }}</p>

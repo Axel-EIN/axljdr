@@ -41,6 +41,25 @@ class VisibilityTest extends TestCase
         }
     }
 
+    public function testGameMasterSeesUnseenOnlyWhatPlayersDoNotSee(): void
+    {
+        $visibility = $this->visibility(true);
+
+        $this->assertTrue($visibility->isUnseen($this->location(1, Access::SECRET)));
+        $this->assertTrue($visibility->isUnseen($this->location(2, Access::COMMON)));
+        $this->assertFalse($visibility->isUnseen($this->location(3, Access::LOCKED)));
+        $this->assertFalse($visibility->isUnseen($this->location(4, Access::PUBLIC)));
+    }
+
+    public function testGameMasterDoesNotSeeUnseenACommonRevealedByTheCurrentChapter(): void
+    {
+        $visibility = $this->visibility(true, [], true);
+
+        $this->assertFalse($visibility->isUnseen($this->location(1, Access::COMMON)));
+        $this->assertTrue($visibility->isUnseen($this->location(2, Access::COMMON)->setManualUnlock(true)));
+        $this->assertTrue($visibility->isUnseen($this->location(3, Access::SECRET)));
+    }
+
     public function testMapSpotIsTheLocationWhenItIsPlaced(): void
     {
         $location = $this->location(1, Access::SECRET)->setLocX('10')->setLocY('20');
@@ -66,7 +85,7 @@ class VisibilityTest extends TestCase
         $this->assertSame($region, $this->visibility(true)->mapSpot($location));
     }
 
-    private function visibility(bool $gameMaster, array $unlocks = []): Visibility
+    private function visibility(bool $gameMaster, array $unlocks = [], bool $revealed = false): Visibility
     {
         $player = $this->createMock(CurrentPlayer::class);
         $player->method('seesAll')->willReturn($gameMaster);
@@ -76,7 +95,7 @@ class VisibilityTest extends TestCase
         $repository->method('findUnlockedIds')->willReturn([]);
 
         $chapter = $this->createMock(CurrentChapter::class);
-        $chapter->method('isRevealed')->willReturn(false);
+        $chapter->method('isRevealed')->willReturn($revealed);
 
         return new Visibility($player, $repository, $chapter);
     }

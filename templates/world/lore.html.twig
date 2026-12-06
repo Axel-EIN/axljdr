@@ -33,6 +33,7 @@
 
   {{ include('/parts/picture-grid.html.twig', {
       title: 'Autres Lores',
+      readable_only: true,
       items: other_lores, route: 'world_lore',
       na_image: NA_LORE,
   }) }}

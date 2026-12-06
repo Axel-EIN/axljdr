@@ -1,3 +1,9 @@
+@property --heading-ink-shift {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
 /* ----- STYLE SHOGUN ----- */
 
 .heading-category, .heading-chapter {
@@ -41,6 +47,7 @@
     padding: 0;
     line-height: var(--leading-1);
     color: var(--color-stamp);
+    --heading-ink-shift: -0.085em;
 
     .small-word { font-size: 0.5em; }
 
@@ -66,6 +73,7 @@
         right: 100%;
         height: auto;
         margin-right: var(--spacer-semi);
+        translate: 0 var(--heading-ink-shift);
 
         @media (max-width: 1199.98px) {
             right: 0;

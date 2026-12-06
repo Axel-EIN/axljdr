@@ -7,14 +7,6 @@
 
 /* --- ALERTS --- */
 
-.alert-flash {
-    position: fixed;
-    z-index: 100;
-    top: 1rem;
-    left: 50%;
-    transform: translate(-50%, 0%);
-}
-
 .alert-persist {
     display: inline-block;
     font-size: var(--fontsize-base);

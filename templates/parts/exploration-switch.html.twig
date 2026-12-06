@@ -1,8 +1,9 @@
+{% set keys = levels|map(level => level.key) %}
 {% set tabs = [
   {key: 'map', label: 'Empire', icon: 'fa-solid fa-earth-asia', available: map_tab},
-  {key: 'surroundings', label: 'Alentours', icon: 'fa-solid fa-mountain-sun', available: location.hasSurroundings},
-  {key: 'exterior', label: 'Extérieur', icon: 'fa-solid fa-tree', available: location.hasExterior},
-  {key: 'interior', label: 'Plan intérieur', icon: 'fa-solid fa-house', available: location.hasInterior},
+  {key: 'surroundings', label: 'Alentours', icon: 'fa-solid fa-mountain-sun', available: 'surroundings' in keys},
+  {key: 'exterior', label: 'Extérieur', icon: 'fa-solid fa-tree', available: 'exterior' in keys},
+  {key: 'interior', label: 'Plan intérieur', icon: 'fa-solid fa-house', available: 'interior' in keys},
 ]|filter(tab => tab.available) %}
 
 {% if tabs|length > 1 %}

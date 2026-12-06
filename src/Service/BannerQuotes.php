@@ -57,7 +57,7 @@ class BannerQuotes
             }
         }
 
-        $author = trim($author);
+        $author = mb_strtoupper(trim($author));
 
         return ['lines' => $lines, 'author' => $author !== '' ? $author : null];
     }

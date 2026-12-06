@@ -306,6 +306,7 @@
 {{ include('/parts/picture-grid.html.twig', {
     variant: 'portrait',
     title: character.estPj ? 'Autres PJs' : 'Autres PNJs',
+    readable_only: true,
     items: other_characters, route: 'characters_profile', hide_dead: true,
     limit: 12,
     wrapper: 'col-12 col-lg-4 order-4',

@@ -42,6 +42,7 @@
     const rootLevels = Array.from(frame.querySelectorAll(':scope > .exploration-level'));
     const viewers = new Map();
     const markerLevels = new Map();
+    const overviews = new Map();
     const loaded = {};
 
     let path = rootLevels.slice();
@@ -77,6 +78,13 @@
       if (!isImage(level) || viewers.has(level)) return;
       viewers.set(level, imageViewer(level));
       const thumbnail = level.querySelector('.exploration-overview img');
+      const spot = level.querySelector('.exploration-overview-spot');
+      if (thumbnail) {
+        overviews.set(level, {
+          src: thumbnail.getAttribute('src'),
+          spot: spot ? { x: spot.style.getPropertyValue('--x'), y: spot.style.getPropertyValue('--y') } : null,
+        });
+      }
       if (thumbnail && !thumbnail.complete) {
         thumbnail.addEventListener('load', function () {
           if (current() === level) syncOptions();
@@ -305,11 +313,20 @@
         render();
       }
 
+      function center() {
+        if (!('focusX' in level.dataset) || !picture.naturalWidth) return;
+        x = level.clientWidth / 2 - stage.offsetLeft - stage.offsetWidth * zoom * parseFloat(level.dataset.focusX) / 100;
+        y = level.clientHeight / 2 - stage.offsetTop - stage.offsetHeight * zoom * parseFloat(level.dataset.focusY) / 100;
+      }
+
       function reset() {
         zoom = steps[0];
         x = 0;
         y = 0;
-        refresh();
+        fit();
+        center();
+        clamp();
+        render();
       }
 
       function localPoint(clientX, clientY) {
@@ -424,7 +441,7 @@
           if (image) {
             openMarkerImage(image, marker);
           } else if (destination) {
-            explore(destination.dataset.explore, destination.dataset.location, pointOf(marker));
+            explore(destination.dataset.explore, destination.dataset.location, pointOf(marker), marker);
           }
         });
 
@@ -446,7 +463,7 @@
         if (e.key === 'Escape') closeTips();
       });
 
-      if (!picture.complete || !picture.naturalWidth) picture.addEventListener('load', refresh, { once: true });
+      if (!picture.complete || !picture.naturalWidth) picture.addEventListener('load', reset, { once: true });
 
       return {
         step: step,
@@ -527,9 +544,20 @@
       return base.length === 1 && !isImage(base[0]) ? base[0] : null;
     }
 
+    function withoutMap(levels, before) {
+      if (!before || !before.dataset.source) return levels;
+      return levels.filter(function (level) {
+        return level.dataset.source !== before.dataset.source;
+      });
+    }
+
+    function levelsOf(location, before) {
+      return withoutMap(loaded[location], before);
+    }
+
     function levelOf(here, key) {
       if (key === 'map') return mapOf(here.base);
-      return loaded[here.location].find(function (level) { return level.dataset.level === key; }) || null;
+      return levelsOf(here.location, here.base[here.base.length - 1]).find(function (level) { return level.dataset.level === key; }) || null;
     }
 
     function deeperOf(level) {
@@ -542,7 +570,7 @@
       const here = scope();
       const target = here ? levelOf(here, key) : null;
       if (busy || !target || target === current()) return;
-      const levels = here.base.concat(loaded[here.location]);
+      const levels = here.base.concat(levelsOf(here.location, here.base[here.base.length - 1]));
       const next = levels.lastIndexOf(target);
       if (path[next] === target) {
         navigate(next, origin);
@@ -597,30 +625,54 @@
       trail.innerHTML = '';
       if (trail.hidden) return;
       const home = root.dataset.mapUrl;
-      if (home) addLink('Empire', expanded() ? home + (home.includes('?') ? '&' : '?') + FULLSCREEN_PARAM + '=1' : home);
-      let location = null;
-      path.slice(0, index + 1).forEach(function (step, position) {
-        const here = position === index;
-        if (!isImage(step)) {
-          const label = home ? root.dataset.name : step.dataset.label;
-          if (home) location = root.dataset.location;
-          if (here) {
-            addCurrent(label);
-          } else {
-            addCrumb(label, position);
-          }
-          return;
-        }
-        if (step.dataset.location !== location) {
-          location = step.dataset.location;
-          addCrumb(step.dataset.name, Math.max(0, position - 1));
-        }
-        if (here) {
-          addCurrent(step.dataset.label);
+      if (home) {
+        addLink('Empire', expanded() ? home + (home.includes('?') ? '&' : '?') + FULLSCREEN_PARAM + '=1' : home);
+      } else if (!isImage(path[0])) {
+        addCrumb(path[0].dataset.label, 0);
+      }
+      if (!isImage(level)) {
+        addAncestors(root.dataset.trail);
+        addCurrent(root.dataset.name);
+        return;
+      }
+      const here = scope();
+      const entry = mapOf(here.base) ? 0 : here.base.length;
+      addAncestors(level.dataset.trail);
+      if (entry < index) {
+        addCrumb(level.dataset.name, entry);
+      } else {
+        addText(level.dataset.name);
+      }
+      if (level.dataset.level === 'marker') addCrumb(path[index - 1].dataset.label, index - 1);
+      addCurrent(level.dataset.label);
+    }
+
+    function lastPositionOf(location) {
+      for (let position = index - 1; position >= 0; position--) {
+        const step = path[position];
+        if ((isImage(step) ? step.dataset.location : root.dataset.location) === location) return position;
+      }
+      return -1;
+    }
+
+    function addAncestors(json) {
+      JSON.parse(json || '[]').forEach(function (ancestor) {
+        const position = lastPositionOf(String(ancestor.id));
+        if (position >= 0) {
+          addCrumb(ancestor.name, position);
+        } else if (ancestor.url) {
+          addLink(ancestor.name, ancestor.url);
         } else {
-          addCrumb(step.dataset.label, position);
+          addText(ancestor.name);
         }
       });
+    }
+
+    function addText(label) {
+      const text = document.createElement('span');
+      text.className = 'exploration-crumb plain';
+      text.textContent = label;
+      trail.appendChild(text);
     }
 
     function addCurrent(label) {
@@ -763,7 +815,7 @@
       press(-1, pointOf(null), climb, force);
     }
 
-    function explore(url, location, origin) {
+    function explore(url, location, origin, marker) {
       const here = current();
       if (isImage(here) && here.dataset.location === location) {
         const deeper = deeperOf(here);
@@ -772,7 +824,7 @@
       }
       if (loaded[location] instanceof Promise) return;
       if (loaded[location]) {
-        enter(loaded[location], origin);
+        enter(loaded[location], origin, marker);
         return;
       }
       loaded[location] = fetch(url)
@@ -793,7 +845,7 @@
             addSwitch(levelSwitch);
           }
           loaded[location] = levels;
-          enter(levels, origin);
+          enter(levels, origin, marker);
         })
         .catch(function () { delete loaded[location]; });
     }
@@ -808,6 +860,7 @@
       level.dataset.label = button.dataset.markerTitle;
       level.dataset.location = parent.dataset.location;
       level.dataset.name = parent.dataset.name;
+      level.dataset.trail = parent.dataset.trail || '';
       level.dataset.noZoom = '';
       level.setAttribute('inert', '');
       const stage = document.createElement('div');
@@ -841,12 +894,37 @@
     }
 
     function openMarkerImage(button, marker) {
-      enter([markerLevel(button, marker)], pointOf(marker));
+      enter([markerLevel(button, marker)], pointOf(marker), marker);
     }
 
-    function enter(levels, origin) {
+    function setOverview(level, from, marker) {
+      const overview = level.querySelector(':scope > .exploration-overview');
+      const original = overviews.get(level);
+      if (!overview || !original) return;
+      const picture = from && isImage(from) ? from.querySelector('.exploration-picture') : null;
+      const spot = picture ? (marker ? { x: marker.style.getPropertyValue('--x'), y: marker.style.getPropertyValue('--y') } : null) : original.spot;
+      overview.querySelector('img').src = picture ? picture.currentSrc || picture.src : original.src;
+      let dot = overview.querySelector('.exploration-overview-spot');
+      if (!spot) {
+        if (dot) dot.remove();
+        return;
+      }
+      if (!dot) {
+        dot = document.createElement('span');
+        dot.className = 'exploration-overview-spot';
+        overview.appendChild(dot);
+      }
+      dot.style.setProperty('--x', spot.x);
+      dot.style.setProperty('--y', spot.y);
+    }
+
+    function enter(levels, origin, marker) {
       if (busy) return;
-      path = path.slice(0, index + 1).concat(levels);
+      const from = current();
+      const entered = withoutMap(levels, from);
+      if (entered.length === 0) return;
+      setOverview(entered[0], from, marker);
+      path = path.slice(0, index + 1).concat(entered);
       navigate(index + 1, origin);
     }
 
@@ -886,10 +964,11 @@
       const button = e.target.closest('[data-explore]');
       if (button) {
         e.preventDefault();
-        const marker = button.closest('.plan-marker-tip')
-          ? frame.querySelector('[aria-controls="' + button.closest('.plan-marker-tip').id + '"]')
+        const tip = button.closest('.plan-marker-tip');
+        const marker = tip
+          ? frame.querySelector('[aria-controls="' + tip.id + '"]')
           : frame.querySelector('.other-location-marker[data-location="' + button.dataset.location + '"]');
-        explore(button.dataset.explore, button.dataset.location, pointOf(marker));
+        explore(button.dataset.explore, button.dataset.location, pointOf(marker), tip ? marker : null);
         return;
       }
       if (e.target.closest('[data-exploration-up]')) climb();

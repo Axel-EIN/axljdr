@@ -92,10 +92,10 @@ class NewsFeed
     {
         $characters = [];
 
-        foreach ($episode->getScenes() as $scene) {
+        foreach (array_reverse($episode->getScenes()->toArray()) as $scene) {
             foreach ($scene->getParticipations() as $participation) {
                 if (!$participation->getEstPj()) {
-                    $characters[$participation->getPersonnage()->getId()] = $participation->getPersonnage();
+                    $characters[$participation->getPersonnage()->getId()] ??= $participation->getPersonnage();
                 }
             }
         }

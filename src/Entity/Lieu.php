@@ -33,6 +33,18 @@ class Lieu
 
   public const CITY_TYPES = ['Cité', 'Ville'];
 
+  public const DEFAULT_TYPE_ICON = 'fa-solid fa-location-dot';
+
+  public const OTHER_CLAN_GROUP = 'Autres';
+
+  public const CLAN_GROUPS = [
+    'Cités, Villes & Villages' => ['icon' => self::TYPE_ICONS['Cité'], 'types' => ['Cité', 'Ville', 'Village']],
+    'Palais Fortifiés' => ['icon' => self::TYPE_ICONS['Palais Fortifié'], 'types' => ['Palais Fortifié']],
+    'Palais' => ['icon' => self::TYPE_ICONS['Palais'], 'types' => ['Palais']],
+    'Forteresses' => ['icon' => self::TYPE_ICONS['Forteresse'], 'types' => ['Forteresse']],
+    self::OTHER_CLAN_GROUP => ['icon' => self::DEFAULT_TYPE_ICON, 'types' => []],
+  ];
+
   public const LEVELS = [
     'Région' => 1,
     'Royaume Spirituel' => 1,
@@ -420,6 +432,17 @@ class Lieu
   public function isCity(): bool
   {
     return in_array($this->type, self::CITY_TYPES, true);
+  }
+
+  public function getClanGroup(): string
+  {
+    foreach (self::CLAN_GROUPS as $title => $group) {
+      if (in_array($this->type, $group['types'], true)) {
+        return $title;
+      }
+    }
+
+    return self::OTHER_CLAN_GROUP;
   }
 
   public function getPopulation(): ?int

@@ -59,12 +59,12 @@
           {% if character.icone is null and character.genre == 'F' %}{% set fallback = attribute(_context, 'NA_PERSO_PORTRAIT_F')|default(NA_PERSO_PORTRAIT) %}
           {% elseif character.icone is null and character.genre == 'M' %}{% set fallback = attribute(_context, 'NA_PERSO_PORTRAIT_M')|default(NA_PERSO_PORTRAIT) %}
           {% endif %}
-          <a class="chapter-portrait-link{% if in_episode %} animation-pop{% endif %}" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.prenom }}"{% if in_episode %} style="--i: {{ offset + loop.index }}; --stagger: 60ms;"{% endif %}>
+          <a class="chapter-portrait-link{% if in_episode %} animation-pop{% endif %}{{ is_gm() and element_unseen(character) ? ' access-hidden' }}" href="{{ path('characters_profile', {id: character.id}) }}" title="{{ character.prenom }}"{% if in_episode %} style="--i: {{ offset + loop.index }}; --stagger: 60ms;"{% endif %}>
             <img class="chapter-portrait"
                  src="{{ asset(character.icone|default(fallback)) }}" alt="Portrait de {{ character.prenom }}" />
             {% set state = element_state(character) %}
             {% if is_gm() or (state == 'discovered' and character.manualUnlock) %}
-              {{ include('parts/badge-access.html.twig', {state: state, variant: is_gm() ? 'mini hover-only' : 'mini'}) }}
+              {{ include('parts/badge-access.html.twig', {state: state, variant: 'mini'}) }}
             {% endif %}
           </a>
         {% endfor %}

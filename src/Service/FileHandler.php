@@ -90,6 +90,15 @@ class FileHandler extends AbstractController
         return $folder . '/' . $newFilename;
     }
 
+    public function updatePdf($file, ?string $current, bool $remove, string $prefix, string $folder): ?string
+    {
+        if (empty($file) && !$remove) {
+            return $current;
+        }
+
+        return $this->handlePdf($file, $current, $prefix, $folder);
+    }
+
     private function checkFolder(string $folder): void
     {
         if (!preg_match('/^[a-zA-Z0-9\-]+$/', $folder)) {

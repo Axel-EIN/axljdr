@@ -54,7 +54,7 @@
 
       {% set state = element_state(item, reveal_hidden) %}
       {% set restricted = not element_readable(item) %}
-      {% set locked = not plain and not is_gm() and state == 'locked' %}
+      {% set locked = not plain and state == 'locked' %}
       {% set faded = element_unseen(item) and (is_gm() or not plain) %}
       {% set item_class = restricted ? 'locked' ~ (catalog ? ' catalog' : '') : (faded ? 'access-hidden ' : '') ~ (plain ? 'hover-zoom' : (locked ? 'locked ' : '') ~ (catalog ? 'catalog ' : '') ~ (locked ? '' : 'hover-zoom')) %}
       {% set name = item.nomComplet is defined ? item.nomComplet : (item.nom is defined ? item.nom : item.titre) %}

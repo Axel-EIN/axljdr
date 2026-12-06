@@ -112,7 +112,10 @@ class AdminMarkerController extends AbstractController
 
   private function backToLocation(Request $request, PlanMarker $marker): Response
   {
-    $section = $marker->getPlan() === PlanMarker::SURROUNDINGS ? 'location-surroundings-collapse' : 'location-plan-collapse';
+    $section = [
+      PlanMarker::SURROUNDINGS => 'location-surroundings-collapse',
+      PlanMarker::EXTERIOR => 'location-exterior-collapse',
+    ][$marker->getPlan()] ?? 'location-plan-collapse';
 
     return $this->redirectToRoute('admin_location_edit', ['id' => $marker->getLocation()->getId(), 'redirect' => $request->query->get('redirect'), '_fragment' => $section]);
   }

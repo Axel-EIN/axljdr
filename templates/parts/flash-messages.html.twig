@@ -1,35 +1,26 @@
-<div class="alert-flash">
+{% set flash_types = {
+    success: {title: 'Succès !', icon: 'fa-check', role: 'status'},
+    warning: {title: 'Attention !', icon: 'fa-exclamation', role: 'alert'},
+    danger: {title: 'Attention !', icon: 'fa-xmark', role: 'alert'},
+} %}
+{% set flashes = app.flashes(flash_types|keys) %}
+{% set index = 0 %}
 
-{% for message in app.flashes('success') %}
-    <div class="alert alert-success alert-dismissible fade show mx-auto mb-3" role="alert">
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            <span class="sr-only">Fermer</span>
-        </button>
-        <span class="bold">Succès !</span>
-        {{ message }}
-    </div>
-{% endfor %}
-
-{% for message in app.flashes('warning') %}
-    <div class="alert alert-warning alert-dismissible fade show mx-auto mb-3" role="alert">
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            <span class="sr-only">Fermer</span>
-        </button>
-        <span class="bold">Attention !</span>
-        {{ message }}
-    </div>
-{% endfor %}
-
-{% for message in app.flashes('danger') %}
-    <div class="alert alert-danger alert-dismissible fade show mx-auto mb-3" role="alert">
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            <span class="sr-only">Fermer</span>
-        </button>
-        <span class="bold">Attention !</span>
-        {{ message }}
-    </div>
-{% endfor %}
+<div class="flash-stack">
+    {% for type, messages in flashes %}
+        {% for message in messages %}
+            <div class="flash {{ type }}" role="{{ flash_types[type].role }}" style="--i: {{ index }}" data-flash>
+                <span class="flash-seal"><i class="fa-solid {{ flash_types[type].icon }}" aria-hidden="true"></i></span>
+                <span class="flash-text">
+                    <span class="flash-title">{{ flash_types[type].title }}</span>
+                    <span class="flash-message">{{ message }}</span>
+                </span>
+                <button type="button" class="flash-close" aria-label="Fermer" data-flash-close>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+                <span class="flash-timer" data-flash-timer></span>
+            </div>
+            {% set index = index + 1 %}
+        {% endfor %}
+    {% endfor %}
 </div>

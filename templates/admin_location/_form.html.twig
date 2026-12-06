@@ -88,8 +88,20 @@
           {{ include('admin_location/_plan.html.twig', {
               location: location|default(null), plan: 'surroundings', prefix: 'surroundings',
               image_field: form.surroundingsMap, image: location.surroundingsMap|default(null), image_label: 'Plan des alentours',
-              desc_field: form.surroundingsDesc, markers_title: 'Marqueurs sur les Alentours',
+              desc_field: form.surroundingsDesc, fit_field: form.surroundingsFit, zoom_field: form.surroundingsZoomable, markers_title: 'Marqueurs sur les Alentours',
               marker_form: marker_forms.new.surroundings|default(null), edit_forms: marker_forms.edit|default({}), text_area, confirm_text: plan_confirm }, with_context = false) }}
+        {% endblock %}
+      {% endembed %}
+
+      {% embed 'parts/form-collapse.html.twig' with {
+          id: 'location-exterior-collapse', title: 'Extérieur',
+          open: submitted or location.exteriorMap|default(null) is not empty or location.exteriorDesc|default(null) is not empty } %}
+        {% block content %}
+          {{ include('admin_location/_plan.html.twig', {
+              location: location|default(null), plan: 'exterior', prefix: 'exterior',
+              image_field: form.exteriorMap, image: location.exteriorMap|default(null), image_label: 'Plan extérieur',
+              desc_field: form.exteriorDesc, fit_field: form.exteriorFit, zoom_field: form.exteriorZoomable, markers_title: "Marqueurs sur l'Extérieur",
+              marker_form: marker_forms.new.exterior|default(null), edit_forms: marker_forms.edit|default({}), text_area, confirm_text: plan_confirm }, with_context = false) }}
         {% endblock %}
       {% endembed %}
 
@@ -100,7 +112,7 @@
           {{ include('admin_location/_plan.html.twig', {
               location: location|default(null), plan: 'interior', prefix: 'plan',
               image_field: form.planMap, image: location.planMap|default(null), image_label: 'Plan intérieur',
-              desc_field: form.planDesc, markers_title: 'Marqueurs sur le Plan',
+              desc_field: form.planDesc, fit_field: form.planFit, zoom_field: form.planZoomable, markers_title: 'Marqueurs sur le Plan',
               marker_form: marker_forms.new.interior|default(null), edit_forms: marker_forms.edit|default({}), text_area, confirm_text: plan_confirm }, with_context = false) }}
         {% endblock %}
       {% endembed %}

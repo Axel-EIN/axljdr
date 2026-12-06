@@ -107,7 +107,10 @@ class Visibility
 
     public function isUnseen($element): bool
     {
-        return in_array($this->state($element), self::UNSEEN, true);
+        $state = $this->state($element);
+
+        return in_array($state, self::UNSEEN, true)
+            && !($state === self::COMMON && $this->isShared($element));
     }
 
     public function isReadable($element): bool

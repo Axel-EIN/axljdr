@@ -19,6 +19,7 @@
 {% set labels_on = labels or labels_on|default(false) %}
 {% set large_markers = large_markers|default(false) %}
 {% set hide_minimap = hide_minimap|default(false) %}
+{% set fog = fog ?? true %}
 {% set emblem = emblem|default(null) %}
 {% set emblem_at = emblem_at|default(center) %}
 {% set main_character = navigating_character() %}
@@ -189,7 +190,7 @@
          data-clean-hd="{{ asset('assets/maps/map-rokugan-clean-zoomed.jpg') }}"
          data-frontier-hd="{{ asset('assets/maps/map-rokugan-frontiers-zoomed.jpg') }}" />
 
-    <canvas class="map-fog" aria-hidden="true"></canvas>
+    {% if fog %}<canvas class="map-fog" aria-hidden="true"></canvas>{% endif %}
 
     {% if worldmap %}
       <svg class="map-route-line" aria-hidden="true"><line /></svg>

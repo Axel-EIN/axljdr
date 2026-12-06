@@ -286,6 +286,10 @@
     });
   }
 
+  function homeScale() {
+    return world ? FOCUS_SCALE : parseFloat(frame.dataset.zoom) || FOCUS_SCALE;
+  }
+
   function init() {
     mapW = mapImage.naturalWidth / NORMAL_IMAGE_SCALE;
     mapH = mapImage.naturalHeight / NORMAL_IMAGE_SCALE;
@@ -293,16 +297,12 @@
     mapImage.style.width = mapW + 'px';
     mapImage.style.height = mapH + 'px';
 
-    if (world) {
-      if (isNaN(locX) || isNaN(locY)) {
-        scale = minScale();
-        x = -mapW * scale / 2;
-        y = -mapH * scale / 2;
-      } else {
-        centerOn(locX, locY, FOCUS_SCALE);
-      }
+    if (world && (isNaN(locX) || isNaN(locY))) {
+      scale = minScale();
+      x = -mapW * scale / 2;
+      y = -mapH * scale / 2;
     } else {
-      centerOn(locX, locY, parseFloat(frame.dataset.zoom) || FOCUS_SCALE);
+      centerOn(locX, locY, homeScale());
     }
 
     const fog = map.querySelector('.map-fog');
@@ -469,7 +469,7 @@
     if (!ready) return;
     const marker = e.detail.location ? map.querySelector('.other-location-marker[data-location="' + e.detail.location + '"]') : null;
     stopTween();
-    centerOn(marker ? parseFloat(marker.style.left) : locX, marker ? parseFloat(marker.style.top) : locY, MAX_SCALE);
+    centerOn(marker ? parseFloat(marker.style.left) : locX, marker ? parseFloat(marker.style.top) : locY, homeScale());
     render();
   });
 

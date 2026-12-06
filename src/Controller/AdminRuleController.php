@@ -103,7 +103,7 @@ class AdminRuleController extends AbstractController
      * @Route("/admin/rule/{id}/edit", name="admin_rule_edit")
      * @IsGranted("ROLE_GM")
      */
-    public function editRule(Request $request, Rule $rule, FileHandler $fileHandler, RuleRepository $ruleRepository, Orderer $orderer, Unlocker $unlocker): Response
+    public function editRule(Request $request, Rule $rule, FileHandler $fileHandler, EntityManagerInterface $em, RuleRepository $ruleRepository, Orderer $orderer, Unlocker $unlocker): Response
     {
         $previousNumber = $rule->getNumero();
         $previousSiblingsId = $rule->getBase();
@@ -123,11 +123,13 @@ class AdminRuleController extends AbstractController
                 $rule->setImage(null);
             }
 
-            $newPdf = $form->get('pdf')->getData();
-            if (!empty($newPdf)) {
-                $prefix = 'rule-' . $rule->getNom() . '-pdf';
-                $rule->setPdf($fileHandler->handlePdf($newPdf, $rule->getPdf(), $prefix, 'rules'));
-            }
+            $rule->setPdf($fileHandler->updatePdf(
+                $form->get('pdf')->getData(),
+                $rule->getPdf(),
+                $request->request->get('remove_pdf') === '1',
+                'rule-' . $rule->getNom() . '-pdf',
+                'rules'
+            ));
 
             if ($previousNumber != $rule->getNumero() || $previousSiblingsId != $rule->getBase())
             {
@@ -138,7 +140,7 @@ class AdminRuleController extends AbstractController
 
             $unlocker->sync($rule, $form->get('unlockedBy')->getData());
 
-            $this->getDoctrine()->getManager()->flush();
+            $em->flush();
             $this->addFlash('success', 'La Règle a bien été modifiée');
 
             if (!empty($request->query->get('redirect')) && $request->query->get('redirect') == 'rule')

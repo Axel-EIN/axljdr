@@ -16,6 +16,7 @@
   const TIP_TEXT_MIN = 48;
   const TIP_IMAGE_MIN = 60;
   const TIP_IMAGE_PENALTY = 20000;
+  const PEEK_DELAY = 200;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   document.querySelectorAll('[data-exploration]').forEach(setup);
@@ -95,7 +96,7 @@
     function imageViewer(level) {
       const steps = 'noZoom' in level.dataset ? ZOOM_LEVELS.slice(0, 1) : ZOOM_LEVELS;
       const diveZoom = Math.min(IMAGE_DIVE_ZOOM, steps[steps.length - 1]);
-      const cover = !('fit' in level.dataset);
+      const filled = !('fit' in level.dataset);
       const stage = level.querySelector('.exploration-stage');
       const picture = level.querySelector('.exploration-picture');
       let x = 0, y = 0, zoom = 1;
@@ -114,6 +115,7 @@
       function fit() {
         if (!picture.naturalWidth) return;
         const ratio = picture.naturalWidth / picture.naturalHeight;
+        const cover = filled && (world || expanded());
         const width = (cover ? Math.max : Math.min)(level.clientWidth, level.clientHeight * ratio);
         const height = width / ratio;
         stage.style.width = width + 'px';
@@ -423,17 +425,50 @@
         step(e.deltaY < 0 ? 1 : -1, point.x, point.y);
       }, { passive: false });
 
+      let peekTimer = null;
+
       function closeTips(except) {
+        clearTimeout(peekTimer);
         level.querySelectorAll('.plan-marker[aria-expanded="true"]').forEach(function (marker) {
           if (marker === except) return;
           marker.setAttribute('aria-expanded', 'false');
+          delete marker.dataset.peek;
           document.getElementById(marker.getAttribute('aria-controls')).hidden = true;
         });
         syncCurrent();
       }
 
+      function openTip(marker, tip) {
+        closeTips(marker);
+        tip.hidden = false;
+        marker.setAttribute('aria-expanded', 'true');
+        placeTip(marker, tip);
+        syncCurrent();
+      }
+
       level.querySelectorAll('.plan-marker[aria-controls]').forEach(function (marker) {
         const tip = document.getElementById(marker.getAttribute('aria-controls'));
+
+        function peek(e) {
+          if (e.pointerType !== 'mouse' || drag) return;
+          clearTimeout(peekTimer);
+          if (!tip.hidden) return;
+          openTip(marker, tip);
+          marker.dataset.peek = '';
+        }
+
+        function unpeek(e) {
+          if (e.pointerType !== 'mouse' || marker.dataset.peek === undefined) return;
+          clearTimeout(peekTimer);
+          peekTimer = setTimeout(function () { closeTips(); }, PEEK_DELAY);
+        }
+
+        marker.addEventListener('pointerenter', peek);
+        marker.addEventListener('pointerleave', unpeek);
+        tip.addEventListener('pointerenter', function (e) {
+          if (e.pointerType === 'mouse') clearTimeout(peekTimer);
+        });
+        tip.addEventListener('pointerleave', unpeek);
         marker.addEventListener('dblclick', function (e) {
           e.stopPropagation();
           const image = tip.querySelector('[data-marker-image]');
@@ -447,12 +482,14 @@
 
         marker.addEventListener('click', function (e) {
           e.stopPropagation();
-          const open = tip.hidden;
-          closeTips(marker);
-          tip.hidden = !open;
-          marker.setAttribute('aria-expanded', open);
-          if (open) placeTip(marker, tip);
-          syncCurrent();
+          if (marker.dataset.peek !== undefined) {
+            clearTimeout(peekTimer);
+            delete marker.dataset.peek;
+          } else if (tip.hidden) {
+            openTip(marker, tip);
+          } else {
+            closeTips();
+          }
         });
       });
 

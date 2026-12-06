@@ -324,7 +324,7 @@ html:has(.exploration.pseudo) { overflow: hidden; }
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    max-width: calc(100% - 2 * var(--exploration-gap));
+    max-width: calc(100% - 3 * var(--exploration-gap) - var(--control-width));
     padding: 0.4rem 0.9rem;
     border: 1px solid rgb(from var(--color-earthlight) r g b / 70%);
     border-radius: 0.5rem;
@@ -341,16 +341,28 @@ html:has(.exploration.pseudo) { overflow: hidden; }
       padding: 0;
       border: 0;
       background: none;
-      color: var(--color-white50);
+      color: var(--color-white70);
       text-decoration: none;
       cursor: pointer;
 
       &:hover { color: var(--color-white); }
 
-      & + .exploration-crumb::before {
+      &:focus-visible {
+        color: var(--color-white);
+        outline: 2px solid var(--color-white);
+        outline-offset: 2px;
+      }
+
+      &:not(:last-child)::after {
         content: "›";
         margin: 0 0.5rem;
-        color: var(--color-white50);
+        color: var(--color-white70);
+      }
+
+      &.plain {
+        cursor: default;
+
+        &:hover { color: var(--color-white70); }
       }
 
       &.current {

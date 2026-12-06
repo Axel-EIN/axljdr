@@ -2,7 +2,8 @@
 {% set reveal_hidden = reveal_hidden|default(reveal_session) %}
 {% set hide_dead = hide_dead|default(false) %}
 {% set hide_missing = hide_missing|default(false) %}
-{% set items = (items ?? null) is null ? null : items|filter(item => element_listed(item, reveal_hidden) and not (hide_dead and item.dead) and not (hide_missing and item.missing)) %}
+{% set readable_only = readable_only|default(false) %}
+{% set items = (items ?? null) is null ? null : items|filter(item => element_listed(item, reveal_hidden) and (not readable_only or element_readable(item)) and not (hide_dead and item.dead) and not (hide_missing and item.missing)) %}
 
 {% if items is not null and (items is not empty or empty_message is defined) %}
 

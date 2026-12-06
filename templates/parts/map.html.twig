@@ -265,7 +265,11 @@
     {% if current %}
       <img class="absolute location-current-icon{% if explorable %} explorable{% endif %}" style="left:{{current.locX}}%; top:{{current.locY}}%" src="{{ asset(current.icone|default(NA_LIEU_ICO)) }}" alt="Icone de {{current.nom}}"{% if explorable %} title="Double-cliquer pour explorer"{% endif %} />
 
-      {% if not minimap %}
+      {% if explorable %}
+        <button type="button" class="absolute location-current-label explore" style="left:{{current.locX}}%; top:{{current.locY}}%" data-exploration-dive>
+          <i class="fa-solid fa-compass" aria-hidden="true"></i> Explorer
+        </button>
+      {% elseif not minimap %}
         <div class="absolute location-current-label" style="left:{{current.locX}}%; top:{{current.locY}}%">Lieu actuel</div>
       {% endif %}
 

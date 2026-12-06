@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="{{ asset('css/components/plan-markers.css') }}" />
 <div class="col-12">
     {{ form_start(form) }}
         <div class="row form-wrapper">
@@ -27,39 +28,54 @@
                     label: 'Image (1280×720 16:9 recommandé)', width: 1280, height: 720 }) }}
             </div>
 
-            <div class="col-12 mt-5">
+            {% set submitted = form.vars.submitted %}
 
-                {% set filled_options = type == 'edit'
-                    and (clan.longDescription is not empty or clan.territoireDesc is not empty or clan.locX is not empty) %}
-
-                <a class="w-100" data-toggle="collapse" href="#clan-options-collapse" role="button"
-                    aria-expanded="{{ filled_options ? 'true' : 'false' }}"
-                    aria-controls="clan-options-collapse">
-                    <h2 class="heading-cardtitle">Plus d'options ...</h2>
-                </a>
-                <hr>
-
-                <div id="clan-options-collapse" class="collapse{{ filled_options ? ' show' }}">
-
-
-                    <div class="col-12">{{ form_row(form.territoireDesc,{ 'attr': {'rows': '7'} }) }}</div>
-
-                    <div class="col-12">
-                        <div class="row">
-                            <div class="col-4">{{ form_row(form.locX) }}</div>
-                            <div class="col-4">{{ form_row(form.locY) }}</div>
-                            <div class="col-4">{{ form_row(form.zoom) }}</div>
-                            <div class="col-4">{{ form_row(form.emblemX) }}</div>
-                            <div class="col-4">{{ form_row(form.emblemY) }}</div>
+            {% embed 'parts/form-collapse.html.twig' with {
+                id: 'clan-territory-collapse', title: 'Territoires',
+                open: submitted or clan.locX|default(null) is not null or clan.emblemX|default(null) is not null or clan.territoireDesc|default(null) is not empty } %}
+                {% block content %}
+                    <div class="col-4">
+                        <div class="mb-2">
+                            <p class="text-muted mb-1">Choisissez le repère, puis cliquez sur la carte.</p>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input id="clan-picker-center" class="custom-control-input" type="radio" name="clan-picker" data-picker-dot="clan-center-dot" checked>
+                                <label class="custom-control-label" for="clan-picker-center">Centre de la carte</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input id="clan-picker-emblem" class="custom-control-input" type="radio" name="clan-picker" data-picker-dot="clan-emblem-dot">
+                                <label class="custom-control-label" for="clan-picker-emblem">Mon</label>
+                            </div>
+                        </div>
+                        <div class="plan-stage picker" data-marker-picker>
+                            <img class="plan-stage-picture" src="{{ asset('assets/maps/map-rokugan-frontiers.jpg') }}" alt="Carte de Rokugan" draggable="false" />
+                            {{ include('parts/plan-marker.html.twig', {marker: {x: clan.locX|default(null), y: clan.locY|default(null)}, variant: 'ghost', id: 'clan-center-dot', dot: true, field_x: 'locX', field_y: 'locY', hidden: clan.locX|default(null) is null}, with_context = false) }}
+                            {{ include('parts/plan-marker.html.twig', {marker: {x: clan.emblemX|default(null), y: clan.emblemY|default(null), color: 'gold', label: 'M'}, variant: 'ghost', id: 'clan-emblem-dot', dot: true, field_x: 'emblemX', field_y: 'emblemY', hidden: clan.emblemX|default(null) is null}, with_context = false) }}
                         </div>
                     </div>
 
+                    <div class="col-8 form-fill">
+                        <div class="row">
+                            <div class="col">{{ form_row(form.locX) }}</div>
+                            <div class="col">{{ form_row(form.locY) }}</div>
+                            <div class="col">{{ form_row(form.zoom) }}</div>
+                            <div class="col">{{ form_row(form.emblemX) }}</div>
+                            <div class="col">{{ form_row(form.emblemY) }}</div>
+                        </div>
+                        <div class="form-fill-grow">{{ form_row(form.territoireDesc, {attr: {rows: '7'}}) }}</div>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'parts/form-collapse.html.twig' with {
+                id: 'clan-video-collapse', title: 'Vidéo',
+                open: submitted or clan.video|default(null) is not empty } %}
+                {% block content %}
                     <div class="col-12 mt-3 mb-5">
                         {{ form_label(form.video) }}
                         <label id="video-preview-label" for="admin_clan_video" class="preview-label hover-slight-fade hover-pointer hover-icon-visible">
                             <span class="btn-icon-medium topright-corner-inside-more"><i class="fas fa-edit semi-visible text-white"></i></span>
                             <video id="video" class="img-fluid" muted
-                                {% if clan.video is defined and clan.video is empty %}
+                                {% if clan.video|default(null) is empty %}
                                     poster="{{ asset(NA_CLAN) }}"
                                 {% else %}
                                     controls src="{{ asset(clan.video|default('')) }}"
@@ -68,18 +84,22 @@
                             <span id="video-filename" class="filename"></span>
                         </label>
                         <div class="browser">
-                            {{form_widget(form.video, {'attr': {'class': 'input-video'}}) }}
-                        </div> 
+                            {{ form_widget(form.video, {'attr': {'class': 'input-video'}}) }}
+                        </div>
                     </div>
+                {% endblock %}
+            {% endembed %}
 
-                    <div class="col-12">{{ form_row(form.longDescription,{ 'attr': {'rows': '20'} }) }}</div>
-                    
-                </div>
-                
-            </div>
-            
+            {% embed 'parts/form-collapse.html.twig' with {
+                id: 'clan-lore-collapse', title: 'Lore',
+                open: submitted or clan.longDescription|default(null) is not empty } %}
+                {% block content %}
+                    <div class="col-12">{{ form_row(form.longDescription, {attr: {rows: '20'}}) }}</div>
+                {% endblock %}
+            {% endembed %}
 
             {{ include('/btns/btn-form.html.twig') }}
         </div>
     {{ form_end(form) }}
 </div>
+<script src="{{ asset('scripts/marker-picker.js') }}"></script>

@@ -28,8 +28,20 @@ class ClasseRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function countClasses() {
+    public function findCitations(): array
+    {
         return $this->createQueryBuilder('c')
+            ->select('c.nom', 'c.citation')
+            ->where('c.citation IS NOT NULL')
+            ->andWhere("c.citation <> ''")
+            ->orderBy('c.id')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    public function countClasses(): int
+    {
+        return (int) $this->createQueryBuilder('c')
             ->select('count(c.id)')
             ->getQuery()
             ->getSingleScalarResult();

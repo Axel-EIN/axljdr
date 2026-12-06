@@ -34,6 +34,7 @@
     {{ include('/parts/picture-grid.html.twig', {
         variant: 'rule',
         title: 'Autres Règles ' ~ (rule.base ? 'de Base' : 'Annexes'),
+        readable_only: true,
         items: other_rules, route: 'rules_rule',
         na_image: NA_RULE,
     }) }}

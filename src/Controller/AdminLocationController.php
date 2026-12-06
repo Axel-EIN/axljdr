@@ -61,6 +61,8 @@ class AdminLocationController extends AbstractController
         'parent.nom:Dans',
         'surroundingsMap:Alentours:bool',
         'surroundingsDesc:AlentoursText:bool',
+        'exteriorMap:Extérieur:bool',
+        'exteriorDesc:ExtérieurText:bool',
         'access:Accès:access',
         'publishedAt:Publié le:date',
       ],
@@ -96,6 +98,12 @@ class AdminLocationController extends AbstractController
       if (!empty($newSurroundings)) {
         $prefix = 'lieu-' . $location->getNom() . '-alentours';
         $location->setSurroundingsMap($fileHandler->handle($newSurroundings, null, $prefix, 'lieux', 'map1920'));
+      }
+
+      $newExterior = $form->get('exteriorMap')->getData();
+      if (!empty($newExterior)) {
+        $prefix = 'lieu-' . $location->getNom() . '-exterieur';
+        $location->setExteriorMap($fileHandler->handle($newExterior, null, $prefix, 'lieux', 'map1920'));
       }
 
       $newIcon = $form->get('icone')->getData();
@@ -177,6 +185,16 @@ class AdminLocationController extends AbstractController
         $location->setSurroundingsMap(null);
       }
 
+      $newExterior = $form->get('exteriorMap')->getData();
+      if (!empty($newExterior)) {
+        $prefix = 'lieu-' . $location->getNom() . '-exterieur';
+        $location->setExteriorMap($fileHandler->handle($newExterior, $location->getExteriorMap(), $prefix, 'lieux', 'map1920'));
+      } elseif ($request->request->get('remove_exteriorMap') === '1' && $location->getExteriorMap()) {
+        $fileHandler->handle(null, $location->getExteriorMap(), null, 'lieux');
+        $this->removeMarkers($location, PlanMarker::EXTERIOR, $fileHandler);
+        $location->setExteriorMap(null);
+      }
+
       $newIcon = $form->get('icone')->getData();
       if (!empty($newIcon)) {
         $prefix = 'lieu-' . $location->getNom() . '-icone';
@@ -235,6 +253,7 @@ class AdminLocationController extends AbstractController
       $fileHandler->handle(null, $location->getImage(), null, 'lieux');
       $fileHandler->handle(null, $location->getPlanMap(), null, 'lieux');
       $fileHandler->handle(null, $location->getSurroundingsMap(), null, 'lieux');
+      $fileHandler->handle(null, $location->getExteriorMap(), null, 'lieux');
       foreach ($location->getGallery() as $image) {
         $fileHandler->handle(null, $image, null, 'lieux');
       }

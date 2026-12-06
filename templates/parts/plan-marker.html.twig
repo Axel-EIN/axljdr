@@ -25,16 +25,20 @@
       {% if marker.text is not empty %}
         <p class="plan-marker-tip-text">{{ marker.text|text }}</p>
       {% endif %}
-      {% if linked or marker.image is not empty %}
+      {% set target = marker.target %}
+      {% set deeper = {surroundings: linked and (target.hasExterior or target.hasInterior), exterior: linked and target.hasInterior} %}
+      {% set viewable = linked and not marker.self %}
+      {% set explorable = linked and (marker.self ? deeper[marker.plan]|default(false) : target.explorable) %}
+      {% if viewable or explorable or marker.image is not empty %}
         <div class="plan-marker-tip-actions">
           {% if marker.image is not empty %}
             <button type="button" class="plan-marker-tip-view link-strong" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}"><i class="fa-solid fa-image" aria-hidden="true"></i> Voir l'image</button>
           {% endif %}
-          {% if linked %}
-            <a class="plan-marker-tip-link link-strong" href="{{ path('world_location', {id: marker.target.id}) }}">Voir {{ marker.target.nom }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-            {% if marker.target.explorable %}
-              <button type="button" class="plan-marker-tip-explore link-strong" data-explore="{{ path('world_location_exploration', {id: marker.target.id}) }}" data-location="{{ marker.target.id }}">Explorer <i class="fa-solid fa-compass" aria-hidden="true"></i></button>
-            {% endif %}
+          {% if viewable %}
+            <a class="plan-marker-tip-link link-strong" href="{{ path('world_location', {id: target.id}) }}">Voir {{ target.nom }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          {% endif %}
+          {% if explorable %}
+            <button type="button" class="plan-marker-tip-explore link-strong" data-explore="{{ path('world_location_exploration', {id: target.id}) }}" data-location="{{ target.id }}">Explorer <i class="fa-solid fa-compass" aria-hidden="true"></i></button>
           {% endif %}
         </div>
       {% endif %}

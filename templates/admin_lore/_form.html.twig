@@ -6,7 +6,7 @@
 
             <div class="col-4">{{ form_row(form.nom) }}</div>
             <div class="col-4">{{ form_row(form.numero) }}</div>
-            <div class="col-4">{{ form_row(form.pdf) }}</div>
+            <div class="col-4">{{ include('parts/pdf-field.html.twig', {field: form.pdf, record: lore|default(null)}) }}</div>
 
             <div class="col-12 mt-3 mb-5">
                 {{ include('parts/image-field.html.twig', {

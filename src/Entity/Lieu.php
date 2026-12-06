@@ -544,11 +544,16 @@ class Lieu
       return;
     }
 
-    if ($this->parent === $this || in_array($this, $this->parent->getAncestors(), true)) {
+    if (!$this->canBeInside($this->parent)) {
       $context->buildViolation('Ce lieu ne peut pas se trouver dans lui-même ni dans un lieu qu\'il contient.')
         ->atPath('parent')
         ->addViolation();
     }
+  }
+
+  public function canBeInside(Lieu $parent): bool
+  {
+    return $parent !== $this && !in_array($this, $parent->getAncestors(), true);
   }
 
   public function getSurroundingsMap(): ?string
@@ -716,10 +721,37 @@ class Lieu
     };
   }
 
-  public function getSelfMarkerOf(string $plan): ?PlanMarker
+  public function hasLevel(string $plan): bool
+  {
+    return match ($plan) {
+      PlanMarker::SURROUNDINGS => $this->hasSurroundings(),
+      PlanMarker::EXTERIOR => $this->hasExterior(),
+      default => $this->hasInterior(),
+    };
+  }
+
+  public function isFitOf(string $plan): bool
+  {
+    return match ($plan) {
+      PlanMarker::SURROUNDINGS => $this->surroundingsFit,
+      PlanMarker::EXTERIOR => $this->exteriorFit,
+      default => $this->planFit,
+    };
+  }
+
+  public function isZoomableOf(string $plan): bool
+  {
+    return match ($plan) {
+      PlanMarker::SURROUNDINGS => $this->surroundingsZoomable,
+      PlanMarker::EXTERIOR => $this->exteriorZoomable,
+      default => $this->planZoomable,
+    };
+  }
+
+  public function getMarkerTo(Lieu $target, string $plan): ?PlanMarker
   {
     foreach ($this->getMarkersOf($plan) as $marker) {
-      if ($marker->getTarget() === $this && $marker->getX() !== null && $marker->getY() !== null) {
+      if ($marker->getTarget() === $target && $marker->getX() !== null && $marker->getY() !== null) {
         return $marker;
       }
     }

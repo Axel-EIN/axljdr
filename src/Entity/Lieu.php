@@ -160,6 +160,46 @@ class Lieu
   private $surroundingsDesc;
 
   /**
+   * @ORM\Column(type="string", length=255, nullable=true)
+   */
+  private $exteriorMap;
+
+  /**
+   * @ORM\Column(type="text", nullable=true)
+   */
+  private $exteriorDesc;
+
+  /**
+   * @ORM\Column(type="boolean", options={"default": true})
+   */
+  private $surroundingsFit = true;
+
+  /**
+   * @ORM\Column(type="boolean", options={"default": false})
+   */
+  private $surroundingsZoomable = false;
+
+  /**
+   * @ORM\Column(type="boolean", options={"default": true})
+   */
+  private $exteriorFit = true;
+
+  /**
+   * @ORM\Column(type="boolean", options={"default": false})
+   */
+  private $exteriorZoomable = false;
+
+  /**
+   * @ORM\Column(type="boolean", options={"default": true})
+   */
+  private $planFit = true;
+
+  /**
+   * @ORM\Column(type="boolean", options={"default": false})
+   */
+  private $planZoomable = false;
+
+  /**
    * @ORM\OneToMany(targetEntity=PlanMarker::class, mappedBy="location", orphanRemoval=true)
    * @ORM\OrderBy({"position" = "ASC", "id" = "ASC"})
    */
@@ -512,6 +552,102 @@ class Lieu
     return $this;
   }
 
+  public function getExteriorMap(): ?string
+  {
+    return $this->exteriorMap;
+  }
+
+  public function setExteriorMap(?string $exteriorMap): self
+  {
+    $this->exteriorMap = $exteriorMap;
+
+    return $this;
+  }
+
+  public function getExteriorDesc(): ?string
+  {
+    return $this->exteriorDesc;
+  }
+
+  public function setExteriorDesc(?string $exteriorDesc): self
+  {
+    $this->exteriorDesc = $exteriorDesc;
+
+    return $this;
+  }
+
+  public function isSurroundingsFit(): bool
+  {
+    return $this->surroundingsFit;
+  }
+
+  public function setSurroundingsFit(bool $surroundingsFit): self
+  {
+    $this->surroundingsFit = $surroundingsFit;
+
+    return $this;
+  }
+
+  public function isSurroundingsZoomable(): bool
+  {
+    return $this->surroundingsZoomable;
+  }
+
+  public function setSurroundingsZoomable(bool $surroundingsZoomable): self
+  {
+    $this->surroundingsZoomable = $surroundingsZoomable;
+
+    return $this;
+  }
+
+  public function isExteriorFit(): bool
+  {
+    return $this->exteriorFit;
+  }
+
+  public function setExteriorFit(bool $exteriorFit): self
+  {
+    $this->exteriorFit = $exteriorFit;
+
+    return $this;
+  }
+
+  public function isExteriorZoomable(): bool
+  {
+    return $this->exteriorZoomable;
+  }
+
+  public function setExteriorZoomable(bool $exteriorZoomable): self
+  {
+    $this->exteriorZoomable = $exteriorZoomable;
+
+    return $this;
+  }
+
+  public function isPlanFit(): bool
+  {
+    return $this->planFit;
+  }
+
+  public function setPlanFit(bool $planFit): self
+  {
+    $this->planFit = $planFit;
+
+    return $this;
+  }
+
+  public function isPlanZoomable(): bool
+  {
+    return $this->planZoomable;
+  }
+
+  public function setPlanZoomable(bool $planZoomable): self
+  {
+    $this->planZoomable = $planZoomable;
+
+    return $this;
+  }
+
   /**
    * @return Collection<int, PlanMarker>
    */
@@ -525,6 +661,11 @@ class Lieu
     return !empty($this->surroundingsMap) || !empty($this->surroundingsDesc);
   }
 
+  public function hasExterior(): bool
+  {
+    return !empty($this->exteriorMap) || !empty($this->exteriorDesc);
+  }
+
   public function hasInterior(): bool
   {
     return !empty($this->planMap) || !empty($this->planDesc);
@@ -532,7 +673,7 @@ class Lieu
 
   public function isExplorable(): bool
   {
-    return $this->hasSurroundings() || $this->hasInterior();
+    return $this->hasSurroundings() || $this->hasExterior() || $this->hasInterior();
   }
 
   /**
@@ -541,6 +682,26 @@ class Lieu
   public function getMarkersOf(string $plan): array
   {
     return array_values($this->markers->filter(fn (PlanMarker $marker) => $marker->getPlan() === $plan)->toArray());
+  }
+
+  public function getMapOf(string $plan): ?string
+  {
+    return match ($plan) {
+      PlanMarker::SURROUNDINGS => $this->surroundingsMap,
+      PlanMarker::EXTERIOR => $this->exteriorMap,
+      default => $this->planMap,
+    };
+  }
+
+  public function getSelfMarkerOf(string $plan): ?PlanMarker
+  {
+    foreach ($this->getMarkersOf($plan) as $marker) {
+      if ($marker->getTarget() === $this && $marker->getX() !== null && $marker->getY() !== null) {
+        return $marker;
+      }
+    }
+
+    return null;
   }
 
   public function removeMarkersOf(string $plan): self

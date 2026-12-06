@@ -99,7 +99,7 @@ class AdminLibraryController extends AbstractController
      * @Route("/admin/library/{id}/edit", name="admin_library_edit")
      * @IsGranted("ROLE_GM")
      */
-    public function editLibrary(Request $request, Library $library, FileHandler $fileHandler, LibraryRepository $libraryRepository, Orderer $orderer, Unlocker $unlocker): Response
+    public function editLibrary(Request $request, Library $library, FileHandler $fileHandler, EntityManagerInterface $em, LibraryRepository $libraryRepository, Orderer $orderer, Unlocker $unlocker): Response
     {
         $previousNumber = $library->getNumero();
         $previousSiblingsId = $library->getBase();
@@ -119,11 +119,13 @@ class AdminLibraryController extends AbstractController
                 $library->setImage(null);
             }
 
-            $newPdf = $form->get('pdf')->getData();
-            if (!empty($newPdf)) {
-                $prefix = 'library-' . $library->getNom() . '-pdf';
-                $library->setPdf($fileHandler->handlePdf($newPdf, $library->getPdf(), $prefix, 'libraries'));
-            }
+            $library->setPdf($fileHandler->updatePdf(
+                $form->get('pdf')->getData(),
+                $library->getPdf(),
+                $request->request->get('remove_pdf') === '1',
+                'library-' . $library->getNom() . '-pdf',
+                'libraries'
+            ));
 
             if ($previousNumber != $library->getNumero() || $previousSiblingsId != $library->getBase())
             {
@@ -133,7 +135,7 @@ class AdminLibraryController extends AbstractController
             }
 
             $unlocker->sync($library, $form->get('unlockedBy')->getData());
-            $this->getDoctrine()->getManager()->flush();
+            $em->flush();
             $this->addFlash('success', 'La Bibliothèque a bien été modifiée');
 
             if (!empty($request->query->get('redirect')) && $request->query->get('redirect') == 'library')
@@ -155,7 +157,7 @@ class AdminLibraryController extends AbstractController
      * @Route("/admin/library/{id}/delete", name="admin_library_delete", methods={"POST"})
      * @IsGranted("ROLE_GM")
      */
-    public function deleteLibrary(Request $request, Library $library, FileHandler $fileHandler, LibraryRepository $libraryRepository, Orderer $orderer, Unlocker $unlocker): Response
+    public function deleteLibrary(Request $request, Library $library, FileHandler $fileHandler, EntityManagerInterface $em, LibraryRepository $libraryRepository, Orderer $orderer, Unlocker $unlocker): Response
     {
         if ( $this->validToken($request, 'delete' . $library->getId()))
         {
@@ -168,8 +170,8 @@ class AdminLibraryController extends AbstractController
             $orderer->reorderNumber($library->getId(), $library->getNumero(), -1, $previousSiblings, []);
 
             $unlocker->forget($library);
-            $this->getDoctrine()->getManager()->remove($library);
-            $this->getDoctrine()->getManager()->flush();
+            $em->remove($library);
+            $em->flush();
             $this->addFlash('success', 'La Bibliothèque a bien été supprimée');    
         }
 

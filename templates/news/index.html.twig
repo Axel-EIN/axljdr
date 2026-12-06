@@ -40,7 +40,7 @@
                     {% endif %}
                 </div>
 
-                {% set session_grid = {reveal_session: true, badge_hover: true, badge_new: false, cascade: true} %}
+                {% set session_grid = {reveal_session: true, badge_hover: true, badge_new: false, cascade: true, keep_order: true} %}
                 <div class="session-groups">
                     <div class="session-pair">
                         <div class="session-group">
@@ -61,7 +61,6 @@
                                 items: session_characters,
                                 variant: 'portrait',
                                 per_row: 4,
-                                fresh_first: true,
                                 empty_message: 'Aucun personnage rencontré',
                             })) }}
                         </div>

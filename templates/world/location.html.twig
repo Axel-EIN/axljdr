@@ -12,7 +12,7 @@
 
 {% block element_content %}
 {% set location_clan = record.clan and element_listed(record.clan) ? record.clan : null %}
-{% set location_type_icon = record.typeIcon|default('fa-solid fa-location-dot') %}
+{% set location_type_icon = record.typeIcon|default(constant('App\\Entity\\Lieu::DEFAULT_TYPE_ICON')) %}
 
   <div class="col-12">
     <div class="card card-page">

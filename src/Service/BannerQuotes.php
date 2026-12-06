@@ -6,6 +6,7 @@ use App\Entity\Clan;
 use App\Entity\FactionType;
 use App\Repository\ChapitreRepository;
 use App\Repository\ClanRepository;
+use App\Repository\ClasseRepository;
 use App\Repository\PersonnageRepository;
 
 class BannerQuotes
@@ -15,13 +16,15 @@ class BannerQuotes
     private $chapterRepository;
     private $characterRepository;
     private $clanRepository;
+    private $classRepository;
     private $visibility;
 
-    public function __construct(ChapitreRepository $chapterRepository, PersonnageRepository $characterRepository, ClanRepository $clanRepository, Visibility $visibility)
+    public function __construct(ChapitreRepository $chapterRepository, PersonnageRepository $characterRepository, ClanRepository $clanRepository, ClasseRepository $classRepository, Visibility $visibility)
     {
         $this->chapterRepository = $chapterRepository;
         $this->characterRepository = $characterRepository;
         $this->clanRepository = $clanRepository;
+        $this->classRepository = $classRepository;
         $this->visibility = $visibility;
     }
 
@@ -40,6 +43,10 @@ class BannerQuotes
 
         foreach ($this->visibility->readableOnly($this->clanRepository->findWithCitation()) as $clan) {
             $quotes[] = $this->quote($clan->getCitation(), $this->clanAuthor($clan));
+        }
+
+        foreach ($this->classRepository->findCitations() as $class) {
+            $quotes[] = $this->quote($class['citation'], 'Un ' . $class['nom']);
         }
 
         shuffle($quotes);

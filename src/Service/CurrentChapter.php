@@ -22,7 +22,6 @@ class CurrentChapter
     private $lastEpisode = false;
     private $chapterIds;
     private $elementIds = [];
-    private $lastEpisodeIds = [];
 
     public function __construct(
         EntityManagerInterface $entityManager,
@@ -68,29 +67,12 @@ class CurrentChapter
         return $this->elementIds[$key];
     }
 
-    public function lastEpisodeIds(string $key): array
-    {
-        if (!isset($this->lastEpisodeIds[$key])) {
-            $episode = $this->lastEpisode();
-
-            $this->lastEpisodeIds[$key] = $episode === null ? [] : array_keys($this->sceneElementIds($key, 'e = :scope', $episode));
-        }
-
-        return $this->lastEpisodeIds[$key];
-    }
-
     private function findElementIds(string $key): array
     {
         $chapterIds = $this->chapterIds();
-
-        return $chapterIds === [] ? [] : $this->sceneElementIds($key, 'e.chapitreParent IN (:scope)', $chapterIds);
-    }
-
-    private function sceneElementIds(string $key, string $condition, $scope): array
-    {
         $source = self::SOURCES[$key] ?? null;
 
-        if ($source === null) {
+        if ($chapterIds === [] || $source === null) {
             return [];
         }
 
@@ -98,8 +80,8 @@ class CurrentChapter
             ->select('DISTINCT ' . $source['id'] . ' AS id')
             ->from(Scene::class, 's')
             ->join('s.episodeParent', 'e')
-            ->andWhere($condition)
-            ->setParameter('scope', $scope);
+            ->andWhere('e.chapitreParent IN (:chapterIds)')
+            ->setParameter('chapterIds', $chapterIds);
         EpisodeRepository::onlyPublished($qb, 'e');
 
         if ($source['join'] !== null) {

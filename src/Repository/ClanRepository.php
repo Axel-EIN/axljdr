@@ -38,6 +38,16 @@ class ClanRepository extends ServiceEntityRepository
         return $this->findBy(array("type" => $types), array('nom' => 'ASC'));
     }
 
+    public function findWithCitation(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->where('c.citation IS NOT NULL')
+            ->andWhere("c.citation <> ''")
+            ->orderBy('c.id')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function countClans() {
         return $this->createQueryBuilder('c')
             ->select('count(c.id)')

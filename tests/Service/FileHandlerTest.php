@@ -79,12 +79,44 @@ class FileHandlerTest extends TestCase
         $this->assertFileExists($this->root . '/lieux/mon-reduced.webp');
     }
 
+    public function testPdfWithoutFileOrRemovalKeepsCurrent(): void
+    {
+        $this->pdf('regle.pdf');
+
+        $path = $this->handler('regle.pdf')->updatePdf(null, 'rules/regle.pdf', false, 'regle', 'rules');
+
+        $this->assertSame('rules/regle.pdf', $path);
+        $this->assertFileExists($this->root . '/rules/regle.pdf');
+    }
+
+    public function testPdfRemovalDeletesCurrent(): void
+    {
+        $this->pdf('regle.pdf');
+
+        $path = $this->handler('regle.pdf')->updatePdf(null, 'rules/regle.pdf', true, 'regle', 'rules');
+
+        $this->assertNull($path);
+        $this->assertFileDoesNotExist($this->root . '/rules/regle.pdf');
+    }
+
+    public function testPdfNewFileWinsOverRemoval(): void
+    {
+        $this->pdf('ancien.pdf');
+        $this->pdf('regle.pdf');
+
+        $path = $this->handler('regle.pdf')->updatePdf($this->upload(), 'rules/ancien.pdf', true, 'regle', 'rules');
+
+        $this->assertSame('rules/regle.pdf', $path);
+        $this->assertFileExists($this->root . '/rules/regle.pdf');
+        $this->assertFileDoesNotExist($this->root . '/rules/ancien.pdf');
+    }
+
     private function handler(string $uploadedName): FileHandler
     {
         $uploader = $this->createMock(Uploader::class);
         $uploader->method('upload')->willReturn($uploadedName);
 
-        $container = new Container(new ParameterBag(['image_directory' => $this->root]));
+        $container = new Container(new ParameterBag(['image_directory' => $this->root, 'pdf_directory' => $this->root]));
         $container->set('parameter_bag', $container->getParameterBag());
 
         $handler = new FileHandler($uploader, new ImageNormalizer($this->root), $this->createMock(NameTagger::class));
@@ -96,6 +128,11 @@ class FileHandlerTest extends TestCase
     private function upload(): UploadedFile
     {
         return new UploadedFile(__FILE__, 'plan.png', null, null, true);
+    }
+
+    private function pdf(string $name): void
+    {
+        (new Filesystem())->dumpFile($this->root . '/rules/' . $name, '%PDF-1.4');
     }
 
     private function image(string $name, int $format): void

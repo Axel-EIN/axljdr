@@ -126,6 +126,7 @@
     {{ include('/parts/picture-grid.html.twig', {
         variant: 'rule',
         title: 'Autres Écoles',
+        readable_only: true,
         items: other_dojos, route: 'rules_dojo',
         na_image: NA_ECOLE,
     }) }}

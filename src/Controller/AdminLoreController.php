@@ -104,7 +104,7 @@ class AdminLoreController extends AbstractController
      * @Route("/admin/lore/{id}/edit", name="admin_lore_edit")
      * @IsGranted("ROLE_GM")
      */
-    public function editLore(Request $request, Lore $lore, FileHandler $fileHandler, LoreRepository $loreRepository, Orderer $orderer, Unlocker $unlocker): Response
+    public function editLore(Request $request, Lore $lore, FileHandler $fileHandler, EntityManagerInterface $em, LoreRepository $loreRepository, Orderer $orderer, Unlocker $unlocker): Response
     {
         $previousNumber = $lore->getNumero();
 
@@ -123,11 +123,13 @@ class AdminLoreController extends AbstractController
                 $lore->setImage(null);
             }
 
-            $newPdf = $form->get('pdf')->getData();
-            if (!empty($newPdf)) {
-                $prefix = 'lore-' . $lore->getNom() . '-pdf';
-                $lore->setPdf($fileHandler->handlePdf($newPdf, $lore->getPdf(), $prefix, 'lores'));
-            }
+            $lore->setPdf($fileHandler->updatePdf(
+                $form->get('pdf')->getData(),
+                $lore->getPdf(),
+                $request->request->get('remove_pdf') === '1',
+                'lore-' . $lore->getNom() . '-pdf',
+                'lores'
+            ));
 
             if ($previousNumber != $lore->getNumero())
             {
@@ -137,7 +139,7 @@ class AdminLoreController extends AbstractController
 
             $unlocker->sync($lore, $form->get('unlockedBy')->getData());
 
-            $this->getDoctrine()->getManager()->flush();
+            $em->flush();
             $this->addFlash('success', 'Le Lore a bien été modifiée');
 
             if (!empty($request->query->get('redirect')) && $request->query->get('redirect') == 'lore')

@@ -971,6 +971,10 @@
         explore(button.dataset.explore, button.dataset.location, pointOf(marker), tip ? marker : null);
         return;
       }
+      if (e.target.closest('[data-exploration-dive]')) {
+        if (!busy && path[index + 1]) navigate(index + 1, pointOf(frame.querySelector('.location-current-icon')));
+        return;
+      }
       if (e.target.closest('[data-exploration-up]')) climb();
     });
 

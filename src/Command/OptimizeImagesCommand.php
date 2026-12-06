@@ -52,6 +52,7 @@ final class OptimizeImagesCommand extends Command
         'location-icon' => ['entity' => Lieu::class,       'field' => 'icone',        'preset' => 'square192'],
         'plan'          => ['entity' => Lieu::class,       'field' => 'planMap',      'preset' => 'map1920'],
         'alentours'     => ['entity' => Lieu::class,       'field' => 'surroundingsMap', 'preset' => 'map1920'],
+        'exterieur'     => ['entity' => Lieu::class,       'field' => 'exteriorMap',  'preset' => 'map1920'],
         'marker'        => ['entity' => PlanMarker::class, 'field' => 'image',        'preset' => 'landscape720'],
         'object'        => ['entity' => Objet::class,      'field' => 'image',        'preset' => 'landscape720'],
         'object-icon'   => ['entity' => Objet::class,      'field' => 'icon',         'preset' => 'square320'],

@@ -19,12 +19,12 @@ class ClanRepository extends ServiceEntityRepository
         parent::__construct($registry, Clan::class);
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findAllSorted();
     }
 
-    public function findAllSorted()
+    public function findAllSorted(): array
     {
         return $this->createQueryBuilder('c')
             ->addOrderBy('c.type', 'ASC')

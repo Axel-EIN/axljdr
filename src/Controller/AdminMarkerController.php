@@ -39,6 +39,7 @@ class AdminMarkerController extends AbstractController
     if ($form->isSubmitted() && $form->isValid()) {
       $this->storeImage($form, $marker, $fileHandler);
       $em->persist($marker);
+      $this->attachTarget($marker);
       $em->flush();
       $this->addFlash('success', 'Le marqueur a bien été ajouté.');
 
@@ -65,6 +66,7 @@ class AdminMarkerController extends AbstractController
 
     if ($form->isSubmitted() && $form->isValid()) {
       $this->storeImage($form, $marker, $fileHandler);
+      $this->attachTarget($marker);
       $em->flush();
       $this->addFlash('success', 'Le marqueur a bien été modifié.');
 
@@ -108,6 +110,24 @@ class AdminMarkerController extends AbstractController
 
     $prefix = 'lieu-' . $marker->getLocation()->getNom() . '-marqueur';
     $marker->setImage($fileHandler->handle($file, $marker->getImage(), $prefix, 'lieux', 'landscape720'));
+  }
+
+  private function attachTarget(PlanMarker $marker): void
+  {
+    $target = $marker->getTarget();
+    $location = $marker->getLocation();
+    if ($target === null || $marker->isSelf() || $target->getParent() === $location) {
+      return;
+    }
+
+    if ($target->getParent() !== null) {
+      $this->addFlash('warning', sprintf('%s se trouve dans %s, pas dans %s : vérifiez le lieu parent.', $target->getNom(), $target->getParent()->getNom(), $location->getNom()));
+    } elseif (!$target->canBeInside($location)) {
+      $this->addFlash('warning', sprintf('%s contient %s : il ne peut pas s\'y trouver.', $target->getNom(), $location->getNom()));
+    } else {
+      $target->setParent($location);
+      $this->addFlash('success', sprintf('%s se trouve maintenant dans %s.', $target->getNom(), $location->getNom()));
+    }
   }
 
   private function backToLocation(Request $request, PlanMarker $marker): Response

@@ -188,7 +188,7 @@ class Visibility
             && $this->state($element, $revealSession) !== self::HIDDEN;
     }
 
-    public function freshSince(): \DateTimeInterface
+    private function freshSince(): \DateTimeInterface
     {
         $episodeDate = $this->currentChapter->lastEpisode()?->getPublishedAt();
         $since = $episodeDate === null ? new \DateTime() : \DateTime::createFromInterface($episodeDate)->setTime(0, 0);

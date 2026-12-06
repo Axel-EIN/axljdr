@@ -2,7 +2,10 @@
 
 namespace App\Service;
 
+use App\Entity\Clan;
+use App\Entity\FactionType;
 use App\Repository\ChapitreRepository;
+use App\Repository\ClanRepository;
 use App\Repository\PersonnageRepository;
 
 class BannerQuotes
@@ -11,11 +14,15 @@ class BannerQuotes
 
     private $chapterRepository;
     private $characterRepository;
+    private $clanRepository;
+    private $visibility;
 
-    public function __construct(ChapitreRepository $chapterRepository, PersonnageRepository $characterRepository)
+    public function __construct(ChapitreRepository $chapterRepository, PersonnageRepository $characterRepository, ClanRepository $clanRepository, Visibility $visibility)
     {
         $this->chapterRepository = $chapterRepository;
         $this->characterRepository = $characterRepository;
+        $this->clanRepository = $clanRepository;
+        $this->visibility = $visibility;
     }
 
     public function all(): array
@@ -29,6 +36,10 @@ class BannerQuotes
 
         foreach ($this->characterRepository->findCitations() as $character) {
             $quotes[] = $this->quote($character['citation'], $character['nom'] . ' ' . $character['prenom']);
+        }
+
+        foreach ($this->visibility->readableOnly($this->clanRepository->findWithCitation()) as $clan) {
+            $quotes[] = $this->quote($clan->getCitation(), $this->clanAuthor($clan));
         }
 
         shuffle($quotes);
@@ -49,6 +60,20 @@ class BannerQuotes
         $author = trim($author);
 
         return ['lines' => $lines, 'author' => $author !== '' ? $author : null];
+    }
+
+    private function clanAuthor(Clan $clan): string
+    {
+        if (!in_array($clan->getType(), [FactionType::MAJEUR, FactionType::MINEUR], true)) {
+            return $clan->getNom();
+        }
+
+        $article = ['F' => 'de la ', 'M' => 'du '][$clan->getGenre()] ?? '';
+        if ($article !== '' && preg_match('/^[aeiouyhàâéèêëîïôûü]/iu', $clan->getNom())) {
+            $article = "de l'";
+        }
+
+        return 'Le Clan ' . $article . $clan->getNom();
     }
 
     private function splitLine(string $line): array

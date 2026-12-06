@@ -29,6 +29,7 @@
 
     {{ include('/parts/picture-grid.html.twig', {
         title: 'Autres Archives',
+        readable_only: true,
         items: other_archives, route: 'world_archive',
         na_image: NA_ARCHIVE,
     }) }}

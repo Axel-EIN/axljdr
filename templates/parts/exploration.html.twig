@@ -1,14 +1,15 @@
 {% set map_spot = location_map_spot(location) %}
-{% set explorable = map_spot is not null or location.explorable %}
+{% set has_levels = exploration_explorable(location) %}
+{% set explorable = map_spot is not null or has_levels %}
 
-<section class="exploration" data-exploration data-location="{{ location.id }}" data-name="{{ location.nom }}" data-map-url="{{ path('map', map_spot ? {location: location.id} : {}) }}">
+<section class="exploration" data-exploration data-location="{{ location.id }}" data-name="{{ location.nom }}" data-map-url="{{ path('map', map_spot ? {location: location.id} : {}) }}" data-trail="{{ exploration_trail(location)|json_encode }}">
   <h2 class="heading-elementpart decorated">Cartes</h2>
 
   {% if explorable %}
     <div class="exploration-frame">
       {% if map_spot %}
         <div class="exploration-level" data-level="map">
-          {{ include('parts/map.html.twig', {locations, current: map_spot, zoom: map_spot.zoom ?? location.zoom, zoomable: true, mobile: true, expandable: true, explorable: location.explorable, labels_on: true, territories_on: true}, with_context = false) }}
+          {{ include('parts/map.html.twig', {locations, current: map_spot, zoom: map_spot.zoom ?? location.zoom, zoomable: true, mobile: true, expandable: true, explorable: has_levels, labels_on: true, territories_on: true}, with_context = false) }}
         </div>
       {% endif %}
       {{ include('parts/exploration-levels.html.twig', {location, map_tab: map_spot is not null}, with_context = false) }}

@@ -412,20 +412,6 @@
     }
   }
 
-  .map-fog {
-    --fog-color: 0 0 0;
-
-    position: absolute;
-    z-index: 5;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.8;
-    pointer-events: none;
-
-    .fog-hidden & { display: none; }
-  }
-
   .map-route-line {
     position: absolute;
     z-index: 5;
@@ -872,7 +858,12 @@
 
     &::before { content: none; }
 
-    .map-label-name { text-wrap: balance; }
+    .map-label-name {
+      font-family: 'Barlow';
+      font-size: var(--fontsize-small);
+      font-weight: 600;
+      text-wrap: balance;
+    }
 
     .labels-hidden & { opacity: 0; }
   }

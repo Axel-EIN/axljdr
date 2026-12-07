@@ -748,17 +748,6 @@ class Lieu
     };
   }
 
-  public function getMarkerTo(Lieu $target, string $plan): ?PlanMarker
-  {
-    foreach ($this->getMarkersOf($plan) as $marker) {
-      if ($marker->getTarget() === $target && $marker->getX() !== null && $marker->getY() !== null) {
-        return $marker;
-      }
-    }
-
-    return null;
-  }
-
   public function removeMarkersOf(string $plan): self
   {
     foreach ($this->getMarkersOf($plan) as $marker) {

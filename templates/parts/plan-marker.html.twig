@@ -1,6 +1,6 @@
 {% set variant = variant|default(null) %}
 {% set color = marker.color|default(null) %}
-{% set classes = 'plan-marker' ~ (color ? ' tint-' ~ color) ~ (variant ? ' ' ~ variant) %}
+{% set classes = 'plan-marker' ~ (color ? ' tint-' ~ color) ~ (marker.gmOnly|default(false) ? ' gm-only') ~ (variant ? ' ' ~ variant) %}
 {% set style = variant == 'static' or marker.x|default(null) is null ? '' : '--x: ' ~ marker.x ~ '%; --y: ' ~ marker.y ~ '%;' %}
 {% if variant is null %}
   {% set linked = marker.target and element_readable(marker.target) %}

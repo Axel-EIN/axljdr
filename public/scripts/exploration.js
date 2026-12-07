@@ -17,6 +17,8 @@
   const TIP_IMAGE_MIN = 60;
   const TIP_IMAGE_PENALTY = 20000;
   const PEEK_DELAY = 200;
+  const FOG_WIDTH = 720;
+  const FOG_RADIUS = 0.09;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   document.querySelectorAll('[data-exploration]').forEach(setup);
@@ -744,9 +746,25 @@
       syncOptions();
     }
 
+    function drawFog(level) {
+      const fog = level.querySelector('.exploration-stage > .fog-layer');
+      const picture = level.querySelector('.exploration-picture');
+      if (!fog || fog.dataset.drawn !== undefined) return;
+      if (!picture.naturalWidth) {
+        picture.addEventListener('load', function () { drawFog(level); }, { once: true });
+        return;
+      }
+      const points = Array.from(level.querySelectorAll('.plan-marker[aria-controls]:not(.gm-only)')).map(function (marker) {
+        return { x: parseFloat(marker.style.getPropertyValue('--x')), y: parseFloat(marker.style.getPropertyValue('--y')), radius: FOG_RADIUS };
+      });
+      Clouds.fog(fog, points, FOG_WIDTH, Math.round(FOG_WIDTH * picture.naturalHeight / picture.naturalWidth));
+      fog.dataset.drawn = '';
+    }
+
     function activate(level, child) {
       level.classList.add('active');
       level.removeAttribute('inert');
+      drawFog(level);
       const clouds = level.querySelector('.cloud-layer.picture');
       if (clouds && clouds.childElementCount === 0) {
         Clouds.fill(clouds, function () { return Clouds.between(-5, 95); }, CLOUD_DENSITY);

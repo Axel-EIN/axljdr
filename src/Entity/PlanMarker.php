@@ -102,6 +102,11 @@ class PlanMarker
    */
   private $position = 0;
 
+  /**
+   * @ORM\Column(type="boolean", options={"default": false})
+   */
+  private $gmOnly = false;
+
   public function getId(): ?int
   {
     return $this->id;
@@ -258,6 +263,18 @@ class PlanMarker
   public function setPosition(?int $position): self
   {
     $this->position = $position ?? 0;
+
+    return $this;
+  }
+
+  public function isGmOnly(): bool
+  {
+    return $this->gmOnly;
+  }
+
+  public function setGmOnly(?bool $gmOnly): self
+  {
+    $this->gmOnly = (bool) $gmOnly;
 
     return $this;
   }

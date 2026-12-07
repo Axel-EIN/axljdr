@@ -33,6 +33,25 @@ class SceneRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findLocationAppearanceRanks(): array
+    {
+        $rows = EpisodeRepository::onlyPublished($this->createQueryBuilder('s')->join('s.episodeParent', 'e'), 'e')
+            ->select('IDENTITY(s.lieu) AS locationId')
+            ->andWhere('s.lieu IS NOT NULL')
+            ->orderBy('e.numeroSaison', 'DESC')
+            ->addOrderBy('s.numero', 'DESC')
+            ->addOrderBy('s.id', 'DESC')
+            ->getQuery()
+            ->getScalarResult();
+
+        $ranks = [];
+        foreach ($rows as $row) {
+            $ranks[$row['locationId']] ??= count($ranks);
+        }
+
+        return $ranks;
+    }
+
     public function countScenes() {
         return $this->createQueryBuilder('s')
             ->select('count(s.id)')

@@ -190,7 +190,7 @@
          data-clean-hd="{{ asset('assets/maps/map-rokugan-clean-zoomed.jpg') }}"
          data-frontier-hd="{{ asset('assets/maps/map-rokugan-frontiers-zoomed.jpg') }}" />
 
-    {% if fog %}<canvas class="map-fog" aria-hidden="true"></canvas>{% endif %}
+    {% if fog %}<canvas class="fog-layer map" aria-hidden="true"></canvas>{% endif %}
 
     {% if worldmap %}
       <svg class="map-route-line" aria-hidden="true"><line /></svg>

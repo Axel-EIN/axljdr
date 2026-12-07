@@ -32,6 +32,23 @@
   }
 }
 
+.fog-layer {
+  --fog-color: 0 0 0;
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+  pointer-events: none;
+
+  &.map {
+    z-index: 5;
+
+    .fog-hidden & { display: none; }
+  }
+}
+
 @keyframes cloud-drift {
   to { translate: 1100% 10%; }
 }

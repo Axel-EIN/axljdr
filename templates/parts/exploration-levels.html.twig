@@ -15,6 +15,9 @@
       <img class="exploration-picture" src="{{ asset(image) }}"
         {% if srcset %}srcset="{{ srcset }}" sizes="(max-width: 991.98px) 100vw, 1080px"{% endif %}
         alt="{{ level.label }} de {{ location.nom }}" draggable="false" />
+      {% if level.fog %}
+        <canvas class="fog-layer" aria-hidden="true"></canvas>
+      {% endif %}
       <div class="cloud-layer picture" aria-hidden="true"></div>
       <div class="mist-veil" aria-hidden="true">
         <div class="mist-layer far"></div>

@@ -7,6 +7,7 @@
     <div class="col-12">{{ form_row(draft.color) }}</div>
     <div class="col-8">{{ form_row(draft.target) }}</div>
     <div class="col-4">{{ form_row(draft.position) }}</div>
+    <div class="col-12">{{ form_row(draft.gmOnly) }}</div>
     <div class="col-12">{{ form_row(draft.text, {attr: {rows: '3', form: draft.vars.id}}) }}</div>
     {% if draft.removeImage is defined %}
       <div class="col-12 mb-2"><img class="img-fluid border-soft" src="{{ asset(image_small(draft.vars.value.image)) }}" alt="" /></div>

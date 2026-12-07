@@ -13,6 +13,7 @@ use App\Repository\LoreRepository;
 use App\Repository\ArchiveRepository;
 use App\Repository\SaisonRepository;
 use App\Service\HistoryRanker;
+use App\Service\AppearanceRanker;
 use App\Service\LocationGrouper;
 use App\Service\Exploration;
 use App\Service\Visibility;
@@ -32,7 +33,8 @@ class WorldController extends AbstractController
                         LieuRepository $locationRepository,
                         LoreRepository $loreRepository,
                         Visibility $visibility,
-                        LocationGrouper $locationGrouper): Response
+                        LocationGrouper $locationGrouper,
+                        AppearanceRanker $appearanceRanker): Response
   {
     $factions = array_fill_keys(array_keys(FactionType::GROUPS), []);
     foreach ($clanRepository->findAllSorted() as $clan) {
@@ -41,7 +43,7 @@ class WorldController extends AbstractController
       }
     }
     $archives = $archiveRepository->findall();
-    $locationGroups = $locationGrouper->byFaction($locationRepository->findAllSorted());
+    $locationGroups = $locationGrouper->byFaction($appearanceRanker->sortLocations($locationRepository->findAllSorted()));
     $lores = $loreRepository->findall();
 
     $sections = [];

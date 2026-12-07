@@ -190,5 +190,26 @@ const Clouds = (function () {
     });
   }
 
-  return { between: between, tone: tone, blob: blob, fill: fill };
+  function fog(canvas, points, width, height) {
+    const ctx = canvas.getContext('2d');
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.fillStyle = tone(getComputedStyle(canvas), '--fog-color', 1);
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'destination-out';
+    points.forEach(function (point) {
+      const cx = point.x / 100 * width;
+      const cy = point.y / 100 * height;
+      const radius = point.radius * width;
+      blob(ctx, cx, cy, radius, 'rgb(0 0 0 / 1)', 'rgb(0 0 0 / 0)', 0.4);
+      for (let i = 0; i < 5; i++) {
+        const angle = between(0, Math.PI * 2);
+        const offset = radius * between(0.3, 0.6);
+        blob(ctx, cx + Math.cos(angle) * offset, cy + Math.sin(angle) * offset, radius * between(0.4, 0.7), 'rgb(0 0 0 / 0.8)', 'rgb(0 0 0 / 0)');
+      }
+    });
+  }
+
+  return { between: between, tone: tone, blob: blob, fill: fill, fog: fog };
 })();

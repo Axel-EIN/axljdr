@@ -863,10 +863,16 @@
 
   &.marker {
     top: calc(100% + 4px);
+    width: max-content;
+    max-width: 10rem;
     padding: 0.15rem 0.8rem;
+    text-align: center;
+    white-space: normal;
     transition: opacity var(--motion-hover);
 
     &::before { content: none; }
+
+    .map-label-name { text-wrap: balance; }
 
     .labels-hidden & { opacity: 0; }
   }

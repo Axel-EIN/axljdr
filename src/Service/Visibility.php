@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Access;
 use App\Entity\FichePersonnage;
 use App\Entity\Lieu;
+use App\Entity\PlanMarker;
 use App\Entity\Personnage;
 use App\Entity\Status;
 use App\Repository\UnlockRepository;
@@ -153,6 +154,11 @@ class Visibility
     public function isListed($element, bool $revealSession = false): bool
     {
         return $this->currentPlayer->seesAll() || $this->state($element, $revealSession) !== self::HIDDEN;
+    }
+
+    public function isMarkerShown(PlanMarker $marker): bool
+    {
+        return !$marker->isGmOnly() || $this->currentPlayer->seesAll();
     }
 
     public function mapSpot(Lieu $location): ?Lieu

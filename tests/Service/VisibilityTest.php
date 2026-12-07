@@ -4,6 +4,7 @@ namespace App\Tests\Service;
 
 use App\Entity\Access;
 use App\Entity\Lieu;
+use App\Entity\PlanMarker;
 use App\Repository\UnlockRepository;
 use App\Service\CurrentChapter;
 use App\Service\CurrentPlayer;
@@ -83,6 +84,16 @@ class VisibilityTest extends TestCase
 
         $this->assertNull($this->visibility(false)->mapSpot($location));
         $this->assertSame($region, $this->visibility(true)->mapSpot($location));
+    }
+
+    public function testOnlyTheGameMasterSeesGmOnlyMarkers(): void
+    {
+        $marker = new PlanMarker();
+        $secret = (new PlanMarker())->setGmOnly(true);
+
+        $this->assertTrue($this->visibility(false)->isMarkerShown($marker));
+        $this->assertFalse($this->visibility(false)->isMarkerShown($secret));
+        $this->assertTrue($this->visibility(true)->isMarkerShown($secret));
     }
 
     private function visibility(bool $gameMaster, array $unlocks = [], bool $revealed = false): Visibility

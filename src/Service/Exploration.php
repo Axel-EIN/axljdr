@@ -33,7 +33,8 @@ class Exploration
 
             $owner = $inherited ? $inherited->getLocation() : $location;
             $shown = $inherited ? $inherited->getPlan() : $plan;
-            $spot = $inherited ?? $location->getMarkerTo($location, $plan);
+            $spot = $inherited ?? $this->markerTo($location, $location, $plan);
+            $markers = $this->shownMarkers($owner, $shown);
 
             $levels[] = [
                 'key' => $plan,
@@ -41,7 +42,8 @@ class Exploration
                 'image' => $owner->getMapOf($shown),
                 'fit' => $owner->isFitOf($shown),
                 'zoomable' => $owner->isZoomableOf($shown),
-                'markers' => $owner->getMarkersOf($shown),
+                'markers' => $markers,
+                'fog' => $this->hasFog($plan, $markers),
                 'source' => $owner->getId() . '-' . $shown,
                 'inherited' => $inherited !== null,
                 'spot' => $spot ? ['x' => $spot->getX(), 'y' => $spot->getY()] : null,
@@ -64,8 +66,29 @@ class Exploration
         }
 
         foreach (self::INHERITED_PLANS as $plan) {
-            $marker = empty($parent->getMapOf($plan)) ? null : $parent->getMarkerTo($location, $plan);
+            $marker = empty($parent->getMapOf($plan)) ? null : $this->markerTo($parent, $location, $plan);
             if ($marker !== null) {
+                return $marker;
+            }
+        }
+
+        return null;
+    }
+
+    private function shownMarkers(Lieu $owner, string $plan): array
+    {
+        return array_values(array_filter($owner->getMarkersOf($plan), [$this->visibility, 'isMarkerShown']));
+    }
+
+    private function hasFog(string $plan, array $markers): bool
+    {
+        return $plan === PlanMarker::SURROUNDINGS && array_filter($markers, fn (PlanMarker $marker) => !$marker->isGmOnly()) !== [];
+    }
+
+    private function markerTo(Lieu $owner, Lieu $target, string $plan): ?PlanMarker
+    {
+        foreach ($this->shownMarkers($owner, $plan) as $marker) {
+            if ($marker->getTarget() === $target && $marker->getX() !== null && $marker->getY() !== null) {
                 return $marker;
             }
         }

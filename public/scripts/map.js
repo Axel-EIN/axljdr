@@ -254,29 +254,6 @@
     });
   }
 
-  function drawFog(fog) {
-    const width = FOG_WIDTH;
-    const height = Math.round(FOG_WIDTH * mapH / mapW);
-    const ctx = fog.getContext('2d');
-    fog.width = width;
-    fog.height = height;
-
-    ctx.fillStyle = Clouds.tone(getComputedStyle(fog), '--fog-color', 1);
-    ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'destination-out';
-    revealedPoints().forEach(function (point) {
-      const cx = point.x / 100 * width;
-      const cy = point.y / 100 * height;
-      const radius = point.radius * width;
-      Clouds.blob(ctx, cx, cy, radius, 'rgb(0 0 0 / 1)', 'rgb(0 0 0 / 0)', 0.4);
-      for (let i = 0; i < 5; i++) {
-        const angle = Clouds.between(0, Math.PI * 2);
-        const offset = radius * Clouds.between(0.3, 0.6);
-        Clouds.blob(ctx, cx + Math.cos(angle) * offset, cy + Math.sin(angle) * offset, radius * Clouds.between(0.4, 0.7), 'rgb(0 0 0 / 0.8)', 'rgb(0 0 0 / 0)');
-      }
-    });
-  }
-
   function addClouds(clouds) {
     const points = revealedPoints();
     Clouds.fill(clouds, function () {
@@ -305,9 +282,9 @@
       centerOn(locX, locY, homeScale());
     }
 
-    const fog = map.querySelector('.map-fog');
+    const fog = map.querySelector('.fog-layer.map');
     const clouds = map.querySelector('.cloud-layer');
-    if (fog) drawFog(fog);
+    if (fog) Clouds.fog(fog, revealedPoints(), FOG_WIDTH, Math.round(FOG_WIDTH * mapH / mapW));
     if (clouds) addClouds(clouds);
 
     ready = true;

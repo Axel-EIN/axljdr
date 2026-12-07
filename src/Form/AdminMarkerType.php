@@ -77,6 +77,11 @@ class AdminMarkerType extends AbstractType
         'label' => 'Ordre',
         'required' => false,
       ])
+      ->add('gmOnly', CheckboxType::class, [
+        'label' => 'MJ seulement',
+        'help' => 'Les joueurs et les visiteurs ne voient pas ce marqueur.',
+        'required' => false,
+      ])
     ;
 
     $marker = $options['data'] ?? null;

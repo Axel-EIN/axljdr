@@ -45,6 +45,11 @@
 
   &.ghost { pointer-events: none; }
 
+  &.gm-only {
+    border-style: dashed;
+    border-color: var(--accent);
+  }
+
   &.static {
     position: static;
     flex: none;

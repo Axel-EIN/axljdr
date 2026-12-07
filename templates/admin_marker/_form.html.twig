@@ -25,6 +25,7 @@
       <div class="col-3 mt-3">{{ form_row(form.title) }}</div>
       <div class="col-3 mt-3">{{ form_row(form.target) }}</div>
 
+      <div class="col-12">{{ form_row(form.gmOnly) }}</div>
       <div class="col-12">{{ form_row(form.text, {'attr': {'rows': '5'}}) }}</div>
       {% if form.removeImage is defined %}
         <div class="col-3"><img class="img-fluid border-soft" src="{{ asset(image_small(marker.image)) }}" alt="" /></div>

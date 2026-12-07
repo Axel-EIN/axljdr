@@ -93,6 +93,49 @@ class ExplorationTest extends TestCase
         $this->assertSame('own.jpg', $this->exploration()->levels($location)[0]['image']);
     }
 
+    public function testGmOnlyMarkersAreHiddenFromPlayers(): void
+    {
+        $location = $this->location(1)->setPlanMap('plan.jpg');
+        $shown = $this->marker($location, PlanMarker::INTERIOR, $location, '10', '20');
+        $secret = $this->marker($location, PlanMarker::INTERIOR, $location, '30', '40')->setGmOnly(true);
+
+        $this->assertSame([$shown], $this->exploration()->levels($location)[0]['markers']);
+        $this->assertSame([$shown, $secret], $this->exploration([], [], true)->levels($location)[0]['markers']);
+    }
+
+    public function testGmOnlyMarkersGiveNoSpotNorInheritedSurroundingsToPlayers(): void
+    {
+        $parent = $this->location(1)->setPlanMap('plan.jpg');
+        $location = $this->location(2)->setParent($parent)->setSurroundingsMap('around.jpg');
+        $this->marker($location, PlanMarker::SURROUNDINGS, $location, '15', '25')->setGmOnly(true);
+        $child = $this->location(3)->setParent($parent);
+        $this->marker($parent, PlanMarker::INTERIOR, $child, '10', '20')->setGmOnly(true);
+
+        $this->assertNull($this->exploration()->levels($location)[0]['spot']);
+        $this->assertNull($this->exploration()->inheritedSurroundings($child));
+        $this->assertSame(['x' => '15', 'y' => '25'], $this->exploration([], [], true)->levels($location)[0]['spot']);
+        $this->assertNotNull($this->exploration([], [], true)->inheritedSurroundings($child));
+    }
+
+    public function testFogCoversSurroundingsWithAPlayerMarker(): void
+    {
+        $location = $this->location(1)->setSurroundingsMap('around.jpg')->setPlanMap('plan.jpg');
+        $target = $this->location(2);
+        $this->marker($location, PlanMarker::SURROUNDINGS, $target, '10', '20');
+        $this->marker($location, PlanMarker::INTERIOR, $target, '30', '40');
+
+        $this->assertSame([true, false], array_column($this->exploration()->levels($location), 'fog'));
+    }
+
+    public function testNoFogWithOnlyGmOnlyMarkersEvenForTheGameMaster(): void
+    {
+        $location = $this->location(1)->setSurroundingsMap('around.jpg');
+        $this->marker($location, PlanMarker::SURROUNDINGS, $this->location(2), '10', '20')->setGmOnly(true);
+
+        $this->assertFalse($this->exploration()->levels($location)[0]['fog']);
+        $this->assertFalse($this->exploration([], [], true)->levels($location)[0]['fog']);
+    }
+
     public function testTrailListsTheListedAncestorsFromTheRoot(): void
     {
         $region = $this->location(1);
@@ -114,9 +157,10 @@ class ExplorationTest extends TestCase
         $this->assertNull($this->exploration([1])->trail($palace)[0]['url']);
     }
 
-    private function exploration(array $unreadable = [], array $unlisted = []): Exploration
+    private function exploration(array $unreadable = [], array $unlisted = [], bool $gameMaster = false): Exploration
     {
         $visibility = $this->createMock(Visibility::class);
+        $visibility->method('isMarkerShown')->willReturnCallback(fn (PlanMarker $marker) => $gameMaster || !$marker->isGmOnly());
         $visibility->method('isReadable')->willReturnCallback(fn (Lieu $location) => !in_array($location->getId(), $unreadable, true));
         $visibility->method('isListed')->willReturnCallback(fn (Lieu $location) => !in_array($location->getId(), $unlisted, true));
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);

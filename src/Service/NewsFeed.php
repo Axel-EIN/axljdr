@@ -20,6 +20,7 @@ class NewsFeed
     private $participationRepository;
     private $characterRepository;
     private $xpRanker;
+    private $currentChapter;
 
     public function __construct(
         EntityManagerInterface $entityManager,
@@ -28,7 +29,8 @@ class NewsFeed
         EpisodeRepository $episodeRepository,
         ParticipationRepository $participationRepository,
         PersonnageRepository $characterRepository,
-        XpRanker $xpRanker
+        XpRanker $xpRanker,
+        CurrentChapter $currentChapter
     ) {
         $this->entityManager = $entityManager;
         $this->currentPlayer = $currentPlayer;
@@ -37,6 +39,7 @@ class NewsFeed
         $this->participationRepository = $participationRepository;
         $this->characterRepository = $characterRepository;
         $this->xpRanker = $xpRanker;
+        $this->currentChapter = $currentChapter;
     }
 
     public function generalRanking(): array
@@ -69,7 +72,7 @@ class NewsFeed
 
     public function lastEpisodes(int $limit): array
     {
-        return $this->episodeRepository->findLastPublished($limit, true);
+        return $this->episodeRepository->findLastPublished($limit, true, $this->currentChapter->featured());
     }
 
     public function episodeLocations(Episode $episode): array
@@ -135,10 +138,36 @@ class NewsFeed
             $this->latestPublished($class, 'e.access = :access' . $filter, ['access' => Access::PUBLIC] + $criteria, $limit),
             $this->visibility->readableOnly(
                 $this->latestPublished($class, 'e.access <> :access' . $filter, ['access' => Access::PUBLIC] + $criteria)
-            )
+            ),
+            $this->latestFeatured($class, $key, $filter, $criteria)
         );
 
-        return array_slice($this->newestFirst($elements), 0, $limit);
+        $unique = [];
+        foreach ($elements as $element) {
+            $unique[$element->getId()] ??= $element;
+        }
+
+        return array_slice($this->featuredFirst($this->newestFirst($unique)), 0, $limit);
+    }
+
+    private function latestFeatured(string $class, string $key, string $filter, array $criteria): array
+    {
+        $ids = $this->currentChapter->featuredIds($key);
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->visibility->readableOnly(
+            $this->latestPublished($class, 'e.id IN (:featuredIds)' . $filter, ['featuredIds' => $ids] + $criteria)
+        );
+    }
+
+    private function featuredFirst(array $elements): array
+    {
+        $featured = array_filter($elements, fn ($element) => $this->currentChapter->isFeatured($element));
+
+        return array_values($featured + array_diff_key($elements, $featured));
     }
 
     private function latestPublished(string $class, string $condition, array $parameters, ?int $limit = null): array
@@ -166,7 +195,7 @@ class NewsFeed
             $this->latestPublished(Personnage::class, 'e.estPj = :estPj', ['estPj' => false])
         );
 
-        return array_slice(array_merge($players, $others), 0, $limit);
+        return array_slice($this->featuredFirst(array_merge($players, $others)), 0, $limit);
     }
 
     public function latestAmong(array $keys, int $limit, array $criteria = []): array
@@ -178,7 +207,7 @@ class NewsFeed
             }
         }
 
-        return array_slice($this->newestFirst($elements), 0, $limit);
+        return array_slice($this->featuredFirst($this->newestFirst($elements)), 0, $limit);
     }
 
     public function newestFirst(array $elements): array
@@ -199,14 +228,15 @@ class NewsFeed
             return [];
         }
 
-        $byDate = function ($a, $b) {
-            return $this->visibility->unlockedAt($b) <=> $this->visibility->unlockedAt($a);
+        $order = function ($a, $b) {
+            return [$this->currentChapter->isFeatured($b), $this->visibility->unlockedAt($b)]
+                <=> [$this->currentChapter->isFeatured($a), $this->visibility->unlockedAt($a)];
         };
 
         $references = array_map(function ($id) use ($class) {
             return $this->entityManager->getReference($class, $id);
         }, $ids);
-        usort($references, $byDate);
+        usort($references, $order);
 
         $qb = $this->entityManager->createQueryBuilder()
             ->select('e')
@@ -216,7 +246,7 @@ class NewsFeed
                 return $reference->getId();
             }, array_slice($references, 0, $limit)));
         $elements = $this->joinSheet($qb, $class)->getQuery()->getResult();
-        usort($elements, $byDate);
+        usort($elements, $order);
 
         return $elements;
     }

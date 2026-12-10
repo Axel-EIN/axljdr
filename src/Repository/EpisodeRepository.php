@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Access;
+use App\Entity\Chapitre;
 use App\Entity\Episode;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -45,9 +46,13 @@ class EpisodeRepository extends ServiceEntityRepository
         ;
     }
 
-    public function findLastPublished(int $limit, bool $playedOnly = false): array
+    public function findLastPublished(int $limit, bool $playedOnly = false, ?Chapitre $chapter = null): array
     {
         $qb = self::onlyPublished($this->createQueryBuilder('e'), 'e');
+
+        if ($chapter !== null) {
+            $qb->andWhere('e.chapitreParent = :chapter')->setParameter('chapter', $chapter);
+        }
 
         if ($playedOnly) {
             $qb->andWhere('e.scenes IS NOT EMPTY');

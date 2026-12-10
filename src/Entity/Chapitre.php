@@ -55,6 +55,11 @@ class Chapitre
     private $closed = true;
 
     /**
+     * @ORM\Column(type="boolean", options={"default": false})
+     */
+    private $featured = false;
+
+    /**
      * @ORM\ManyToOne(targetEntity=Saison::class, inversedBy="chapitres")
      * @ORM\JoinColumn(nullable=false)
      */
@@ -156,6 +161,18 @@ class Chapitre
     public function setClosed(bool $closed): self
     {
         $this->closed = $closed;
+
+        return $this;
+    }
+
+    public function isFeatured(): bool
+    {
+        return $this->featured;
+    }
+
+    public function setFeatured(bool $featured): self
+    {
+        $this->featured = $featured;
 
         return $this;
     }

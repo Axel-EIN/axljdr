@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\Chapitre;
 use App\Entity\Episode;
 use App\Entity\Scene;
 use App\Repository\ChapitreRepository;
@@ -20,6 +21,7 @@ class CurrentChapter
     private $episodeRepository;
     private $chapitreRepository;
     private $lastEpisode = false;
+    private $featured = false;
     private $chapterIds;
     private $elementIds = [];
 
@@ -36,10 +38,29 @@ class CurrentChapter
     public function lastEpisode(): ?Episode
     {
         if ($this->lastEpisode === false) {
-            $this->lastEpisode = $this->episodeRepository->findLastPublished(1)[0] ?? null;
+            $this->lastEpisode = $this->episodeRepository->findLastPublished(1, false, $this->featured())[0] ?? null;
         }
 
         return $this->lastEpisode;
+    }
+
+    public function featured(): ?Chapitre
+    {
+        if ($this->featured === false) {
+            $this->featured = $this->chapitreRepository->findOneBy(['featured' => true]);
+        }
+
+        return $this->featured;
+    }
+
+    public function isFeatured($element): bool
+    {
+        return $this->featured() !== null && $this->isRevealed($element);
+    }
+
+    public function featuredIds(string $key): array
+    {
+        return $this->featured() === null ? [] : array_keys($this->elementIds($key));
     }
 
     public function isRevealed($element): bool
@@ -52,7 +73,8 @@ class CurrentChapter
     private function chapterIds(): array
     {
         if ($this->chapterIds === null) {
-            $this->chapterIds = $this->chapitreRepository->findOpenIds();
+            $featured = $this->featured();
+            $this->chapterIds = $featured === null ? $this->chapitreRepository->findOpenIds() : [$featured->getId()];
         }
 
         return $this->chapterIds;

@@ -27,6 +27,10 @@ class AdminChapterType extends AbstractType
                 'required' => false, 'label' => 'Chapitre terminé',
                 'help' => 'Ses éléments Commun ne restent visibles que pour les personnages qui les ont débloqués.',
             ])
+            ->add('featured', CheckboxType::class, [
+                'required' => false, 'label' => 'Chapitre mis en avant',
+                'help' => "Seul chapitre en cours tant qu'il est mis en avant. L'accueil montre sa dernière séance et place ses éléments en tête. Un seul chapitre à la fois.",
+            ])
             ->add('titre', TextType::class)
             ->add('citation', TextareaType::class, ['required' => false, 'empty_data' => null])
             ->add('image', FileType::class, [

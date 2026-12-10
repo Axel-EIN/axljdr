@@ -48,6 +48,7 @@ class AdminChapterController extends AbstractController
                 'numero:Ordre:number',
                 'couleur:Couleur:color',
                 'citation:Citation:bool',
+                'featured:Mis en avant:bool',
             ],
         ]);
     }
@@ -83,6 +84,7 @@ class AdminChapterController extends AbstractController
 
             $em->persist($chapter);
             $em->flush();
+            $this->keepFeaturedUnique($chapter, $chapterRepository);
             $this->addFlash('success', 'Le chapitre a bien été créé.');
 
             $newSiblings = $chapterRepository->findBy(['saisonParent' => $chapter->getSaisonParent()->getId()]);
@@ -134,6 +136,7 @@ class AdminChapterController extends AbstractController
             }
 
             $this->getDoctrine()->getManager()->flush();
+            $this->keepFeaturedUnique($chapter, $chapterRepository);
             $this->addFlash('success', 'Le chapitre a bien été modifié.');
 
             if (!empty($request->query->get('redirect')) && $request->query->get('redirect') == 'story')
@@ -185,6 +188,13 @@ class AdminChapterController extends AbstractController
             return $this->redirectToRoute('story_season', ['id' => $parentSeason->getId()], Response::HTTP_SEE_OTHER);
         
         return $this->redirectToRoute('admin_chapter');
+    }
+
+    private function keepFeaturedUnique(Chapitre $chapter, ChapitreRepository $chapterRepository): void
+    {
+        if ($chapter->isFeatured()) {
+            $chapterRepository->unfeatureOthers($chapter);
+        }
     }
 
     private function imagePrefix(Chapitre $chapter): string

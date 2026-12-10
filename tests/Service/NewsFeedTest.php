@@ -9,6 +9,7 @@ use App\Entity\Scene;
 use App\Repository\EpisodeRepository;
 use App\Repository\ParticipationRepository;
 use App\Repository\PersonnageRepository;
+use App\Service\CurrentChapter;
 use App\Service\CurrentPlayer;
 use App\Service\NewsFeed;
 use App\Service\Visibility;
@@ -64,7 +65,33 @@ class NewsFeedTest extends TestCase
         $this->assertSame([$freshPlayer, $readableOther], $newsFeed->freshPlayersThenOthers(2));
     }
 
-    private function newsFeed(array $results = [], array $hidden = [], array $fresh = []): NewsFeed
+    public function testFeaturedChapterElementsComeFirstEvenWhenOlder(): void
+    {
+        $recent = $this->character(1, '2026-12-05');
+        $featuredOld = $this->character(2, '2026-11-01');
+        $featuredPublic = $this->character(3, '2026-12-01');
+
+        $newsFeed = $this->newsFeed(
+            [[$recent, $featuredPublic], [], [$featuredOld, $featuredPublic]],
+            [],
+            [],
+            [$featuredOld, $featuredPublic]
+        );
+
+        $this->assertSame([$featuredPublic, $featuredOld], $newsFeed->latest('character', 2));
+    }
+
+    public function testFeaturedChapterOthersComeBeforeFreshPlayers(): void
+    {
+        $player = $this->character(1, '2026-12-05');
+        $featuredOther = $this->character(2, '2026-11-01');
+
+        $newsFeed = $this->newsFeed([[$player], [], [], [$featuredOther]], [], [$player], [$featuredOther]);
+
+        $this->assertSame([$featuredOther, $player], $newsFeed->freshPlayersThenOthers(2));
+    }
+
+    private function newsFeed(array $results = [], array $hidden = [], array $fresh = [], array $featured = []): NewsFeed
     {
         $query = $this->createMock(Query::class);
         $query->method('getResult')->willReturnOnConsecutiveCalls(...$results);
@@ -91,8 +118,18 @@ class NewsFeedTest extends TestCase
             $this->createMock(EpisodeRepository::class),
             $this->createMock(ParticipationRepository::class),
             $this->createMock(PersonnageRepository::class),
-            $this->createMock(XpRanker::class)
+            $this->createMock(XpRanker::class),
+            $this->currentChapter($featured)
         );
+    }
+
+    private function currentChapter(array $featured): CurrentChapter
+    {
+        $currentChapter = $this->createMock(CurrentChapter::class);
+        $currentChapter->method('featuredIds')->willReturn(array_map(fn ($element) => $element->getId(), $featured));
+        $currentChapter->method('isFeatured')->willReturnCallback(fn ($element) => in_array($element, $featured, true));
+
+        return $currentChapter;
     }
 
     private function scene(array $characters, array $players = []): Scene

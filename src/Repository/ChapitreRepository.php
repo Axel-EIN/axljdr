@@ -68,4 +68,16 @@ class ChapitreRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
     }
+
+    public function unfeatureOthers(Chapitre $chapter): void
+    {
+        $this->createQueryBuilder('chapter')
+            ->update()
+            ->set('chapter.featured', ':featured')
+            ->where('chapter.id <> :id')
+            ->setParameter('featured', false)
+            ->setParameter('id', $chapter->getId())
+            ->getQuery()
+            ->execute();
+    }
 }

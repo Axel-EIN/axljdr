@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Competence;
 use App\Entity\FichePersonnage;
+use App\Entity\Objet;
 use App\Entity\Personnage;
 use App\Entity\Ring;
 
@@ -11,7 +12,8 @@ class SheetReader
 {
     public const GENDERS = ['M' => 'Homme', 'F' => 'Femme'];
 
-    private const CATEGORY_ORDER = ['OBJET' => 0, 'ARME' => 1, 'PROJECTILE' => 2, 'ARMURE' => 3];
+    private const CATEGORY_ORDER = ['ARMURE' => 0, 'ARME' => 1, 'PROJECTILE' => 2, 'OBJET' => 3];
+    private const QUALITY_ORDER = ['Mythique' => 0, 'Rare' => 1, 'Commun' => 2];
 
     public function traits(FichePersonnage $sheet): array
     {
@@ -97,14 +99,23 @@ class SheetReader
 
     public function items(FichePersonnage $sheet): array
     {
-        $items = $sheet->getInventoryItems()->toArray();
+        return $this->sortItems($sheet->getInventoryItems()->toArray());
+    }
 
-        usort($items, function ($a, $b) {
-            return [self::CATEGORY_ORDER[$a->getCategorie()] ?? count(self::CATEGORY_ORDER), $this->sortable($a->getNom())]
-                <=> [self::CATEGORY_ORDER[$b->getCategorie()] ?? count(self::CATEGORY_ORDER), $this->sortable($b->getNom())];
-        });
+    public function sortItems(array $items): array
+    {
+        usort($items, fn (Objet $a, Objet $b) => $this->itemRank($a) <=> $this->itemRank($b));
 
         return $items;
+    }
+
+    private function itemRank(Objet $item): array
+    {
+        return [
+            self::CATEGORY_ORDER[$item->getCategorie()] ?? count(self::CATEGORY_ORDER),
+            self::QUALITY_ORDER[$item->getQuality()] ?? count(self::QUALITY_ORDER),
+            $this->sortable($item->getNom()),
+        ];
     }
 
     public function slug(Personnage $character): string

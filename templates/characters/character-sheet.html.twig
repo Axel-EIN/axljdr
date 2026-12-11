@@ -1231,8 +1231,8 @@
             <tr><th>Arme</th><th>Taille</th><th>Poids</th><th>VD / Force</th><th class="edit-only"></th></tr>
           </thead>
           <tbody data-inventory-list="weapons">
-            {% for weapon in sheet.inventoryItems|filter(o => o.categorie == 'ARME')|sort((a, b) => a.nom|u.ascii|lower <=> b.nom|u.ascii|lower) %}
-              <tr class="inventory-line" data-inventory-id="{{ weapon.id }}" data-inventory-category="ARME">
+            {% for weapon in inventory_items|filter(o => o.categorie == 'ARME') %}
+              <tr class="inventory-line" data-inventory-id="{{ weapon.id }}">
                 <th scope="row" class="inventory-name">{{ weapon.nom }}</th>
                 <td>{{ weapon.taille|lower|capitalize|default('—') }}</td>
                 <td>{{ weapon.poids|lower|capitalize|default('—') }}</td>
@@ -1250,13 +1250,17 @@
       <div class="card card-block">
         <div class="card-title-cartouche">Équipement & Possessions</div>
 
-        {% set inventory_order = {'OBJET': 0, 'PROJECTILE': 1, 'ARMURE': 2} %}
         <ul class="inventory-list" data-inventory-list="items">
-          {% for object in sheet.inventoryItems|filter(o => o.categorie != 'ARME')|sort((a, b) =>
-              [inventory_order[a.categorie]|default(9), a.nom|u.ascii|lower]
-              <=> [inventory_order[b.categorie]|default(9), b.nom|u.ascii|lower]) %}
-            <li class="inventory-line" data-inventory-id="{{ object.id }}" data-inventory-category="{{ object.categorie }}">
-              <span class="inventory-name">{{ object.nom }}</span>
+          {% for object in inventory_items|filter(o => o.categorie != 'ARME') %}
+            <li class="inventory-line" data-inventory-id="{{ object.id }}">
+              {% if object.imageAffichee %}
+                <img class="inventory-image" src="{{ asset(object.imageAffichee) }}" alt="" loading="lazy" />
+              {% endif %}
+              {% if element_readable(object) %}
+                <a class="inventory-name" href="{{ path('rules_object', {id: object.id}) }}">{{ object.nom }}</a>
+              {% else %}
+                <span class="inventory-name">{{ object.nom }}</span>
+              {% endif %}
               {% if object.categorie == 'ARMURE' %}
                 <i class="fa-solid fa-shield-halved text-graydust" title="Armure"></i>
               {% endif %}
@@ -1813,15 +1817,15 @@
       }
 
       const INVENTORY_GROUPS = [
-          ['OBJET', 'Divers'],
+          ['ARMURE', 'Armures'],
           ['ARME', 'Armes'],
           ['PROJECTILE', 'Projectiles'],
-          ['ARMURE', 'Armures'],
+          ['OBJET', 'Divers'],
       ];
 
-      function inventoryRank(category) {
-          const i = INVENTORY_GROUPS.findIndex(([c]) => c === category);
-          return i === -1 ? INVENTORY_GROUPS.length : i;
+      function inventoryOrder(id) {
+          const object = (cfg.objects || []).find(o => o.id === parseInt(id, 10));
+          return object ? object.order : Infinity;
       }
 
       function inventoryKind(category) {
@@ -1873,7 +1877,17 @@
 
       function buildItemLine(object) {
           const li = document.createElement('li');
-          const name = document.createElement('span');
+
+          if (object.image) {
+              const image = document.createElement('img');
+              image.className = 'inventory-image';
+              image.src = object.image;
+              image.alt = '';
+              li.appendChild(image);
+          }
+
+          const name = document.createElement(object.url ? 'a' : 'span');
+          if (object.url) name.href = object.url;
           name.className = 'inventory-name';
           name.textContent = object.nom;
           li.appendChild(name);
@@ -1897,15 +1911,9 @@
           const line = kind === 'weapons' ? buildWeaponLine(object) : buildItemLine(object);
           line.classList.add('inventory-line');
           line.dataset.inventoryId = object.id;
-          line.dataset.inventoryCategory = object.categorie;
           appendInventoryRemove(line);
 
-          const rank = inventoryRank(object.categorie);
-          const next = Array.from(list.children).find(existing => {
-              const other = inventoryRank(existing.dataset.inventoryCategory);
-              if (other !== rank) return other > rank;
-              return existing.querySelector('.inventory-name').textContent.trim().localeCompare(object.nom, 'fr') > 0;
-          });
+          const next = Array.from(list.children).find(existing => inventoryOrder(existing.dataset.inventoryId) > object.order);
           list.insertBefore(line, next || null);
       }
 

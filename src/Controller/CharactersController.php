@@ -21,10 +21,12 @@ use App\Service\HistoryRanker;
 use App\Service\Locator;
 use App\Service\XpRanker;
 use App\Service\SheetExport;
+use App\Service\SheetReader;
 use App\Service\SheetRules;
 use App\Service\Visibility;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Response;
@@ -177,7 +179,7 @@ class CharactersController extends AbstractController
     /**
      * @Route("/characters/sheet/{id}", name="characters_sheet")
      */
-    public function showSheet(FichePersonnage $sheet, CompetenceRepository $skillRepository, AvantageRepository $advantageRepository, ObjetRepository $objectRepository, SortRepository $spellRepository, Visibility $visibility, XpRanker $xpRanker): Response
+    public function showSheet(FichePersonnage $sheet, CompetenceRepository $skillRepository, AvantageRepository $advantageRepository, ObjetRepository $objectRepository, SortRepository $spellRepository, Visibility $visibility, XpRanker $xpRanker, Packages $packages, SheetReader $sheetReader): Response
     {
         $isOwnCharacter = $this->isOwnCharacter($sheet->getPersonnage());
 
@@ -274,10 +276,13 @@ class CharactersController extends AbstractController
 
         $owned = array_map(fn ($object) => $object->getId(), $sheet->getInventoryItems()->toArray());
 
-        foreach ($objectRepository->findBy([], ['nom' => 'ASC']) as $object) {
-            if (!$visibility->isReadable($object) && !in_array($object->getId(), $owned, true)) {
-                continue;
-            }
+        $objects = array_filter(
+            $objectRepository->findBy([], ['nom' => 'ASC']),
+            fn ($object) => $visibility->isReadable($object) || in_array($object->getId(), $owned, true)
+        );
+        $order = array_flip(array_map(fn ($object) => $object->getId(), $sheetReader->sortItems($objects)));
+
+        foreach ($objects as $object) {
 
             $objectsJson[] = [
                 'id' => $object->getId(),
@@ -287,6 +292,9 @@ class CharactersController extends AbstractController
                 'taille' => $object->getTaille(),
                 'poids' => $object->getPoids(),
                 'vdOuForce' => $object->getVdOuForce(),
+                'image' => $object->getImageAffichee() ? $packages->getUrl($object->getImageAffichee()) : null,
+                'url' => $visibility->isReadable($object) ? $this->generateUrl('rules_object', ['id' => $object->getId()]) : null,
+                'order' => $order[$object->getId()],
             ];
         }
 
@@ -294,6 +302,7 @@ class CharactersController extends AbstractController
 
         return $this->render('characters/character-sheet.html.twig', [
             'sheet'              => $sheet,
+            'inventory_items'    => $sheetReader->items($sheet),
             'xp'                 => $xp,
             'rank'               => $xpRanker->rank($xp['total']),
             'is_own_character'   => $isOwnCharacter,

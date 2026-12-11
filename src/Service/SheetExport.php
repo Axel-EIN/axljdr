@@ -16,6 +16,7 @@ class SheetExport
     private const FRAME = 'Cadre Illu.png';
     private const RINGS_OVERLAY = 'Character Sheet Verso Elements.png';
     private const TECHNIQUES_OVERLAY = 'Character Sheet Verso Techniques.png';
+    private const DOUBLE_ROW_OVERLAY = 'Character Sheet Verso Double Row.png';
 
     private const ILLUSTRATION = [1136, 45, 472, 548];
     private const ILLUSTRATION_FOCUS = 0.1;
@@ -154,6 +155,13 @@ class SheetExport
     private const INVENTORY_STEP = 41;
     private const INVENTORY_ROWS = 22;
     private const INVENTORY_TEXT = [1152, 365];
+    private const INVENTORY_IMAGE = [1146, 101, 76];
+    private const INVENTORY_IMAGE_TOP = 26;
+    private const INVENTORY_IMAGE_GAP = 10;
+    private const INVENTORY_DOUBLE_ROW = [1142, 27, 471, 79];
+    private const INVENTORY_DOUBLE_BASELINE = 20;
+    private const INVENTORY_DOUBLE_LEADING = 24;
+    private const INVENTORY_SIZE = 22;
 
     private const PURSE_BASELINE = 1240;
     private const PURSE_COLUMNS = ['koku' => 1219, 'bu' => 1378, 'zeni' => 1536];
@@ -462,10 +470,45 @@ class SheetExport
     private function inventory(PdfWriter $pdf, FichePersonnage $sheet): void
     {
         [$x, $width] = self::INVENTORY_TEXT;
+        [$imageX, $imageWidth, $imageHeight] = self::INVENTORY_IMAGE;
+        $row = 0;
 
-        foreach (array_slice($this->reader->items($sheet), 0, self::INVENTORY_ROWS) as $row => $item) {
-            $pdf->text($item->getNom(), $x, self::INVENTORY_FIRST + $row * self::INVENTORY_STEP, 22, ['width' => $width]);
+        foreach ($this->reader->items($sheet) as $item) {
+            if ($row >= self::INVENTORY_ROWS) {
+                break;
+            }
+
+            $baseline = self::INVENTORY_FIRST + $row * self::INVENTORY_STEP;
+            $image = $this->imageOf($item->getImageAffichee());
+
+            if ($image === null || $row + 2 > self::INVENTORY_ROWS) {
+                $pdf->text($item->getNom(), $x, $baseline, self::INVENTORY_SIZE, ['width' => $width]);
+                $row++;
+                continue;
+            }
+
+            [$rowX, $rowTop, $rowWidth, $rowHeight] = self::INVENTORY_DOUBLE_ROW;
+            $pdf->overlay($this->sheet(self::DOUBLE_ROW_OVERLAY), $rowX, $baseline - $rowTop, $rowWidth, $rowHeight);
+            $pdf->cover($image, $imageX, $baseline - self::INVENTORY_IMAGE_TOP, $imageWidth, $imageHeight, 0.5, true);
+
+            $textX = $imageX + $imageWidth + self::INVENTORY_IMAGE_GAP;
+            $textWidth = $width - ($textX - $x);
+            $lines = min(2, $pdf->lineCount($item->getNom(), self::INVENTORY_SIZE, $textWidth));
+            $top = $baseline + self::INVENTORY_DOUBLE_BASELINE - intdiv(($lines - 1) * self::INVENTORY_DOUBLE_LEADING, 2);
+            $pdf->block([$item->getNom()], $textX, $top, $textWidth, self::INVENTORY_SIZE, self::INVENTORY_DOUBLE_LEADING, ['lines' => 2]);
+            $row += 2;
         }
+    }
+
+    private function imageOf(?string $path): ?string
+    {
+        if (empty($path)) {
+            return null;
+        }
+
+        $file = $this->publicDirectory . '/' . ltrim($path, '/');
+
+        return is_readable($file) ? $file : null;
     }
 
     private function purse(PdfWriter $pdf, FichePersonnage $sheet): void

@@ -57,9 +57,9 @@ class PdfWriter
         $this->place($image, $x, $y, $width ?? $image['width'], $height ?? $image['height']);
     }
 
-    public function cover(string $path, int $x, int $y, int $width, int $height, float $verticalFocus = 0.5): void
+    public function cover(string $path, int $x, int $y, int $width, int $height, float $verticalFocus = 0.5, bool $keepAlpha = false): void
     {
-        $this->place($this->rasterize($path, $width / $height, $verticalFocus), $x, $y, $width, $height);
+        $this->place($this->rasterize($path, $width / $height, $verticalFocus, $keepAlpha), $x, $y, $width, $height);
     }
 
     public function disc(int $centerX, int $centerY, int $radius, array $fill): void

@@ -79,6 +79,38 @@ class FileHandlerTest extends TestCase
         $this->assertFileExists($this->root . '/lieux/mon-reduced.webp');
     }
 
+    public function testImageWithoutFileOrRemovalKeepsCurrent(): void
+    {
+        $this->image('mon.png', IMAGETYPE_PNG);
+
+        $path = $this->handler('mon.png')->update(null, 'assets/img/lieux/mon.png', false, 'mon', 'lieux', 'square320');
+
+        $this->assertSame('assets/img/lieux/mon.png', $path);
+        $this->assertFileExists($this->root . '/lieux/mon.png');
+    }
+
+    public function testImageRemovalDeletesCurrent(): void
+    {
+        $this->image('mon.png', IMAGETYPE_PNG);
+
+        $path = $this->handler('mon.png')->update(null, 'assets/img/lieux/mon.png', true, 'mon', 'lieux', 'square320');
+
+        $this->assertNull($path);
+        $this->assertFileDoesNotExist($this->root . '/lieux/mon.png');
+    }
+
+    public function testImageNewFileWinsOverRemoval(): void
+    {
+        $this->image('ancien.png', IMAGETYPE_PNG);
+        $this->image('mon.webp', IMAGETYPE_WEBP);
+
+        $path = $this->handler('mon.webp')->update($this->upload(), 'assets/img/lieux/ancien.png', true, 'mon', 'lieux', 'square320');
+
+        $this->assertSame('assets/img/lieux/mon.webp', $path);
+        $this->assertFileExists($this->root . '/lieux/mon.webp');
+        $this->assertFileDoesNotExist($this->root . '/lieux/ancien.png');
+    }
+
     public function testPdfWithoutFileOrRemovalKeepsCurrent(): void
     {
         $this->pdf('regle.pdf');

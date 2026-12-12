@@ -37,6 +37,17 @@
     filter: brightness(0.85);
   }
 
+  &:is(button)::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-target));
+    height: var(--touch-target);
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+
   > * { grid-area: 1 / 1; }
 
   .plan-marker-label { text-box: trim-both cap alphabetic; }
@@ -138,6 +149,8 @@
   &.no-image .plan-marker-tip-image-open { display: none; }
 
   .plan-marker-tip-card {
+    --focus-color: var(--color-primary);
+
     position: relative;
     pointer-events: auto;
     padding: 0.75rem 0.9rem;
@@ -227,6 +240,16 @@
     font-size: var(--fontsize-regular);
   }
 
+  .plan-marker-tip-gm {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    color: color-mix(in srgb, var(--accent) 60%, var(--color-black));
+    font-size: var(--fontsize-small);
+    font-weight: 700;
+  }
+
   .plan-marker-tip-text {
     max-height: var(--tip-text-max, 9rem);
     margin: 0.5rem 0 0;
@@ -243,7 +266,7 @@
 
   .plan-marker-tip-link { font-size: var(--fontsize-small); }
 
-  :is(.plan-marker-tip-view, .plan-marker-tip-explore) {
+  :is(.plan-marker-tip-view, .plan-marker-tip-explore, .plan-marker-tip-reveal) {
     padding: 0;
     border: 0;
     background: none;

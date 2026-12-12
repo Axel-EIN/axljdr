@@ -48,7 +48,7 @@ class AdminCharacterController extends AbstractController
               'joueur.pseudo:Player',
               'icone:Portrait:symbol:NA_PERSO_PORTRAIT_{genre}',
               'nom:Nom',
-              'prenom:Prénom::bold',
+              'prenom:Prénom:bold',
               'famille.nom:Famille',
               'ecole.nom:Ecole',
               'clan.nom:Clan',

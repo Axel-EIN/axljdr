@@ -1,0 +1,17 @@
+{% if time_of_day %}
+  <div class="scene-player-tint {{ time_of_day }}" aria-hidden="true"></div>
+{% endif %}
+
+{% if weather == constant('App\\Entity\\Ambience::MIST') %}
+  <div class="mist-veil play" aria-hidden="true">
+    <div class="mist-layer far"></div>
+    <div class="mist-layer mid"></div>
+    <div class="mist-layer near"></div>
+  </div>
+{% elseif weather == constant('App\\Entity\\Ambience::FIRE') %}
+  <div class="scene-player-blaze" aria-hidden="true"></div>
+  <canvas class="scene-player-weather" data-weather="flames" aria-hidden="true"></canvas>
+  <canvas class="scene-player-weather" data-weather="embers" aria-hidden="true"></canvas>
+{% elseif weather in constant('App\\Entity\\Ambience::CANVAS_WEATHERS') %}
+  <canvas class="scene-player-weather" data-weather="{{ weather }}" aria-hidden="true"></canvas>
+{% endif %}

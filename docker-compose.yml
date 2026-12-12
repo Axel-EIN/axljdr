@@ -14,6 +14,15 @@ services:
       db:
         condition: service_healthy
 
+  vite:
+    image: node:20-alpine
+    profiles: ["battle"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /var/www/html/assets/battle
+    volumes:
+      - .:/var/www/html
+    command: sh -c "npm ci && npm run dev"
+
   db:
     image: mariadb:10.6
     environment:

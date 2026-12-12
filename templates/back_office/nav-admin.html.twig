@@ -7,9 +7,11 @@
             {element: 'chapter', label: 'Chapitres'},
             {element: 'episode', label: 'Épisodes'},
             {element: 'scene', label: 'Scènes'},
+            {element: 'stage', label: 'Scènes de jeu'},
             {element: 'character', label: 'Personnages'},
             {element: 'sheet', label: 'Fiches'},
             {element: 'development', label: 'Développements'},
+            {element: 'battle', label: 'Combats'},
             {element: 'clan', label: 'Factions'},
             {element: 'family', label: 'Familles'},
             {element: 'archive', label: 'Archives'},
@@ -28,6 +30,9 @@
         {% for nav in navs %}
             {% set element, label = nav.element, nav.label %}
             {{ include('/back_office/btn-gm-tab-link.html.twig') }}
+            {% if element == 'stage' %}
+                <a class="nav-link gm-link" href="{{ path('scene_manager') }}"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i> Gestionnaire de scènes</a>
+            {% endif %}
         {% endfor %}
 
     {% endif %}

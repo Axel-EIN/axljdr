@@ -30,7 +30,7 @@ class PlayerCharacterType extends AbstractType
             ])
             ->add('playerNotes', TextareaType::class, [
                 'required' => false,
-                'label' => 'Notes de background pour le Maître de Jeu',
+                'label' => 'Notes de background pour le MJ',
                 'attr' => ['rows' => 8],
                 'constraints' => [new Length(['max' => PlayerSheetType::TEXT_MAX_LENGTH])],
             ])
@@ -39,7 +39,7 @@ class PlayerCharacterType extends AbstractType
         if ($options['is_gm']) {
             $builder->add('gmNotes', TextareaType::class, [
                 'required' => false,
-                'label' => 'Notes privées du Maître de Jeu',
+                'label' => 'Notes privées du MJ',
                 'attr' => ['rows' => 8],
             ]);
         }

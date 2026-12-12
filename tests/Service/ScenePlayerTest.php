@@ -619,6 +619,58 @@ class ScenePlayerTest extends TestCase
         $this->player()->changeLocation($this->location(1, Access::PUBLIC));
     }
 
+    public function testChangeLocationDuringABattleOfTheStageMovesTheGame(): void
+    {
+        $prepared = $this->location(1, Access::PUBLIC);
+        $other = $this->location(2, Access::PUBLIC);
+        $stage = (new Stage())->setLocation($prepared);
+        $player = $this->player();
+        $player->show($stage);
+        $player->showBattle($this->battle(Battle::STATUS_STARTED)->setStage($stage));
+
+        $this->assertTrue($player->changeLocation($other));
+        $this->assertSame($other, $this->state->getLocation());
+        $this->assertSame($prepared, $stage->getLocation());
+        $this->assertSame(PlayState::BATTLE, $this->state->getMode());
+        $this->assertSame($other, $player->frame()['location']);
+
+        $player->leaveBattle();
+
+        $this->assertSame($other, $player->frame()['location']);
+    }
+
+    public function testChangeLocationRefusesDuringABattleOutsideTheStage(): void
+    {
+        $player = $this->player();
+        $player->show(new Stage());
+        $player->showBattle($this->battle(Battle::STATUS_STARTED));
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $player->changeLocation($this->location(1, Access::PUBLIC));
+    }
+
+    public function testChangeLocationRefusesDuringABattleOfAStageWithoutGame(): void
+    {
+        $player = $this->player();
+        $player->showBattle($this->battle(Battle::STATUS_STARTED)->setStage(new Stage()));
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $player->changeLocation($this->location(1, Access::PUBLIC));
+    }
+
+    public function testChangeLocationRefusesDuringTheExploration(): void
+    {
+        $player = $this->player();
+        $player->show(new Stage());
+        $player->explore($this->location(1, Access::PUBLIC), null);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $player->changeLocation($this->location(2, Access::PUBLIC));
+    }
+
     public function testShowAddsTheGroupToTheStageCast(): void
     {
         $prepared = $this->character(20)->setAccess(Access::PUBLIC);

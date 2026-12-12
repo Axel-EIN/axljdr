@@ -1,0 +1,32 @@
+<section class="scene-manager-panel" aria-labelledby="scene-manager-stages-title" data-part="stages">
+  <div class="scene-manager-panel-head">
+    <h2 id="scene-manager-stages-title" class="scene-manager-panel-title">Scènes de jeu</h2>
+    <button type="button" class="btn-medium btn-primary-style gm" data-modal-form="{{ path('scene_manager_stage_create') }}" data-title="Nouvelle Scène de jeu"><i class="fa-solid fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;Nouvelle Scène de jeu</button>
+  </div>
+
+  {% if stages is empty %}
+    <p class="scene-manager-hint">Aucune Scène de jeu. Créez la première avec « Nouvelle Scène de jeu ».</p>
+  {% else %}
+    <ul class="scene-manager-stages">
+      {% for stage in stages %}
+        {% set shown = state.mode == 'stage' and stage is same as(state.stage) %}
+        {% set on_screen = stage is same as(stage_on_screen) %}
+        <li class="scene-manager-card{{ shown ? ' current' }}" data-stage="{{ stage.id }}">
+          <img class="scene-manager-stage-image" src="{{ asset(image_small(stage.image|default(NA_169))) }}" alt="" loading="lazy" />
+          <span class="scene-manager-stage-title">{{ stage.title }}</span>
+          {% if stage.location %}
+            <span class="scene-manager-stage-place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ stage.location.nom }}</span>
+          {% endif %}
+          <div class="scene-manager-stage-actions">
+            <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_show', {id: stage.id}) }}"{% if shown %} disabled{% endif %}>
+              <i class="fa-solid fa-eye" aria-hidden="true"></i>&nbsp;&nbsp;{{ shown ? 'Montrée' : 'Montrer' }}
+            </button>
+            <button type="button" class="btn-medium btn-quaternary-style light" data-modal-form="{{ path('scene_manager_stage_edit', {id: stage.id}) }}" data-title="Modifier « {{ stage.title }} »" data-delete="{{ path('scene_manager_stage_delete', {id: stage.id}) }}" data-delete-confirm="Supprimer définitivement la Scène de jeu « {{ stage.title }} » ?{{ on_screen ? ' ' ~ constant('App\\Service\\ScenePlayer::SHOWN_STAGE_WARNING') }}">
+              <i class="fa-solid fa-pen" aria-hidden="true"></i>&nbsp;&nbsp;Modifier
+            </button>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>

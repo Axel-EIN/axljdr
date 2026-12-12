@@ -44,7 +44,7 @@ class AdminObjectController extends AbstractController
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
                 'icon:Icône:symbol:NA_ICON',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'categorie:Catégorie',
                 'type:Type',
                 'numero:Ordre:number',

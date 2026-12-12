@@ -1,12 +1,24 @@
 {% extends 'element.html.twig' %}
 
-{% macro stat_mod(id, value, unit) %}
-  <div class="stat-mod edit-only">
-    <label for="mod-input-{{ id }}">Modificateur ({{ unit }})</label>
+{% macro stat_mod(id, value, unit, stat, score) %}
+  {% set modifier_min = constant('App\\Entity\\FichePersonnage::MODIFIER_MIN') %}
+  {% set modifier_max = constant('App\\Entity\\FichePersonnage::MODIFIER_MAX') %}
+  {% set dice_max = constant('App\\Entity\\FichePersonnage::DICE_MODIFIER_MAX') %}
+  <div class="stat-mod edit-only" data-mod="{{ id }}" data-stat-text="{{ stat }}" data-stat-score="{{ score }}">
     {% if unit == 'XgY' %}
-      <input type="text" id="mod-input-{{ id }}" class="form-control form-control-sm" value="{{ value }}" placeholder="ex: 1g0" pattern="\d+g\d+" />
+      <label for="mod-input-{{ id }}">Dés en plus (0g0 à {{ dice_max }}g{{ dice_max }})</label>
+      <input type="text" id="mod-input-{{ id }}" class="form-control form-control-sm" value="{{ value }}" placeholder="ex : 1g0"
+             pattern="{{ constant('App\\Entity\\FichePersonnage::DICE_MODIFIER_PATTERN') }}"
+             title="X dés lancés et Y dés gardés en plus, de 0 à {{ dice_max }} chacun (ex : 1g0, 2g1)" />
+      <span class="stat-mod-preview" hidden></span>
+      <div class="invalid-feedback">{{ constant('App\\Entity\\FichePersonnage::DICE_MODIFIER_MESSAGE') }}</div>
     {% else %}
-      <input type="number" id="mod-input-{{ id }}" class="form-control form-control-sm" value="{{ value }}" />
+      <label for="mod-input-{{ id }}">Modificateur ({{ modifier_min }} à {{ modifier_max }})</label>
+      <button type="button" class="stat-mod-step" data-mod-step="-1" aria-label="Diminuer le modificateur"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+      <input type="number" id="mod-input-{{ id }}" class="form-control form-control-sm" value="{{ value }}" step="1" min="{{ modifier_min }}" max="{{ modifier_max }}" />
+      <button type="button" class="stat-mod-step" data-mod-step="1" aria-label="Augmenter le modificateur"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+      <span class="stat-mod-preview" hidden></span>
+      <div class="invalid-feedback">Nombre entier de {{ modifier_min }} à {{ modifier_max }} attendu.</div>
     {% endif %}
   </div>
 {% endmacro %}
@@ -450,22 +462,23 @@
 
         </div>
 
-        <div class="my-4 d-flex w-100 justify-content-center align-items-center">
-          <button type="button" id="btn-sheet-edit" class="btn-primary-style btn-large{% if not is_own_character %} gm{% endif %}">
-            <i class="fas fa-edit"></i> {{ is_own_character ? 'Éditer ma fiche' : 'Éditer la fiche' }}
-          </button>
-          <button type="button" id="btn-sheet-cancel" class="btn btn-secondary btn-sm ml-3" style="display:none;">
-            <i class="fas fa-times"></i> Annuler
-          </button>
-          <button type="button" id="btn-sheet-save" class="btn btn-success btn-sm ml-3" style="display:none;">
-            <i class="fas fa-check"></i> Valider
-          </button>
-          <a class="btn-icon-medium primary{% if not is_own_character %} gm{% endif %} ml-3" href="{{ path('characters_sheet_pdf', {id: sheet.id}) }}">
-            <i class="fas fa-print" title="Imprimer la fiche en PDF"></i>
-          </a>
-        </div>
-
       </div>
+
+      <div class="my-4 d-flex w-100 justify-content-center align-items-center">
+        <button type="button" id="btn-sheet-edit" class="btn-primary-style btn-large{% if not is_own_character %} gm{% endif %}">
+          <i class="fas fa-edit"></i> {{ is_own_character ? 'Éditer ma fiche' : 'Éditer la fiche' }}
+        </button>
+        <button type="button" id="btn-sheet-cancel" class="btn btn-secondary btn-sm ml-3" style="display:none;">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+        <button type="button" id="btn-sheet-save" class="btn btn-success btn-sm ml-3" style="display:none;">
+          <i class="fas fa-check"></i> Valider
+        </button>
+        <a class="btn-icon-medium primary{% if not is_own_character %} gm{% endif %} ml-3" href="{{ path('characters_sheet_pdf', {id: sheet.id}) }}">
+          <i class="fas fa-print" title="Imprimer la fiche en PDF"></i>
+        </a>
+      </div>
+      <p class="edit-only d-lg-none text-small text-alternate text-center">Édition des traits disponible sur ordinateur.</p>
 
     </div>
 
@@ -753,10 +766,6 @@
         {% endif %}
       {% endfor %}
 
-    {# ====================================== #}
-    {# ===== [CARD-BLOC-SECTION] SPELLS ===== #}
-    {# ====================================== #}
-
       {% if class_name == 'Shugenja' or spells_by_ring is not empty %}
 
         {% set rings = {TERRE: FLAT_TERRE, AIR: FLAT_AIR, FEU: FLAT_FEU, EAU: FLAT_EAU} %}
@@ -828,10 +837,6 @@
         </div>
 
       {% endif %}
-
-        {# ===================================== #}
-        {# ===== [CARD-BLOC-SECTION] KIHOS ===== #}
-        {# ===================================== #}
 
       {% if class_name == 'Moine' or kihos_by_ring is not empty %}
 
@@ -965,7 +970,7 @@
                 <span class="bold" data-stat="initiative-avg">{{ (((rank + eff_reflexes) ~ 'g' ~ eff_reflexes)|expected_roll) + initiative_mod }}</span>
                 <div data-stat="heavy-weapon"{% if not (sheet.armeActuelle and sheet.armeActuelle.type == 'LOURDE') %} class="d-none"{% endif %}>-5 (arme lourde)</div>
               </div>
-              {{ sheet_macros.stat_mod('initiative', sheet.initiativeModifier ?? '', 'nombre') }}
+              {{ sheet_macros.stat_mod('initiative', sheet.initiativeModifier ?? '', 'nombre', 'initiative', 'initiative-avg') }}
             </li>
 
             {% set combat_skill_value = 0 %}
@@ -1028,7 +1033,7 @@
                 <br/>
                 <small class="text-alternate">Choisissez une compétence de combat principal</small>
               </div>
-              {{ sheet_macros.stat_mod('attack', sheet.attaqueModifier ?? '', 'XgY') }}
+              {{ sheet_macros.stat_mod('attack', sheet.attaqueModifier ?? '', 'XgY', 'attack', 'attack-avg') }}
             </li>
 
             <li class="list-group-item p-0 px-3 py-1 flex gap-2 edit-only"
@@ -1097,7 +1102,7 @@
                 <br/>
                 <small class="text-alternate">Choisissez une arme principale</small>
               </div>
-              {{ sheet_macros.stat_mod('dmg', sheet.dmgModifier ?? '', 'XgY') }}
+              {{ sheet_macros.stat_mod('dmg', sheet.dmgModifier ?? '', 'XgY', 'damage', 'damage-avg') }}
             </li>
 
             {% set tn_mod = sheet.ndModifier ?? 0 %}
@@ -1123,7 +1128,7 @@
                   Avec Armure
                 </small>
               {% endif %}
-              {{ sheet_macros.stat_mod('tn', sheet.ndModifier ?? '', 'nombre') }}
+              {{ sheet_macros.stat_mod('tn', sheet.ndModifier ?? '', 'nombre', 'tn-hit', 'tn-hit') }}
             </li>
 
             {% if sheet.armure %}
@@ -1141,7 +1146,7 @@
             <li class="list-group-item px-3 py-2 d-flex flex-wrap">
               <div class="flex-grow-1">
                 Réduction
-                <br><span class="bold ml-2 text-strong">{{ armor_reduction + reduction_mod }}</span>
+                <br><span class="bold ml-2 text-strong" data-stat="reduction">{{ armor_reduction + reduction_mod }}</span>
                 &nbsp;
                 <i
                   class="fa-solid fa-shield-halved"
@@ -1157,12 +1162,12 @@
                     </div>
                 "></i>
               </div>
-              <div class="text-right">
+              <div class="text-right read-only">
                 {% if reduction_mod != 0 %}
                   <br/><small class="text-muted">({{ armor_reduction }} armure {{ reduction_mod > 0 ? '+' : '' }}{{ reduction_mod }} modif.)</small>
                 {% endif %}
               </div>
-              {{ sheet_macros.stat_mod('reduction', sheet.reductionModifier ?? '', 'nombre') }}
+              {{ sheet_macros.stat_mod('reduction', sheet.reductionModifier ?? '', 'nombre', 'reduction', 'reduction') }}
             </li>
 
             <li class="list-group-item px-3 py-2 d-flex">
@@ -1309,7 +1314,9 @@
           characterClassId: {{ character_class_id }},
           rank: {{ rank }},
           armorTn: {{ sheet.armure and sheet.armure.ndArmure ? sheet.armure.ndArmure : 0 }},
+          armorReduction: {{ sheet.armure.reduction ?? 0 }},
           tnModifier: {{ sheet.ndModifier ?? 0 }},
+          reductionModifier: {{ sheet.reductionModifier ?? 0 }},
           healthyHpPerEarth: {{ healthy_hp_per_earth }},
           woundedHpPerEarth: {{ wounded_hp_per_earth }},
           woundedLevelCount: {{ wound_levels|length - 1 }},
@@ -1334,6 +1341,7 @@
           damageModifierStr: {% if sheet.dmgModifier %}{{ sheet.dmgModifier|json_encode|raw }}{% else %}null{% endif %}
       };
     </script>
+    <script src="{{ asset('scripts/character-sheet-modifiers.js') }}"></script>
     <script>
     (function () {
       const cfg = window.SHEET_CONFIG;
@@ -1541,6 +1549,8 @@
           if (tnNode) tnNode.textContent = tnBase;
           const armorTnNode = document.querySelector('[data-stat="tn-hit-armor"]');
           if (armorTnNode) armorTnNode.textContent = tnBase + cfg.armorTn;
+          const reductionNode = document.querySelector('[data-stat="reduction"]');
+          if (reductionNode) reductionNode.textContent = cfg.armorReduction + cfg.reductionModifier;
 
           const earth = rings.terre;
           const hpHealthy = document.querySelector('[data-stat="hp-healthy"]');
@@ -1676,7 +1686,11 @@
               btnSave.classList.toggle('btn-danger', remaining < 0);
               btnSave.classList.toggle('btn-success', remaining >= 0);
           }
+
+          modifiers.refreshPreviews();
       }
+
+      const modifiers = SheetModifiers(cfg, article, recalculate);
 
       const SKILL_CAT_ORDER = ['Bugei', 'Noble', 'Marchand', 'Dégradante'];
       function buildSkillSelect(selectedId) {
@@ -2213,6 +2227,10 @@
           refreshSpellSelects();
           document.querySelectorAll('.inventory-line').forEach(appendInventoryRemove);
           refreshInventorySelect();
+
+          modifiers.bind();
+          recalculate();
+          modifiers.snapshot();
       }
 
       function getSpecsCell(row) {
@@ -2304,6 +2322,12 @@
       }
 
       function submitSheet() {
+          const invalidField = modifiers.firstInvalidField();
+          if (invalidField) {
+              invalidField.reportValidity();
+              return;
+          }
+
           const form = document.createElement('form');
           form.method = 'POST';
           form.action = cfg.editUrl;

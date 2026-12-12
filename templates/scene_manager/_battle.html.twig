@@ -1,0 +1,103 @@
+{% set shown = state.battle %}
+{% set others = battles|filter(battle => battle is not same as(shown)) %}
+{% set open = others|filter(battle => battle.status != constant('App\\Entity\\Battle::STATUS_FINISHED')) %}
+{% set finished = others|filter(battle => battle.status == constant('App\\Entity\\Battle::STATUS_FINISHED')) %}
+{% import 'scene_manager/_battle_buttons.html.twig' as battle_buttons %}
+{% set back = {stage: 'Revenir à la scène', exploration: "Revenir à l'exploration"}[state.sceneMode]|default('Quitter le combat') %}
+<section class="scene-manager-panel" aria-labelledby="scene-manager-battle-title" data-part="battle">
+  <div class="scene-manager-panel-head">
+    <h2 id="scene-manager-battle-title" class="scene-manager-panel-title">Combat</h2>
+    <button type="button" class="btn-medium btn-primary-style gm" data-modal-form="{{ path('scene_manager_battle_create') }}" data-title="Nouveau combat"><i class="fa-solid fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;Nouveau combat</button>
+  </div>
+
+  {% if not shown and cast is not empty %}
+    <h3 class="scene-manager-subtitle">Combat de la scène</h3>
+    <div class="scene-manager-sides">
+      {% for side, camp in {left: 'A', right: 'B'} %}
+        {% set members = cast|filter(entry => entry.side == side) %}
+        <div class="scene-manager-side">
+          <h4 class="scene-manager-side-title">Camp {{ camp }} <span>({{ side == 'left' ? 'gauche' : 'droite' }})</span></h4>
+          {% if members is empty %}
+            <p class="scene-manager-hint">Aucun participant.</p>
+          {% else %}
+            <ul class="scene-manager-list">
+              {% for entry in members %}
+                <li class="scene-manager-cast-member{{ entry.character.estPj ? ' player' }}{{ entry.known ? '' : ' unknown' }}">
+                  <img class="scene-manager-portrait" src="{{ asset(image_small(entry.character.icone|default(NA_PERSO_PORTRAIT))) }}" alt="" />
+                  <span class="scene-manager-name">{{ entry.character.prenom ?: entry.character.nomComplet }}</span>
+                  <button type="button" class="scene-manager-member-action" data-action="{{ path('scene_manager_cast_swap', {id: entry.character.id}) }}" title="Passer {{ entry.character.nomComplet }} dans le camp {{ camp == 'A' ? 'B' : 'A' }}" aria-label="Passer {{ entry.character.nomComplet }} dans le camp {{ camp == 'A' ? 'B' : 'A' }}">
+                    <i class="fa-solid {{ side == 'left' ? 'fa-arrow-right' : 'fa-arrow-left' }}" aria-hidden="true"></i>
+                  </button>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <form class="scene-manager-quick-battle" action="{{ path('scene_manager_battle_quick') }}" data-action-form data-confirm="Lancer le combat avec ces deux camps ? Les écrans montrent le combat.">
+      {% if state.stage %}
+        <div class="custom-control custom-checkbox">
+          <input type="checkbox" class="custom-control-input" id="scene-manager-in-scene" name="in_scene" value="1" checked />
+          <label class="custom-control-label" for="scene-manager-in-scene">Dans le lieu et le moment de la scène</label>
+        </div>
+      {% endif %}
+      <button type="submit" class="btn-medium btn-primary-style gm"{% if not sides_ready %} disabled{% endif %}><i class="fa-solid fa-khanda" aria-hidden="true"></i>&nbsp;&nbsp;Lancer le combat</button>
+    </form>
+    <p class="scene-manager-hint">Le côté d'un participant sur la scène donne son camp. Un PNJ sans fiche prend les statistiques rapides de base ; « Modifier » les ajuste.</p>
+  {% endif %}
+
+  {% if shown %}
+    <div class="scene-manager-card current">
+      <span class="scene-manager-name"><i class="fa-solid fa-khanda" aria-hidden="true"></i> {{ shown.title }}</span>
+      <span class="scene-manager-tag">{{ shown.statusLabel }}</span>
+      <div class="scene-manager-buttons">
+        {% if shown.status == constant('App\\Entity\\Battle::STATUS_STARTED') %}
+          <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_battle_pause', {id: shown.id}) }}"><i class="fa-solid fa-pause" aria-hidden="true"></i>&nbsp;&nbsp;Mettre le combat en pause</button>
+        {% elseif shown.status == constant('App\\Entity\\Battle::STATUS_PAUSED') %}
+          <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_battle_resume', {id: shown.id}) }}"><i class="fa-solid fa-play" aria-hidden="true"></i>&nbsp;&nbsp;Reprendre le combat</button>
+        {% endif %}
+        <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_battle_leave') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>&nbsp;&nbsp;{{ back }}</button>
+      </div>
+      {% if shown.live %}
+        <form class="scene-manager-select-form" action="{{ path('scene_manager_battle_end', {id: shown.id}) }}" data-action-form data-confirm="Terminer le combat ? Les écrans reviennent à ce qui était montré avant.">
+          <label class="sr-only" for="scene-manager-winner">Vainqueur</label>
+          <select id="scene-manager-winner" class="form-control form-control-sm" name="winner">
+            <option value="{{ constant('App\\Entity\\Battle::WINNER_NONE') }}">Aucun vainqueur</option>
+            <option value="{{ constant('App\\Entity\\Combatant::SIDE_A') }}">Vainqueur : camp A</option>
+            <option value="{{ constant('App\\Entity\\Combatant::SIDE_B') }}">Vainqueur : camp B</option>
+          </select>
+          <button type="submit" class="btn-medium btn-quaternary-style light"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>&nbsp;&nbsp;Terminer</button>
+        </form>
+      {% endif %}
+      <div class="scene-manager-buttons">
+        {{ battle_buttons.edit(shown) }}
+        <a class="btn-medium btn-quaternary-style light" href="{{ path('battle', {id: shown.id}) }}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>&nbsp;&nbsp;Ouvrir la page du combat</a>
+        {{ battle_buttons.delete(shown, 'Les écrans reviennent à ce qui était montré avant.') }}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if battles is empty %}
+    <p class="scene-manager-hint">Aucun combat. Créez le premier avec « Nouveau combat ».</p>
+  {% endif %}
+
+  {% if open is not empty %}
+    <ul class="scene-manager-list">
+      {% for battle in open %}
+        {{ include('scene_manager/_battle_item.html.twig', {battle, missing: missing_stats[battle.id]|default(null)}, with_context = false) }}
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if finished is not empty %}
+    <details class="scene-manager-finished">
+      <summary>Combats terminés ({{ finished|length }})</summary>
+      <ul class="scene-manager-list">
+        {% for battle in finished %}
+          {{ include('scene_manager/_battle_item.html.twig', {battle, missing: missing_stats[battle.id]|default(null)}, with_context = false) }}
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</section>

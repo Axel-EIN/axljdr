@@ -1,4 +1,4 @@
-(function () {
+const Exploration = (function () {
   const ZOOM_LEVELS = [1, 1.5, 2, 3, 4];
   const GAUGE_STEPS = 2;
   const GAUGE_DECAY = 1500;
@@ -21,11 +21,20 @@
   const FOG_RADIUS = 0.09;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  document.querySelectorAll('[data-exploration]').forEach(setup);
+  document.querySelectorAll('[data-exploration]:not([data-live])').forEach(function (root) { setup(root); });
 
-  function setup(root) {
+  function setup(root, previous) {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const maps = [];
+    const handle = {
+      destroy: function () {
+        controller.abort();
+        maps.forEach(function (map) { map.destroy(); });
+      },
+    };
     const frame = root.querySelector('.exploration-frame');
-    if (!frame) return;
+    if (!frame) return handle;
 
     const zoomColumn = frame.querySelector('.exploration-zoom');
     const zoomLabel = zoomColumn.querySelector('.exploration-zoom-level');
@@ -41,6 +50,7 @@
     const texts = Array.from(root.querySelectorAll('[data-level-text]'));
     const fullscreenButtons = Array.from(root.querySelectorAll('[data-exploration-fullscreen]'));
     const world = root.classList.contains('world');
+    const live = 'live' in root.dataset;
     const withHistory = 'history' in root.dataset;
     const rootLevels = Array.from(frame.querySelectorAll(':scope > .exploration-level'));
     const viewers = new Map();
@@ -49,14 +59,18 @@
     const loaded = {};
 
     let path = rootLevels.slice();
-    let index = 0;
+    let index = root.dataset.start ? Math.max(0, rootLevels.findIndex(function (level) { return level.dataset.level === root.dataset.start; })) : 0;
     let busy = false;
     let pressure = { count: 0, direction: 0, timer: null };
 
-    if (path.length === 0) return;
+    if (path.length === 0) return handle;
 
     rootLevels.forEach(prepare);
     if (root.dataset.location) loaded[root.dataset.location] = rootLevels.filter(isImage);
+
+    function tipOf(marker) {
+      return frame.querySelector('[id="' + marker.getAttribute('aria-controls') + '"]');
+    }
 
     function isImage(level) {
       return level.classList.contains('image');
@@ -255,7 +269,7 @@
 
       function placeTips() {
         level.querySelectorAll('.plan-marker[aria-expanded="true"]').forEach(function (marker) {
-          placeTip(marker, document.getElementById(marker.getAttribute('aria-controls')));
+          placeTip(marker, tipOf(marker));
         });
       }
 
@@ -279,7 +293,7 @@
       function selectedImage() {
         const marker = level.querySelector('.plan-marker[aria-expanded="true"]');
         if (!marker) return null;
-        const button = document.getElementById(marker.getAttribute('aria-controls')).querySelector('[data-marker-image]');
+        const button = tipOf(marker).querySelector('[data-marker-image]');
         return button ? { marker: marker, button: button } : null;
       }
 
@@ -372,8 +386,8 @@
         e.preventDefault();
         start(e.clientX, e.clientY);
       });
-      document.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); });
-      document.addEventListener('mouseup', end);
+      document.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); }, { signal: signal });
+      document.addEventListener('mouseup', end, { signal: signal });
 
       stage.addEventListener('click', function (e) {
         if (!moved) return;
@@ -435,7 +449,7 @@
           if (marker === except) return;
           marker.setAttribute('aria-expanded', 'false');
           delete marker.dataset.peek;
-          document.getElementById(marker.getAttribute('aria-controls')).hidden = true;
+          tipOf(marker).hidden = true;
         });
         syncCurrent();
       }
@@ -449,7 +463,7 @@
       }
 
       level.querySelectorAll('.plan-marker[aria-controls]').forEach(function (marker) {
-        const tip = document.getElementById(marker.getAttribute('aria-controls'));
+        const tip = tipOf(marker);
 
         function peek(e) {
           if (e.pointerType !== 'mouse' || drag) return;
@@ -497,10 +511,10 @@
 
       document.addEventListener('click', function (e) {
         if (!e.target.closest('.plan-marker-tip, .plan-marker, .exploration-zoom')) closeTips();
-      });
+      }, { signal: signal });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeTips();
-      });
+      }, { signal: signal });
 
       if (!picture.complete || !picture.naturalWidth) picture.addEventListener('load', reset, { once: true });
 
@@ -547,6 +561,7 @@
       const overview = level.querySelector(':scope > .exploration-overview');
       options.hidden = !isImage(level) || !level.querySelector('.plan-marker[aria-controls]');
       frame.style.setProperty('--overview-offset', overview ? overview.offsetWidth + 'px' : '0px');
+      frame.style.setProperty('--overview-lift', overview ? overview.offsetHeight + 'px' : '0px');
       labelsButton.classList.toggle('active', labelsOn);
       labelsButton.setAttribute('aria-pressed', labelsOn);
       viewers.forEach(function (viewer, image) {
@@ -664,7 +679,14 @@
       trail.innerHTML = '';
       if (trail.hidden) return;
       const home = root.dataset.mapUrl;
-      if (home) {
+      if (live) {
+        const map = path.findIndex(function (step) { return step.dataset.level === 'map'; });
+        if (map >= 0) {
+          addCrumb('Empire', map);
+        } else {
+          addText('Empire');
+        }
+      } else if (home) {
         addLink('Empire', expanded() ? home + (home.includes('?') ? '&' : '?') + FULLSCREEN_PARAM + '=1' : home);
       } else if (!isImage(path[0])) {
         addCrumb(path[0].dataset.label, 0);
@@ -699,6 +721,12 @@
         const position = lastPositionOf(String(ancestor.id));
         if (position >= 0) {
           addCrumb(ancestor.name, position);
+        } else if (live) {
+          if (ancestor.explorable && root.dataset.fragmentUrl) {
+            addButton(ancestor.name, function () { explore(null, String(ancestor.id), pointOf(null)); });
+          } else {
+            addText(ancestor.name);
+          }
         } else if (ancestor.url) {
           addLink(ancestor.name, ancestor.url);
         } else {
@@ -731,11 +759,15 @@
     }
 
     function addCrumb(label, position) {
+      addButton(label, function () { navigate(position); });
+    }
+
+    function addButton(label, action) {
       const crumb = document.createElement('button');
       crumb.type = 'button';
       crumb.className = 'exploration-crumb';
       crumb.textContent = label;
-      crumb.addEventListener('click', function () { navigate(position); });
+      crumb.addEventListener('click', action);
       trail.appendChild(crumb);
     }
 
@@ -796,6 +828,20 @@
       resetPressure();
       transition(from, target, direction, origin || pointOf(null), child);
       sync();
+      announce();
+    }
+
+    function announce() {
+      const level = current();
+      const child = path[index + 1];
+      const location = isImage(level) ? level.dataset.location : (child && isImage(child) ? child.dataset.location : root.dataset.location);
+      root.dispatchEvent(new CustomEvent('exploration:change', { bubbles: true, detail: { location: location, level: level.dataset.level, marker: level.dataset.marker || null, gmOnly: isGmOnly(level) } }));
+    }
+
+    function isGmOnly(level) {
+      const button = level.dataset.marker ? root.querySelector('[data-marker-image][data-marker="' + level.dataset.marker + '"]') : null;
+      const marker = button ? markerOfTip(button) : null;
+      return marker !== null && marker.classList.contains('gm-only');
     }
 
     function transition(from, to, direction, origin, child) {
@@ -882,7 +928,8 @@
         enter(loaded[location], origin, marker);
         return;
       }
-      loaded[location] = fetch(url)
+      const source = root.dataset.fragmentUrl ? root.dataset.fragmentUrl + '?location=' + encodeURIComponent(location) : url;
+      loaded[location] = fetch(source)
         .then(function (response) { return response.ok ? response.text() : Promise.reject(response); })
         .then(function (html) {
           const holder = document.createElement('div');
@@ -913,6 +960,7 @@
       level.className = 'exploration-level image';
       level.dataset.level = 'marker';
       level.dataset.label = button.dataset.markerTitle;
+      level.dataset.marker = button.dataset.marker;
       level.dataset.location = parent.dataset.location;
       level.dataset.name = parent.dataset.name;
       level.dataset.trail = parent.dataset.trail || '';
@@ -950,6 +998,30 @@
 
     function openMarkerImage(button, marker) {
       enter([markerLevel(button, marker)], pointOf(marker), marker);
+    }
+
+    function markerOfTip(element) {
+      return frame.querySelector('[aria-controls="' + element.closest('.plan-marker-tip').id + '"]');
+    }
+
+    function imageButtonOf(id) {
+      return id ? current().querySelector('[data-marker-image][data-marker="' + id + '"]') : null;
+    }
+
+    function startOnMarker(id) {
+      const button = imageButtonOf(id);
+      if (!button) return;
+      path = path.slice(0, index + 1).concat([markerLevel(button, markerOfTip(button))]);
+      index++;
+    }
+
+    function followMarker(id) {
+      if (isImage(current()) && current().dataset.level === 'marker') {
+        climb();
+        return;
+      }
+      const button = imageButtonOf(id);
+      if (button) openMarkerImage(button, markerOfTip(button));
     }
 
     function setOverview(level, from, marker) {
@@ -1013,7 +1085,7 @@
     root.addEventListener('click', function (e) {
       const view = e.target.closest('[data-marker-image]');
       if (view) {
-        openMarkerImage(view, frame.querySelector('[aria-controls="' + view.closest('.plan-marker-tip').id + '"]'));
+        openMarkerImage(view, markerOfTip(view));
         return;
       }
       const button = e.target.closest('[data-explore]');
@@ -1021,7 +1093,7 @@
         e.preventDefault();
         const tip = button.closest('.plan-marker-tip');
         const marker = tip
-          ? frame.querySelector('[aria-controls="' + tip.id + '"]')
+          ? markerOfTip(button)
           : frame.querySelector('.other-location-marker[data-location="' + button.dataset.location + '"]');
         explore(button.dataset.explore, button.dataset.location, pointOf(marker), tip ? marker : null);
         return;
@@ -1044,105 +1116,125 @@
 
     frame.querySelectorAll('.exploration-switch').forEach(addSwitch);
 
-    let placeholder = null;
+    function setupFullscreen() {
+      let placeholder = null;
 
-    function setExpanded(on) {
-      root.classList.toggle('expanded', on);
-      if (!on && placeholder) {
-        root.classList.remove('pseudo');
+      function setExpanded(on) {
+        root.classList.toggle('expanded', on);
+        if (!on && placeholder) {
+          root.classList.remove('pseudo');
+          placeholder.replaceWith(root);
+          placeholder = null;
+        }
+        fullscreenButtons.forEach(function (button) {
+          button.classList.toggle('active', on);
+          button.setAttribute('aria-pressed', on);
+        });
+        window.dispatchEvent(new Event('resize'));
+        sync();
+      }
+
+      function openPseudo() {
+        placeholder = document.createComment('exploration');
+        root.before(placeholder);
+        document.body.appendChild(root);
+        root.classList.add('pseudo');
+        setExpanded(true);
+      }
+
+      fullscreenButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          if (expanded()) {
+            if (document.fullscreenElement === root) {
+              document.exitFullscreen();
+            } else {
+              setExpanded(false);
+            }
+          } else if (root.requestFullscreen) {
+            root.requestFullscreen().catch(openPseudo);
+          } else {
+            openPseudo();
+          }
+        });
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        if (root.classList.contains('pseudo')) return;
+        setExpanded(document.fullscreenElement === root);
+      }, { signal: signal });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && root.classList.contains('pseudo')) setExpanded(false);
+      }, { signal: signal });
+
+      function stopUpgrade() {
+        document.removeEventListener('pointerdown', upgradeToFullscreen, true);
+        document.removeEventListener('keydown', upgradeToFullscreen, true);
+      }
+
+      function upgradeToFullscreen(e) {
+        if (!root.classList.contains('pseudo') || !root.requestFullscreen) {
+          stopUpgrade();
+          return;
+        }
+        if (e.key === 'Escape' || (e.target.closest && e.target.closest('[data-exploration-fullscreen]'))) return;
+        stopUpgrade();
         placeholder.replaceWith(root);
         placeholder = null;
+        root.classList.remove('pseudo');
+        root.requestFullscreen().catch(openPseudo);
       }
-      fullscreenButtons.forEach(function (button) {
-        button.classList.toggle('active', on);
-        button.setAttribute('aria-pressed', on);
-      });
-      window.dispatchEvent(new Event('resize'));
-      sync();
+
+      const address = new URL(window.location.href);
+      if (address.searchParams.has(FULLSCREEN_PARAM)) {
+        address.searchParams.delete(FULLSCREEN_PARAM);
+        history.replaceState(history.state, '', address.pathname + address.search + address.hash);
+        openPseudo();
+        document.addEventListener('pointerdown', upgradeToFullscreen, { capture: true, signal: signal });
+        document.addEventListener('keydown', upgradeToFullscreen, { capture: true, signal: signal });
+      }
     }
 
-    function openPseudo() {
-      placeholder = document.createComment('exploration');
-      root.before(placeholder);
-      document.body.appendChild(root);
-      root.classList.add('pseudo');
-      setExpanded(true);
+    if (live) {
+      fullscreenButtons.forEach(function (button) { button.hidden = true; });
+      root.querySelectorAll('.map-frame').forEach(function (map) { maps.push(MapView.setup(map)); });
+    } else {
+      setupFullscreen();
     }
-
-    fullscreenButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        if (expanded()) {
-          if (document.fullscreenElement === root) {
-            document.exitFullscreen();
-          } else {
-            setExpanded(false);
-          }
-        } else if (root.requestFullscreen) {
-          root.requestFullscreen().catch(openPseudo);
-        } else {
-          openPseudo();
-        }
-      });
-    });
-
-    document.addEventListener('fullscreenchange', function () {
-      if (root.classList.contains('pseudo')) return;
-      setExpanded(document.fullscreenElement === root);
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && root.classList.contains('pseudo')) setExpanded(false);
-    });
 
     window.addEventListener('resize', function () {
       viewers.forEach(function (viewer, level) {
         if (level.classList.contains('active')) viewer.refresh();
       });
       syncOptions();
-    });
-
-    function stopUpgrade() {
-      document.removeEventListener('pointerdown', upgradeToFullscreen, true);
-      document.removeEventListener('keydown', upgradeToFullscreen, true);
-    }
-
-    function upgradeToFullscreen(e) {
-      if (!root.classList.contains('pseudo') || !root.requestFullscreen) {
-        stopUpgrade();
-        return;
-      }
-      if (e.key === 'Escape' || (e.target.closest && e.target.closest('[data-exploration-fullscreen]'))) return;
-      stopUpgrade();
-      placeholder.replaceWith(root);
-      placeholder = null;
-      root.classList.remove('pseudo');
-      root.requestFullscreen().catch(openPseudo);
-    }
-
-    const address = new URL(window.location.href);
-    if (address.searchParams.has(FULLSCREEN_PARAM)) {
-      address.searchParams.delete(FULLSCREEN_PARAM);
-      history.replaceState(history.state, '', address.pathname + address.search + address.hash);
-      openPseudo();
-      document.addEventListener('pointerdown', upgradeToFullscreen, true);
-      document.addEventListener('keydown', upgradeToFullscreen, true);
-    }
+    }, { signal: signal });
 
     if (withHistory) {
       history.replaceState({ exploration: 0 }, '');
       window.addEventListener('popstate', function (e) {
         const next = e.state && typeof e.state.exploration === 'number' ? e.state.exploration : 0;
         if (next !== index && path[next]) go(next);
-      });
+      }, { signal: signal });
     }
 
+    const startMarker = root.dataset.startMarker || '';
+    const sameSpot = previous && previous.dataset.location === root.dataset.location && previous.dataset.start === root.dataset.start;
+    const shownMarker = sameSpot ? previous.dataset.startMarker || '' : startMarker;
+    const animated = (shownMarker === '') !== (startMarker === '');
+    startOnMarker(animated ? shownMarker : startMarker);
+
     path.forEach(function (level, position) {
-      if (position === 0) {
+      if (position === index) {
         activate(level);
       } else {
         deactivate(level);
       }
     });
     sync();
+    announce();
+    if (animated) followMarker(startMarker);
+    return handle;
   }
+
+  return { setup: setup };
 })();

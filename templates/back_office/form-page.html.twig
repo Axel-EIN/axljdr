@@ -1,0 +1,4 @@
+{% if form.children|filter(child => 'textarea' in child.vars.block_prefixes) is not empty %}
+    {{ include('back_office/text-syntax-help.html.twig') }}
+{% endif %}
+{{ include('admin_' ~ entity ~ '/_form.html.twig', {button_gm: true, cancel_path: cancel_path is defined ? cancel_path : path('admin_' ~ entity)}) }}

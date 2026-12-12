@@ -192,7 +192,7 @@
 }
 
 [data-trait-eff] {
-  .edit-mode & select { width: 3em; display: inline-block; vertical-align: middle; }
+  .edit-mode & select { width: auto; min-width: 3rem; padding: 0 0.25rem; display: inline-block; vertical-align: middle; }
 }
 
 .skill-select {
@@ -226,6 +226,53 @@
   input {
     display: inline-block;
     width: 6rem;
+    vertical-align: middle;
+
+    &[type="number"] {
+      width: 4rem;
+      text-align: center;
+      appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button { appearance: none; }
+
+      &.is-invalid {
+        padding-right: 0.5rem;
+        background-image: none;
+      }
+    }
+  }
+
+  .stat-mod-step {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    vertical-align: middle;
+    border-radius: 50%;
+    color: var(--color-alternate);
+    font-size: var(--fontsize-mini);
+    transition: all var(--motion-hover);
+
+    &:hover:not(:disabled) { color: var(--color-strong); }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  }
+
+  .stat-mod-preview {
+    margin-left: 0.5rem;
+    font-size: var(--fontsize-small);
+    font-weight: bold;
+    white-space: nowrap;
+    vertical-align: middle;
+
+    &.up { color: var(--color-green-success); }
+
+    &.down { color: var(--color-reddanger); }
   }
 }
 

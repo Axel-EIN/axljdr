@@ -3,4 +3,6 @@
     --spacer-base: 1rem;
     --spacer-double: 2rem;
     --spacer-triple-semi: 3.5rem;
+    --touch-target: 44px;
+    --btn-primary-padding-block: 12px;
 }

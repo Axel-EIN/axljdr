@@ -198,6 +198,13 @@ class XpRanker
         return (int) ($discounted ? $advantage->getDiscount() : $advantage->getCout());
     }
 
+    public function statusOf(Personnage $character): array
+    {
+        return CharacterStats::healthOf($character->getFichePersonnage()) + [
+            'rank' => $this->rank($this->total($character)),
+        ];
+    }
+
     public function rank(int $total): int
     {
         $rank = 1;

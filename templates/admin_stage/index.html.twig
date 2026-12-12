@@ -1,0 +1,10 @@
+{% extends 'back_office/list-element.html.twig' %}
+
+{% block list_tools %}
+    <a href="{{ path('scene_manager') }}" class="btn-medium btn-primary-style gm mr-3">
+        <i class="fa-solid fa-clapperboard" aria-hidden="true"></i>&nbsp;&nbsp;Gestionnaire de scènes
+    </a>
+    {% if play_live() %}
+        {{ include('parts/badge-live.html.twig', with_context = false) }}
+    {% endif %}
+{% endblock %}

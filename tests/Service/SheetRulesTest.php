@@ -13,11 +13,13 @@ use App\Repository\ObjetRepository;
 use App\Repository\PersonnageRepository;
 use App\Service\SheetRules;
 use App\Service\XpRanker;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Tests\EntityFactoryTrait;
 use PHPUnit\Framework\TestCase;
 
 class SheetRulesTest extends TestCase
 {
+    use EntityFactoryTrait;
+
     private Objet $bareHands;
     private SheetRules $rules;
 
@@ -120,7 +122,7 @@ class SheetRulesTest extends TestCase
             $sheet->{'set' . ucfirst($trait)}(2);
         }
 
-        $character = $this->entity(Personnage::class, ['participations' => new ArrayCollection()]);
+        $character = $this->newCharacter();
         $character->setFichePersonnage($sheet);
 
         return $sheet;
@@ -134,18 +136,5 @@ class SheetRulesTest extends TestCase
     private function object(int $id, string $name, string $category): Objet
     {
         return $this->entity(Objet::class, ['id' => $id, 'nom' => $name, 'categorie' => $category]);
-    }
-
-    private function entity(string $class, array $properties): object
-    {
-        $entity = new $class();
-
-        foreach ($properties as $name => $value) {
-            $property = new \ReflectionProperty($class, $name);
-            $property->setAccessible(true);
-            $property->setValue($entity, $value);
-        }
-
-        return $entity;
     }
 }

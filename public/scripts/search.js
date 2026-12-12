@@ -1,3 +1,11 @@
+const SearchText = (function () {
+    function normalize(text) {
+        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    return { normalize: normalize };
+})();
+
 $(document).ready(function ()
 {
     $('form.search-bar').each(function () {

@@ -1,0 +1,5 @@
+<div class="dropdown-menu dropdown-dark">
+  {% for key, label in choices %}
+    <button type="button" class="dropdown-item{{ (current ?? '') == key ? ' active' }}" data-action="{{ path('scene_manager_ambience') }}" data-fields="{{ {field, value: key}|json_encode }}"{% if (current ?? '') == key %} aria-current="true"{% endif %}>{{ label }}</button>
+  {% endfor %}
+</div>

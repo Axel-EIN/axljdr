@@ -20,7 +20,6 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Validator\Constraints\Length;
-use Symfony\Component\Validator\Constraints\Regex;
 
 class AdminSheetType extends AbstractType
 {
@@ -75,34 +74,6 @@ class AdminSheetType extends AbstractType
                 'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('o')
                     ->where('o.categorie = :cat')->setParameter('cat', 'ARMURE')->orderBy('o.nom', 'ASC'),
             ])
-            ->add('reductionModifier', IntegerType::class, ['required' => false, 'label' => 'Modificateur de réduction'])
-            ->add('ndModifier', IntegerType::class, ['required' => false, 'label' => 'Modificateur de ND pour être touché'])
-            ->add('dmgModifier', TextType::class, [
-                'required' => false,
-                'label'    => 'Modificateur de dommages (XgY)',
-                'attr'     => ['placeholder' => 'ex: 1g0'],
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^\d+g\d+$/',
-                        'message' => 'Le format doit être XgY (ex: 1g0, 2g1).',
-                    ]),
-                ],
-            ])
-            ->add('initiativeModifier', IntegerType::class, [
-                'required' => false,
-                'label'    => 'Modificateur d\'initiative',
-            ])
-            ->add('attaqueModifier', TextType::class, [
-                'required' => false,
-                'label'    => 'Modificateur d\'attaque (XgY)',
-                'attr'     => ['placeholder' => 'ex: 1g0'],
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^\d+g\d+$/',
-                        'message' => 'Le format doit être XgY (ex: 1g0, 2g1).',
-                    ]),
-                ],
-            ])
             ->add('honneur', NumberType::class, ['required' => false, 'scale' => 1, 'attr' => ['min' => 0, 'max' => 10, 'step' => 0.1]])
             ->add('gloire', NumberType::class, ['required' => false, 'scale' => 1, 'attr' => ['min' => 0, 'max' => 10, 'step' => 0.1]])
             ->add('infamie', NumberType::class, ['required' => false, 'scale' => 1, 'attr' => ['min' => 0, 'max' => 10, 'step' => 0.1]])
@@ -137,8 +108,11 @@ class AdminSheetType extends AbstractType
             ->add('vide', IntegerType::class)
             ->add('inventoryItems', EntityType::class, [
                 'class' => Objet::class,
+                'label' => 'Objets possédés',
                 'choice_label' => 'nom',
                 'multiple' => true,
+                'expanded' => true,
+                'block_prefix' => 'check_list',
                 'required' => false,
                 'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('o')->orderBy('o.nom', 'ASC'),
             ])
@@ -159,6 +133,8 @@ class AdminSheetType extends AbstractType
                     ->orderBy('s.categorie', 'ASC')->addOrderBy('s.anneau', 'ASC')->addOrderBy('s.niveau', 'ASC')->addOrderBy('s.nom', 'ASC'),
             ])
         ;
+
+        SheetModifierFields::add($builder, true);
 
         $skillOptions = [
             'class' => Competence::class,

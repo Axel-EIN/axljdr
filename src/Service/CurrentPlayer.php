@@ -8,16 +8,58 @@ use Symfony\Component\Security\Core\Security;
 
 class CurrentPlayer
 {
+    private const SELF = 'self';
+
+    private const PARTY = 'party';
+
     private $security;
+    private $party;
 
     public function __construct(Security $security)
     {
         $this->security = $security;
     }
 
+    public function asParty(array $party, callable $render): mixed
+    {
+        $previous = $this->party;
+        $this->party = array_values($party);
+
+        try {
+            return $render();
+        } finally {
+            $this->party = $previous;
+        }
+    }
+
+    public function isParty(): bool
+    {
+        return $this->party !== null;
+    }
+
+    public function perspectiveCharacters(): array
+    {
+        if ($this->isParty()) {
+            return $this->party;
+        }
+
+        $character = $this->navigatingCharacter();
+
+        return $character === null ? [] : [$character];
+    }
+
+    public function perspectiveKey(): string
+    {
+        if (!$this->isParty()) {
+            return self::SELF;
+        }
+
+        return self::PARTY . ':' . implode(',', array_map(fn (Personnage $character) => $character->getId(), $this->party));
+    }
+
     public function navigatingCharacter(): ?Personnage
     {
-        return $this->seesAll() ? null : $this->mainCharacter();
+        return $this->isParty() || $this->seesAll() ? null : $this->mainCharacter();
     }
 
     public function mainCharacter(): ?Personnage
@@ -44,7 +86,7 @@ class CurrentPlayer
 
     public function seesAll(): bool
     {
-        return $this->security->isGranted('ROLE_GM');
+        return !$this->isParty() && $this->security->isGranted('ROLE_GM');
     }
 
     public function characterIds(): array

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Personnage;
+use App\Entity\Status;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -22,12 +23,12 @@ class PersonnageRepository extends ServiceEntityRepository
         parent::__construct($registry, Personnage::class);
     }
 
-    public function findAllPJsSorted(?int $saisonId = null, ?int $chapitreId = null, ?int $episodeId = null)
+    public function findAllPJsSorted(?int $saisonId = null, ?int $chapitreId = null, ?int $episodeId = null): array
     {
         return $this->findSorted(true, $saisonId, $chapitreId, $episodeId);
     }
 
-    public function findAllPNJsSorted(?int $saisonId = null, ?int $chapitreId = null, ?int $episodeId = null)
+    public function findAllPNJsSorted(?int $saisonId = null, ?int $chapitreId = null, ?int $episodeId = null): array
     {
         return $this->findSorted(false, $saisonId, $chapitreId, $episodeId);
     }
@@ -48,7 +49,7 @@ class PersonnageRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    private function applySaisonChapitreEpisodeFilter($qb, ?int $saisonId, ?int $chapitreId, ?int $episodeId): void
+    private function applySaisonChapitreEpisodeFilter(QueryBuilder $qb, ?int $saisonId, ?int $chapitreId, ?int $episodeId): void
     {
         if ($episodeId === null && $chapitreId === null && $saisonId === null) {
             return;
@@ -75,17 +76,17 @@ class PersonnageRepository extends ServiceEntityRepository
         $qb->andWhere($qb->expr()->in('p.id', $sub->getDQL()));
     }
 
-    public function findAllPJsExceptOne($id)
+    public function findAllPJsExceptOne(int $id): array
     {
         return $this->findExceptOne(true, $id);
     }
 
-    public function findAllPNJsExceptOne($id)
+    public function findAllPNJsExceptOne(int $id): array
     {
         return $this->findExceptOne(false, $id);
     }
 
-    private function findExceptOne(bool $estPj, $id): array
+    private function findExceptOne(bool $estPj, int $id): array
     {
         return $this->createListQueryBuilder()
             ->andWhere('p.estPj = :estPj')
@@ -98,14 +99,36 @@ class PersonnageRepository extends ServiceEntityRepository
 
     public function createPJsByNameQueryBuilder(): QueryBuilder
     {
+        return $this->createByNameQueryBuilder(true);
+    }
+
+    public function createCastQueryBuilder(): QueryBuilder
+    {
         return $this->createListQueryBuilder()
-            ->andWhere('p.estPj = true')
-            ->orderBy('p.nom', 'ASC')
+            ->andWhere('p.estPj = false OR p.status = :alive')
+            ->setParameter('alive', Status::ALIVE)
+            ->orderBy('p.estPj', 'DESC')
+            ->addOrderBy('p.nom', 'ASC')
             ->addOrderBy('p.prenom', 'ASC');
     }
 
-    public function countPersonnages() {
-        return $this->createQueryBuilder('p')
+    public function findNpcsByName(): array
+    {
+        return $this->createByNameQueryBuilder(false)->getQuery()->getResult();
+    }
+
+    public function findLivingPlayers(): array
+    {
+        return $this->createPlayersQueryBuilder()
+            ->andWhere('p.status = :alive')
+            ->setParameter('alive', Status::ALIVE)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countPersonnages(): int
+    {
+        return (int) $this->createQueryBuilder('p')
             ->select('count(p.id)')
             ->getQuery()
             ->getSingleScalarResult();
@@ -113,9 +136,7 @@ class PersonnageRepository extends ServiceEntityRepository
 
     public function findRankable(): array
     {
-        return $this->createListQueryBuilder()
-            ->andWhere('p.estPj = true')
-            ->addOrderBy('p.prenom', 'ASC')
+        return $this->createPlayersQueryBuilder()
             ->getQuery()
             ->getResult();
     }
@@ -137,6 +158,22 @@ class PersonnageRepository extends ServiceEntityRepository
             ->orderBy('p.id')
             ->getQuery()
             ->getArrayResult();
+    }
+
+    private function createByNameQueryBuilder(bool $estPj): QueryBuilder
+    {
+        return $this->createListQueryBuilder()
+            ->andWhere('p.estPj = :estPj')
+            ->setParameter('estPj', $estPj)
+            ->orderBy('p.nom', 'ASC')
+            ->addOrderBy('p.prenom', 'ASC');
+    }
+
+    private function createPlayersQueryBuilder(): QueryBuilder
+    {
+        return $this->createListQueryBuilder()
+            ->andWhere('p.estPj = true')
+            ->orderBy('p.prenom', 'ASC');
     }
 
     private function createListQueryBuilder(): QueryBuilder

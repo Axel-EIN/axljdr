@@ -182,9 +182,15 @@
 
     .nav-tools {
         display: flex;
-        flex: none;
+        flex: 0 1 auto;
         align-items: center;
+        min-width: 0;
         margin-left: auto;
+
+        .nav-live {
+            display: flex;
+            margin: 0 0.75rem;
+        }
     }
 
     .nav-icon {
@@ -201,6 +207,7 @@
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        min-width: 0;
         margin-left: 1.25rem;
         padding-left: 1.25rem;
         border-left: 1px solid var(--nav-divider);
@@ -268,7 +275,7 @@
     }
 
     .nav-user-name {
-        max-width: 11rem;
+        max-width: min(11rem, 100%);
         overflow: hidden;
         color: var(--color-whitefog);
         font-family: "Amerigo";
@@ -280,7 +287,7 @@
 
         &:is(button):hover { color: var(--color-white); }
 
-        @media (max-width: 480px) { max-width: 7.5rem; }
+        @media (max-width: 480px) { max-width: min(7.5rem, 100%); }
     }
 
     .nav-user-character {
@@ -301,7 +308,9 @@
 
     .nav-user-links {
         display: flex;
-        gap: 0.4rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0 0.4rem;
 
         a + a::before {
             content: "·";

@@ -1,0 +1,27 @@
+{% set battle = battle|default(null) %}
+
+<div class="col-12">
+    {{ form_start(form) }}
+        <div class="row form-wrapper">
+
+            {% if battle and battle.id %}
+                <div class="col-12 text-right mb-3">
+                    <a class="btn-medium btn-primary-style gm" href="{{ path('battle', {id: battle.id}) }}">
+                        <i class="fas fa-khanda"></i>&nbsp;&nbsp;Ouvrir le combat
+                    </a>
+                </div>
+            {% endif %}
+
+            {{ include('admin_battle/_fields.html.twig', {form, battle, col: 'col-6'}, with_context = false) }}
+
+            <div class="col-12 mt-3 mb-4">
+                {{ include('parts/image-field.html.twig', {
+                    field: form.background, input_id: 'admin_battle_background', prefix: 'background',
+                    current: battle ? battle.background : null, fallback: NA_169,
+                    label: 'Image de fond (1920×1080 16:9 recommandé)', width: 1920, height: 1080 }) }}
+            </div>
+
+            {{ include('/btns/btn-form.html.twig') }}
+        </div>
+    {{ form_end(form) }}
+</div>

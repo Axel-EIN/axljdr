@@ -43,7 +43,7 @@ class SheetReader
     {
         $reflexes = $sheet->attributEffectif('reflexes');
         $initiative = ($reflexes + $rank) . 'g' . $reflexes;
-        $modifier = (int) $sheet->getInitiativeModifier();
+        $modifier = $this->modifier($sheet->getInitiativeModifier());
 
         if ($modifier !== 0) {
             $initiative .= ($modifier > 0 ? '+' : '') . $modifier;
@@ -54,14 +54,24 @@ class SheetReader
 
     public function armorTn(FichePersonnage $sheet, int $rank): int
     {
-        return $sheet->attributEffectif('reflexes') * 5 + $rank + (int) $sheet->getNdModifier();
+        return $sheet->attributEffectif('reflexes') * 5 + $rank + $this->modifier($sheet->getNdModifier());
     }
 
     public function reduction(FichePersonnage $sheet): int
     {
         $armor = $sheet->getArmure();
 
-        return ($armor ? (int) $armor->getReduction() : 0) + (int) $sheet->getReductionModifier();
+        return ($armor ? (int) $armor->getReduction() : 0) + $this->modifier($sheet->getReductionModifier());
+    }
+
+    public function modifier(?int $value): int
+    {
+        return max(FichePersonnage::MODIFIER_MIN, min(FichePersonnage::MODIFIER_MAX, (int) $value));
+    }
+
+    public function diceModifier(?string $formula): array
+    {
+        return array_map(fn (int $dice) => max(0, min(FichePersonnage::DICE_MODIFIER_MAX, $dice)), DiceRoller::parse($formula));
     }
 
     public function recovery(FichePersonnage $sheet, int $rank): int

@@ -1,0 +1,14 @@
+{{ form_start(form, {attr: {class: 'scene-manager-form', 'data-modal-submit': ''}}) }}
+  <div class="form-row">
+    {{ include('admin_battle/_fields.html.twig', {form, battle, col: 'col-md-6', table_class: 'table table-sm'}, with_context = false) }}
+
+    <div class="col-md-6 form-group mt-3">
+      {{ include('scene_manager/_image_input.html.twig', {field: form.background, current: battle.background, remove: 'remove_background', label: 'Image de fond (1920×1080 16:9 recommandé)'}, with_context = false) }}
+    </div>
+  </div>
+
+  <div class="scene-manager-form-actions sticky">
+    <button type="button" class="btn-medium btn-quaternary-style" data-dismiss="modal">Annuler</button>
+    <button type="submit" class="btn-medium btn-primary-style gm"><i class="fa-solid fa-check" aria-hidden="true"></i>&nbsp;&nbsp;{{ battle.id ? 'Enregistrer' : 'Créer' }}</button>
+  </div>
+{{ form_end(form) }}

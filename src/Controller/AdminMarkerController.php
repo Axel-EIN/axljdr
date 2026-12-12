@@ -52,6 +52,7 @@ class AdminMarkerController extends AbstractController
       'article' => 'un',
       'marker' => $marker,
       'form' => $form->createView(),
+      'cancel_path' => $this->locationUrl($request, $marker),
     ]);
   }
 
@@ -79,6 +80,7 @@ class AdminMarkerController extends AbstractController
       'article' => 'un',
       'marker' => $marker,
       'form' => $form,
+      'cancel_path' => $this->locationUrl($request, $marker),
     ]);
   }
 
@@ -132,11 +134,16 @@ class AdminMarkerController extends AbstractController
 
   private function backToLocation(Request $request, PlanMarker $marker): Response
   {
+    return $this->redirect($this->locationUrl($request, $marker));
+  }
+
+  private function locationUrl(Request $request, PlanMarker $marker): string
+  {
     $section = [
       PlanMarker::SURROUNDINGS => 'location-surroundings-collapse',
       PlanMarker::EXTERIOR => 'location-exterior-collapse',
     ][$marker->getPlan()] ?? 'location-plan-collapse';
 
-    return $this->redirectToRoute('admin_location_edit', ['id' => $marker->getLocation()->getId(), 'redirect' => $request->query->get('redirect'), '_fragment' => $section]);
+    return $this->generateUrl('admin_location_edit', ['id' => $marker->getLocation()->getId(), 'redirect' => $request->query->get('redirect'), '_fragment' => $section]);
   }
 }

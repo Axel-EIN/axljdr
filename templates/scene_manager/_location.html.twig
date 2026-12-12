@@ -1,0 +1,54 @@
+{% set levels = constant('App\\Entity\\PlayState::LEVEL_LABELS') %}
+{% set exploring = state.mode == 'exploration' and state.location %}
+<section class="scene-manager-panel" aria-labelledby="scene-manager-location-title" data-part="location">
+  <h2 id="scene-manager-location-title" class="scene-manager-panel-title">Lieu</h2>
+
+  {% if exploring %}
+    <p class="scene-manager-current"><i class="fa-solid fa-compass" aria-hidden="true"></i> Exploration : {{ state.location.nom }}{% if state.level %} · {{ levels[state.level] }}{% endif %}</p>
+  {% elseif state.mode == 'stage' and state.location %}
+    <p class="scene-manager-current"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ state.location.nom }}</p>
+  {% endif %}
+
+  <div class="scene-manager-buttons">
+    {% if exploring and not known %}
+      <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_reveal_location', {id: state.location.id}) }}" data-confirm="Révéler ce lieu au Groupe des joueurs ? Le lieu est débloqué sur tout le site. Le changement est permanent.">
+        <i class="fa-solid fa-unlock" aria-hidden="true"></i>&nbsp;&nbsp;Révéler le lieu au Groupe des joueurs
+      </button>
+    {% endif %}
+    {% if exploring and state.stage %}
+      <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_back') }}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>&nbsp;&nbsp;Revenir à la scène
+      </button>
+    {% endif %}
+    {% if state.mode == 'stage' and state.location %}
+      <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_explore') }}" data-fields="{{ {location: state.location.id}|json_encode }}">
+        <i class="fa-solid fa-compass" aria-hidden="true"></i>&nbsp;&nbsp;Explorer {{ state.location.nom }}
+      </button>
+    {% endif %}
+  </div>
+
+  <form class="scene-manager-select-form" action="{{ path('scene_manager_explore') }}" data-action-form>
+    <label class="sr-only" for="scene-manager-location">Lieu à explorer</label>
+    <select id="scene-manager-location" class="form-control form-control-sm" name="location" required>
+      <option value="">Choisir un lieu</option>
+      {% for place in places %}
+        <option value="{{ place.id }}"{% if state.location is same as(place) %} selected{% endif %}>{{ place.nom }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-medium btn-quaternary-style light"><i class="fa-solid fa-compass" aria-hidden="true"></i>&nbsp;&nbsp;Explorer</button>
+  </form>
+
+  {% if exploring and linked is not empty %}
+    <h3 class="scene-manager-subtitle">Scènes de jeu liées</h3>
+    <ul class="scene-manager-list">
+      {% for stage in linked %}
+        <li>
+          <button type="button" class="scene-manager-pick-item" data-action="{{ path('scene_manager_show', {id: stage.id}) }}">
+            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            <span class="scene-manager-name">Montrer {{ stage.title }}</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>

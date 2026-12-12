@@ -1,12 +1,19 @@
 {% extends 'base.html.twig' %}
 
 {% set panel_label = app.user and is_granted('ROLE_ADMIN') ? "Panneau d'Administration" : 'Panneau du Maître' %}
+{% set battle_form = entity|default(null) == 'battle' and form is defined %}
 
 {% block title %}{{ panel_label }}{{ parent() }}{% endblock %}
 
 {% block stylesheets %}
     {{parent()}}
     <link rel="stylesheet" href="{{asset('css/forms.css')}}" />
+    {% if form is defined %}
+        <link rel="stylesheet" href="{{asset('css/components/check-list.css')}}" />
+    {% endif %}
+    {% if battle_form %}
+        <link rel="stylesheet" href="{{asset('css/components/quick-stats.css')}}" />
+    {% endif %}
     <link rel="stylesheet" href="{{asset('css/pages/backoffice.css')}}" />
 {% endblock %}
 
@@ -64,5 +71,12 @@
 
 {% block javascripts %}
     {{parent()}}
+    {% if form is defined %}
+        <script src="{{ asset('scripts/image-cropper.js') }}"></script>
+        <script src="{{ asset('scripts/check-list.js') }}"></script>
+    {% endif %}
     <script src="{{ asset('scripts/forms.js') }}"></script>
+    {% if battle_form %}
+        <script src="{{ asset('scripts/quick-stats.js') }}"></script>
+    {% endif %}
 {% endblock %}

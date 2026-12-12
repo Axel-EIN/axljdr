@@ -129,18 +129,6 @@ class PlayerSheetType extends AbstractType
             ->add('koku', IntegerType::class, ['required' => false])
             ->add('bu', IntegerType::class, ['required' => false])
             ->add('zeni', IntegerType::class, ['required' => false])
-            ->add('initiativeModifier', IntegerType::class, ['required' => false])
-            ->add('ndModifier', IntegerType::class, ['required' => false])
-            ->add('reductionModifier', IntegerType::class, ['required' => false])
-            ->add('attaqueModifier', TextType::class, [
-                'required' => false,
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^\d+g\d+$/',
-                        'message' => 'Le format doit être XgY (ex: 1g0, 2g1).',
-                    ]),
-                ],
-            ])
             ->add('inventoryItems', EntityType::class, [
                 'class' => Objet::class,
                 'choice_label' => 'nom',
@@ -156,16 +144,9 @@ class PlayerSheetType extends AbstractType
                 'query_builder' => fn(EntityRepository $er) => $this->readable($er, 's')
                     ->andWhere('s.categorie IN (:categories)')->setParameter('categories', $spellCategories),
             ])
-            ->add('dmgModifier', TextType::class, [
-                'required' => false,
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^\d+g\d+$/',
-                        'message' => 'Le format doit être XgY (ex: 1g0, 2g1).',
-                    ]),
-                ],
-            ])
         ;
+
+        SheetModifierFields::add($builder, false);
 
         $skillOptions = [
             'class' => Competence::class,

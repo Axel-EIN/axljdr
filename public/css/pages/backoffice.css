@@ -35,6 +35,27 @@
         background-color: var(--color-white);
         border: 1px solid var(--color-background);
     }
+
+    .admin-element-symbol {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+    }
+
+    .admin-element-image {
+        width: auto;
+        max-width: 160px;
+        height: 64px;
+        object-fit: cover;
+    }
+
+    .admin-element-color {
+        width: 64px;
+        height: 32px;
+        margin: 4px auto 0;
+    }
+
+    .admin-element-delete { display: inline; }
 }
 
 .element-number {

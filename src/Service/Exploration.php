@@ -106,10 +106,15 @@ class Exploration
 
     public function trail(Lieu $location): array
     {
-        return array_map(fn (Lieu $ancestor) => [
-            'id' => $ancestor->getId(),
-            'name' => $ancestor->getNom(),
-            'url' => $this->visibility->isReadable($ancestor) ? $this->urlGenerator->generate('world_location', ['id' => $ancestor->getId()]) : null,
-        ], $this->ancestors($location));
+        return array_map(function (Lieu $ancestor) {
+            $readable = $this->visibility->isReadable($ancestor);
+
+            return [
+                'id' => $ancestor->getId(),
+                'name' => $ancestor->getNom(),
+                'url' => $readable ? $this->urlGenerator->generate('world_location', ['id' => $ancestor->getId()]) : null,
+                'explorable' => $readable && $this->isExplorable($ancestor),
+            ];
+        }, $this->ancestors($location));
     }
 }

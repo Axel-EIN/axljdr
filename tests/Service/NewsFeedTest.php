@@ -14,6 +14,7 @@ use App\Service\CurrentPlayer;
 use App\Service\NewsFeed;
 use App\Service\Visibility;
 use App\Service\XpRanker;
+use App\Tests\EntityFactoryTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -21,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 
 class NewsFeedTest extends TestCase
 {
+    use EntityFactoryTrait;
+
     public function testEpisodeCharactersStartWithTheLastMet(): void
     {
         $first = $this->character(1);
@@ -38,10 +41,10 @@ class NewsFeedTest extends TestCase
 
     public function testLatestKeepsReadableElementsNewestFirstUpToTheLimit(): void
     {
-        $public = $this->character(1, '2026-12-01');
-        $readable = $this->character(2, '2026-12-03');
-        $hidden = $this->character(3, '2026-12-05');
-        $older = $this->character(4, '2026-11-01');
+        $public = $this->publishedCharacter(1, '2026-12-01');
+        $readable = $this->publishedCharacter(2, '2026-12-03');
+        $hidden = $this->publishedCharacter(3, '2026-12-05');
+        $older = $this->publishedCharacter(4, '2026-11-01');
 
         $newsFeed = $this->newsFeed([[$public], [$readable, $hidden, $older]], [$hidden]);
 
@@ -50,11 +53,11 @@ class NewsFeedTest extends TestCase
 
     public function testFreshPlayersComeBeforeReadableOthers(): void
     {
-        $freshPlayer = $this->character(1, '2026-12-01');
-        $stalePlayer = $this->character(2, '2026-12-02');
-        $hiddenOther = $this->character(3, '2026-12-05');
-        $readableOther = $this->character(4, '2026-12-04');
-        $lastOther = $this->character(5, '2026-12-03');
+        $freshPlayer = $this->publishedCharacter(1, '2026-12-01');
+        $stalePlayer = $this->publishedCharacter(2, '2026-12-02');
+        $hiddenOther = $this->publishedCharacter(3, '2026-12-05');
+        $readableOther = $this->publishedCharacter(4, '2026-12-04');
+        $lastOther = $this->publishedCharacter(5, '2026-12-03');
 
         $newsFeed = $this->newsFeed(
             [[$freshPlayer, $stalePlayer], [], [$hiddenOther, $readableOther, $lastOther]],
@@ -67,9 +70,9 @@ class NewsFeedTest extends TestCase
 
     public function testFeaturedChapterElementsComeFirstEvenWhenOlder(): void
     {
-        $recent = $this->character(1, '2026-12-05');
-        $featuredOld = $this->character(2, '2026-11-01');
-        $featuredPublic = $this->character(3, '2026-12-01');
+        $recent = $this->publishedCharacter(1, '2026-12-05');
+        $featuredOld = $this->publishedCharacter(2, '2026-11-01');
+        $featuredPublic = $this->publishedCharacter(3, '2026-12-01');
 
         $newsFeed = $this->newsFeed(
             [[$recent, $featuredPublic], [], [$featuredOld, $featuredPublic]],
@@ -83,8 +86,8 @@ class NewsFeedTest extends TestCase
 
     public function testFeaturedChapterOthersComeBeforeFreshPlayers(): void
     {
-        $player = $this->character(1, '2026-12-05');
-        $featuredOther = $this->character(2, '2026-11-01');
+        $player = $this->publishedCharacter(1, '2026-12-05');
+        $featuredOther = $this->publishedCharacter(2, '2026-11-01');
 
         $newsFeed = $this->newsFeed([[$player], [], [], [$featuredOther]], [], [$player], [$featuredOther]);
 
@@ -145,11 +148,8 @@ class NewsFeedTest extends TestCase
         return $scene;
     }
 
-    private function character(int $id, ?string $publishedAt = null): Personnage
+    private function publishedCharacter(int $id, string $publishedAt): Personnage
     {
-        $character = (new Personnage())->setPublishedAt($publishedAt === null ? null : new \DateTime($publishedAt));
-        (new \ReflectionProperty(Personnage::class, 'id'))->setValue($character, $id);
-
-        return $character;
+        return $this->character($id)->setPublishedAt(new \DateTime($publishedAt));
     }
 }

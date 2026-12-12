@@ -19,7 +19,8 @@
 
     <div class="exploration world" data-exploration data-history>
       <div class="exploration-frame">
-        <div class="exploration-level" data-level="map" data-label="Empire">
+        {% set map_level = constant('App\\Entity\\PlayState::MAP') %}
+        <div class="exploration-level" data-level="{{ map_level }}" data-label="{{ constant('App\\Entity\\PlayState::LEVEL_LABELS')[map_level] }}">
           {{ include('parts/map.html.twig', {
             locations,
             place_groups: location_groups,

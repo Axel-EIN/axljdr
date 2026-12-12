@@ -25,7 +25,7 @@
         <div class="mist-layer near"></div>
       </div>
       {% for marker in level.markers %}
-        {{ include('parts/plan-marker.html.twig', {marker, scope: level.inherited ? location.id : null}, with_context = false) }}
+        {{ include('parts/plan-marker.html.twig', {marker, scope: level.inherited ? location.id : null, live: live|default(null)}, with_context = false) }}
       {% endfor %}
     </div>
 

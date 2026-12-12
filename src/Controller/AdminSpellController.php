@@ -42,7 +42,7 @@ class AdminSpellController extends AbstractController
             'element' => 'spell',
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'originalName:NomOri:bool',
                 'categorie:Catégorie',
                 'anneau:Anneau',

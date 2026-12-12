@@ -1,14 +1,20 @@
-document.querySelectorAll('[data-flash]').forEach(function (flash) {
-    const timer = flash.querySelector('[data-flash-timer]');
+const Flash = (function () {
+    function bind(flash) {
+        const timer = flash.querySelector('[data-flash-timer]');
 
-    function dismiss() {
-        flash.classList.add('leaving');
+        function dismiss() {
+            flash.classList.add('leaving');
+        }
+
+        flash.addEventListener('animationend', function (event) {
+            if (event.target === flash && event.animationName === 'flash-leave') flash.remove();
+        });
+
+        timer.addEventListener('animationend', dismiss);
+        flash.querySelector('[data-flash-close]').addEventListener('click', dismiss);
     }
 
-    flash.addEventListener('animationend', function (event) {
-        if (event.target === flash && event.animationName === 'flash-leave') flash.remove();
-    });
+    document.querySelectorAll('[data-flash]').forEach(bind);
 
-    timer.addEventListener('animationend', dismiss);
-    flash.querySelector('[data-flash-close]').addEventListener('click', dismiss);
-});
+    return { bind: bind };
+})();

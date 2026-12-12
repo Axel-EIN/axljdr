@@ -1,0 +1,122 @@
+.character-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  .status-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+
+    .status-name {
+      margin: 0;
+      font-size: var(--fontsize-bigger);
+    }
+  }
+
+  .status-hp-bar {
+    display: flex;
+    gap: 3px;
+
+    > span {
+      flex: 1;
+      height: 0.75rem;
+      border-radius: 2px;
+      background-color: var(--color-blacktar);
+      box-shadow: inset 0 0 0 1px var(--color-black50);
+
+      &.filled { background: linear-gradient(to bottom, var(--flash-green), var(--flash-green-darker)); }
+
+      &.lost {
+        position: relative;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: linear-gradient(to bottom, var(--color-flashred), var(--color-reddanger));
+          transform-origin: right;
+          animation: status-hp-drain 0.6s ease-in calc(0.9s + var(--lost, 0) * 0.3s) forwards;
+
+          @media (prefers-reduced-motion: reduce) { content: none; }
+        }
+      }
+    }
+  }
+
+  .status-body {
+    --illustration-space: 5rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    min-height: var(--illustration-space);
+  }
+
+  .status-hp-values {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: var(--leading-1);
+    font-size: var(--fontsize-bigger);
+
+    .status-label {
+      font-size: var(--fontsize-large);
+    }
+  }
+
+  .status-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--spacer-semi);
+
+    .status-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      color: var(--color-blacktar);
+
+      > i {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background-color: var(--color-white50);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        font-size: var(--fontsize-base);
+
+        @media (max-width: 575.98px) {
+          width: var(--touch-target);
+          height: var(--touch-target);
+        }
+      }
+    }
+  }
+}
+
+.character-status-backdrop {
+  --faction-tint: color-mix(in srgb, var(--faction-color, transparent) 60%, transparent);
+
+  background-image:
+    url('../../assets/ui/paper-aged.jpg'),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.65) 0, transparent 7rem),
+    linear-gradient(to bottom, rgb(255 255 255 / 0) 0%, var(--color-white) 60%),
+    linear-gradient(var(--faction-tint), var(--faction-tint)),
+    var(--character-image);
+  background-position: top left, top right, top right, top right, right 0 top -2.5rem;
+  background-size: auto, cover, cover, cover, cover;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: multiply, normal, normal, normal, normal;
+  background-color: var(--faction-tint);
+}
+
+@keyframes status-hp-drain {
+  to { scale: 0 1; }
+}

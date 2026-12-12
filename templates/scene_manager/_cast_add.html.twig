@@ -1,0 +1,32 @@
+{% if side == 'left' %}
+  <button type="button" class="scene-player-chip inset scene-player-cast-plus" data-toggle="dropdown" aria-expanded="false" title="Ajouter un PJ à la scène">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+    <span class="sr-only">Ajouter un PJ à la scène</span>
+  </button>
+  <div class="dropdown-menu dropdown-dark scene-player-menu" data-action-group>
+    <h3 class="dropdown-header">Ajouter un PJ</h3>
+    {% for player in players_outside_cast %}
+      <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_cast_add', {id: player.id}) }}">{{ player.nomComplet }}</button>
+    {% else %}
+      <p class="dropdown-item-text">{{ players is empty ? 'Aucun PJ vivant.' : 'Tous les PJs vivants sont présents.' }}</p>
+    {% endfor %}
+    {% if players_outside_cast|length > 1 %}
+      <div class="dropdown-divider"></div>
+      <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_cast_party') }}"><i class="fa-solid fa-users fa-fw" aria-hidden="true"></i>&nbsp;&nbsp;Tous les PJs</button>
+    {% endif %}
+  </div>
+{% else %}
+  <button type="button" class="scene-player-chip inset scene-player-cast-plus" data-toggle="dropdown" aria-expanded="false" title="Ajouter un PNJ à la scène">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+    <span class="sr-only">Ajouter un PNJ à la scène</span>
+  </button>
+  <div class="dropdown-menu dropdown-menu-right dropdown-dark scene-player-menu" data-action-group>
+    <h3 class="dropdown-header"><label class="m-0" for="scene-player-npc-search">Ajouter un PNJ</label></h3>
+    <div class="px-3 pb-2">
+      <input id="scene-player-npc-search" type="search" class="form-control form-control-sm" placeholder="Chercher un PNJ" autocomplete="off" data-cast-search />
+    </div>
+    {% for npc in npcs_outside_cast %}
+      <button type="button" class="dropdown-item" data-candidate="{{ npc.nomComplet }}" data-action="{{ path('scene_manager_cast_add', {id: npc.id}) }}">{{ npc.nomComplet }}</button>
+    {% endfor %}
+  </div>
+{% endif %}

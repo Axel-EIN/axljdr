@@ -1,0 +1,52 @@
+<section class="scene-manager-panel" aria-labelledby="scene-manager-cast-title" data-part="cast">
+  <h2 id="scene-manager-cast-title" class="scene-manager-panel-title">Groupe</h2>
+
+  <div class="custom-control custom-checkbox">
+    <input type="checkbox" class="custom-control-input" id="scene-manager-import-group" data-action="{{ path('scene_manager_group_auto') }}" data-fields="{{ {value: state.importsGroup ? '0' : '1'}|json_encode }}"{% if state.importsGroup %} checked{% endif %} />
+    <label class="custom-control-label" for="scene-manager-import-group">Importer automatiquement le groupe dans les scènes</label>
+  </div>
+  <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_group_import') }}"{% if group_outside_cast is empty or not state.stage %} disabled{% endif %}>
+    <i class="fa-solid fa-file-import" aria-hidden="true"></i>&nbsp;&nbsp;Importer le groupe
+  </button>
+  <p class="scene-manager-hint">L'import ajoute les membres absents à la scène montrée ; il ne retire personne.</p>
+
+  {% if group is empty %}
+    <p class="scene-manager-hint">Aucun membre. Ajoutez des PJs ou des PNJs ci-dessous.</p>
+  {% else %}
+    <ul class="scene-manager-list">
+      {% for character in group %}
+        <li class="scene-manager-cast-member{{ character.estPj ? ' player' }}">
+          <img class="scene-manager-portrait" src="{{ asset(image_small(character.icone|default(NA_PERSO_PORTRAIT))) }}" alt="" />
+          <span class="scene-manager-name">{{ character.nomComplet }}</span>
+          <button type="button" class="scene-manager-member-action" data-action="{{ path('scene_manager_group_remove', {id: character.id}) }}" title="Retirer {{ character.nomComplet }} du groupe" aria-label="Retirer {{ character.nomComplet }} du groupe">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="scene-manager-panel-head sub">
+    <h3 class="scene-manager-subtitle">Ajouter un PJ</h3>
+    <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_group_party') }}"{% if players_outside_group is empty %} disabled{% endif %}>
+      <i class="fa-solid fa-users" aria-hidden="true"></i>&nbsp;&nbsp;Tous les PJs
+    </button>
+  </div>
+  {% if players_outside_group is empty %}
+    <p class="scene-manager-hint">{{ players is empty ? 'Aucun PJ vivant.' : 'Tous les PJs vivants sont dans le groupe.' }}</p>
+  {% else %}
+    <ul class="scene-manager-list">
+      {% for player in players_outside_group %}
+        {{ include('scene_manager/_group_candidate.html.twig', {character: player}, with_context = false) }}
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h3 class="scene-manager-subtitle"><label for="scene-manager-cast-search">Chercher un PJ ou un PNJ</label></h3>
+  <input id="scene-manager-cast-search" type="search" class="form-control form-control-sm" placeholder="Nom du personnage" autocomplete="off" data-cast-search />
+  <ul class="scene-manager-list scrollable">
+    {% for npc in npcs_outside_group %}
+      {{ include('scene_manager/_group_candidate.html.twig', {character: npc}, with_context = false) }}
+    {% endfor %}
+  </ul>
+</section>

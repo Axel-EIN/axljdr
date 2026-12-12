@@ -37,7 +37,7 @@ class AdminClanController extends AbstractController
             'table_cols' => [
                 'image:Image:image:NA_CLAN',
                 'mon:Mon:symbol:NA_MON',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'chef.prenom:Chef',
                 'couleur:Couleur:color',
                 'description:Description:bool',

@@ -37,7 +37,7 @@ class AdminSeasonController extends AbstractController
             'table_cols' => [
                 'image:Image:image:NA_SAISON',
                 'numero:Ordre:number',
-                'titre:Titre::bold',
+                'titre:Titre:bold',
                 'couleur:Couleur:color',
             ],
         ]);

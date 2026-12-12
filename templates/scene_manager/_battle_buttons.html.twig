@@ -1,0 +1,7 @@
+{% macro edit(battle) %}
+  <button type="button" class="btn-medium btn-quaternary-style light" data-modal-form="{{ path('scene_manager_battle_edit', {id: battle.id}) }}" data-title="Modifier « {{ battle.title }} »"><i class="fa-solid fa-pen" aria-hidden="true"></i>&nbsp;&nbsp;Modifier</button>
+{% endmacro %}
+
+{% macro delete(battle, warning = null) %}
+  <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_battle_delete', {id: battle.id}) }}" data-confirm="Supprimer définitivement le combat « {{ battle.title }} » ?{{ warning ? ' ' ~ warning }}"><i class="fa-solid fa-trash" aria-hidden="true"></i>&nbsp;&nbsp;Supprimer</button>
+{% endmacro %}

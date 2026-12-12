@@ -35,7 +35,7 @@ class AdminDevelopmentController extends AbstractController
             'article' => 'un',
             'table_cols' => [
                 'participation.personnage.icone:Portrait:symbol',
-                'participation.personnage.prenom:Personnage::bold',
+                'participation.personnage.prenom:Personnage:bold',
                 'participation.scene.episodeParent.titre:Épisode',
                 'participation.scene.numero:Scène:number',
                 'participation.scene.titre:Titre de la scène',

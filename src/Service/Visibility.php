@@ -61,8 +61,8 @@ class Visibility
     private $currentPlayer;
     private $unlockRepository;
     private $currentChapter;
-    private $unlocks;
-    private $owned;
+    private $unlocks = [];
+    private $owned = [];
     private $unlockedByAnyone = [];
 
     public function __construct(CurrentPlayer $currentPlayer, UnlockRepository $unlockRepository, CurrentChapter $currentChapter)
@@ -70,6 +70,13 @@ class Visibility
         $this->currentPlayer = $currentPlayer;
         $this->unlockRepository = $unlockRepository;
         $this->currentChapter = $currentChapter;
+    }
+
+    public function clearCache(): void
+    {
+        $this->unlocks = [];
+        $this->owned = [];
+        $this->unlockedByAnyone = [];
     }
 
     public function state($element, bool $revealSession = false): string
@@ -277,26 +284,24 @@ class Visibility
 
     private function owned(): array
     {
-        if ($this->owned !== null) {
-            return $this->owned;
+        $perspective = $this->currentPlayer->perspectiveKey();
+
+        if (isset($this->owned[$perspective])) {
+            return $this->owned[$perspective];
         }
 
-        $this->owned = [];
-        $character = $this->currentPlayer->navigatingCharacter();
+        $owned = [];
+        foreach ($this->currentPlayer->perspectiveCharacters() as $character) {
+            foreach ($this->possessionsOf($character) as $element) {
+                $key = EntityRegistry::keyOf($element);
 
-        if ($character === null) {
-            return $this->owned;
-        }
-
-        foreach ($this->possessionsOf($character) as $element) {
-            $key = EntityRegistry::keyOf($element);
-
-            if ($key !== null) {
-                $this->owned[$key][$element->getId()] = true;
+                if ($key !== null) {
+                    $owned[$key][$element->getId()] = true;
+                }
             }
         }
 
-        return $this->owned;
+        return $this->owned[$perspective] = $owned;
     }
 
     private function possessionsOf(Personnage $character): array
@@ -325,10 +330,8 @@ class Visibility
 
     private function unlocks(): array
     {
-        if ($this->unlocks !== null) {
-            return $this->unlocks;
-        }
+        $perspective = $this->currentPlayer->perspectiveKey();
 
-        return $this->unlocks = $this->unlockRepository->mapForCharacter($this->currentPlayer->navigatingCharacter());
+        return $this->unlocks[$perspective] ??= $this->unlockRepository->mapForCharacters($this->currentPlayer->perspectiveCharacters());
     }
 }

@@ -66,6 +66,15 @@ class FileHandler extends AbstractController
         return $newPath;
     }
 
+    public function update($file, ?string $current, bool $remove, string $prefix, string $folder, ?string $preset = null): ?string
+    {
+        if (empty($file) && !$remove) {
+            return $current;
+        }
+
+        return $this->handle($file, $current, $prefix, $folder, $preset);
+    }
+
     public function handlePdf($file, $previousFile, $prefix, $folder): ?string
     {
         $this->checkFolder($folder);

@@ -1,0 +1,29 @@
+{% set create = location ? {location: location.id, show: 1} : {show: 1} %}
+<div class="scene-manager-pick">
+  <button type="button" class="btn-medium btn-primary-style gm" data-modal-form="{{ path('scene_manager_stage_create', create) }}" data-title="Nouvelle Scène de jeu">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i>&nbsp;&nbsp;Nouvelle Scène de jeu{{ location ? ' à ' ~ location.nom }}
+  </button>
+
+  {% set groups = [
+    {title: location ? 'Scènes de jeu de ' ~ location.nom : '', stages: linked},
+    {title: linked is empty ? 'Scènes de jeu' : 'Autres Scènes de jeu', stages: others},
+  ] %}
+  {% for group in groups|filter(group => group.stages is not empty) %}
+    <h3 class="scene-manager-pick-title">{{ group.title }}</h3>
+    <ul class="scene-manager-pick-list">
+      {% for stage in group.stages %}
+        <li>
+          <button type="button" class="scene-manager-pick-stage" data-action="{{ path('scene_manager_show', {id: stage.id}) }}">
+            <img src="{{ asset(image_small(stage.image|default(NA_169))) }}" alt="" loading="lazy" />
+            <span class="scene-manager-pick-name">{{ stage.title }}</span>
+            {% if stage.location %}
+              <span class="scene-manager-pick-place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ stage.location.nom }}</span>
+            {% endif %}
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="scene-manager-pick-title">Aucune Scène de jeu. Créez la première.</p>
+  {% endfor %}
+</div>

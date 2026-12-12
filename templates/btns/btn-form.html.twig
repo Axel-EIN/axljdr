@@ -1,1 +1,1 @@
-<div class="col-12 text-center"><button class="form-btn btn-large btn-primary-style{% if button_gm|default(false) %} gm{% endif %}">{{ button_label|default('Save') }}</button></div>
+<div class="col-12 text-center">{% if cancel_path is defined %}<a href="{{ cancel_path }}" class="form-btn btn-large btn-quaternary-style mr-3">Annuler</a>{% endif %}<button class="form-btn btn-large btn-primary-style{% if button_gm|default(false) %} gm{% endif %}">{{ button_label|default('Enregistrer') }}</button></div>

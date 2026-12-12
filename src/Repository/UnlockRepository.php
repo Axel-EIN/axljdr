@@ -2,7 +2,6 @@
 
 namespace App\Repository;
 
-use App\Entity\Personnage;
 use App\Entity\Unlock;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -20,16 +19,16 @@ class UnlockRepository extends ServiceEntityRepository
         parent::__construct($registry, Unlock::class);
     }
 
-    public function mapForCharacter(?Personnage $character): array
+    public function mapForCharacters(array $characters): array
     {
-        if ($character === null) {
+        if ($characters === []) {
             return [];
         }
 
         $rows = $this->createQueryBuilder('u')
             ->select('u.entity AS entity', 'u.elementId AS elementId', 'u.unlockedAt AS unlockedAt')
-            ->andWhere('u.character = :character')
-            ->setParameter('character', $character)
+            ->andWhere('u.character IN (:characters)')
+            ->setParameter('characters', $characters)
             ->getQuery()
             ->getArrayResult();
 

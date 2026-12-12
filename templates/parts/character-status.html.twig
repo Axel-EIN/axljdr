@@ -1,0 +1,35 @@
+<div class="character-status">
+    <div class="status-head">
+        <h3 class="status-name font-present text-white">{{ character.nomComplet }}</h3>
+        <span class="badge-rank-{{ status.rank }} large animation-pop" style="--delay: 450ms;">RANG {{ status.rank }}</span>
+    </div>
+    {% set wound_levels = constant('App\\Entity\\FichePersonnage::NIVEAUX_BLESSURE')|keys %}
+    {% if status.maxHp %}
+        <div class="status-hp-bar" data-status-hp="{{ character.id }}">
+            {% for level in wound_levels %}
+                <span class="{{ loop.index0 >= status.woundLevel.index ? 'filled ' }}animation-light-on" style="--i: {{ loop.index }};" title="{{ level }}"></span>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <div class="status-body">
+        <nav class="status-actions" aria-label="Raccourcis du personnage">
+            <a class="status-link" href="{{ path('characters_profile', {id: character.id}) }}" aria-label="Voir le profil">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                <span class="hover-tooltip below">Voir le profil</span>
+            </a>
+            {% if character.fichePersonnage %}
+                <a class="status-link" href="{{ path('characters_sheet', {id: character.fichePersonnage.id}) }}" aria-label="Voir la Fiche de Jeu">
+                    <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+                    <span class="hover-tooltip below">Voir la Fiche de Jeu</span>
+                </a>
+            {% endif %}
+            <a class="status-link" href="{{ path('map') }}" aria-label="Voir sur la carte">
+                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                <span class="hover-tooltip below">Voir sur la carte</span>
+            </a>
+        </nav>
+        {% if status.maxHp %}
+            <div class="status-hp-values text-your-xp">{{ status.hp }} / {{ status.maxHp }}<span class="status-label">{{ status.woundLevel.label }}</span></div>
+        {% endif %}
+    </div>
+</div>

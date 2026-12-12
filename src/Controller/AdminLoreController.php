@@ -36,7 +36,7 @@ class AdminLoreController extends AbstractController
             'article' => 'un',
             'table_cols' => [
                 'image:Image:image:NA_LORE',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'pdf:PDF:bool',
                 'numero:Ordre:number',
                 'part1:part1:bool',

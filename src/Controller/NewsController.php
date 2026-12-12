@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\LibraryRepository;
+use App\Service\CurrentChapter;
 use App\Service\XpRanker;
 use App\Service\CurrentPlayer;
 use App\Service\Locator;
@@ -78,7 +79,7 @@ class NewsController extends AbstractController
     /**
      * @Route("/", name="news")
      */
-    public function index(NewsFeed $newsFeed, XpRanker $xpRanker, CurrentPlayer $currentPlayer, Visibility $visibility, Locator $locator, LibraryRepository $libraryRepository): Response
+    public function index(NewsFeed $newsFeed, XpRanker $xpRanker, CurrentPlayer $currentPlayer, CurrentChapter $currentChapter, Visibility $visibility, Locator $locator, LibraryRepository $libraryRepository): Response
     {
         $myCharacters = $currentPlayer->characterIds();
         $myCharacter = $currentPlayer->navigatingCharacter();
@@ -104,13 +105,10 @@ class NewsController extends AbstractController
 
         $groups = $this->groups($newsFeed, $libraryRepository);
 
-        $mySummary = null;
+        $myStatus = null;
         $discoveries = [];
         if ($myCharacter !== null) {
-            $mySummary = [
-                'maxHp' => $myCharacter->getFichePersonnage()?->getPvMax(),
-                'rank' => $xpRanker->rank($xpRanker->total($myCharacter)),
-            ];
+            $myStatus = $xpRanker->statusOf($myCharacter);
 
             foreach (self::DISCOVERIES as $discovery) {
                 $elements = $newsFeed->lastDiscovered($discovery['key'], $discovery['max'] * self::DISCOVERY_MARGIN);
@@ -120,6 +118,7 @@ class NewsController extends AbstractController
 
         return $this->render('news/index.html.twig', [
             'last_episode' => $lastEpisode,
+            'featured_chapter' => $currentChapter->featured(),
             'ranking' => $lastEpisode === null ? false : $xpRanker->rankEpisodeCharacters($lastEpisode),
             'session_locations' => $lastEpisode === null ? [] : $newsFeed->episodeLocations($lastEpisode),
             'session_characters' => $lastEpisode === null ? [] : $newsFeed->episodeCharacters($lastEpisode),
@@ -131,7 +130,7 @@ class NewsController extends AbstractController
             ),
             'my_characters' => $myCharacters,
             'my_character' => $myCharacter,
-            'my_summary' => $mySummary,
+            'my_status' => $myStatus,
             'my_participations' => $participations,
             'general_ranking' => $myCharacter === null ? $newsFeed->generalRanking() : [],
             'discoveries' => $discoveries,

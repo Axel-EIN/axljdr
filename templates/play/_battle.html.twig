@@ -1,0 +1,4 @@
+{% if battle.battle.inScene and battle.battle.background %}
+  <img class="scene-player-image" src="{{ battle.battle.background }}" alt="" draggable="false" />
+{% endif %}
+<div class="scene-player-battle" data-battle-island data-state="{{ battle|json_encode }}" data-url="{{ path('battle', {id: battle.battle.id}) }}" data-dead-mark="{{ asset('assets/ui/mort.png') }}"></div>

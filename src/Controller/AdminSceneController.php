@@ -50,7 +50,7 @@ class AdminSceneController extends AbstractController
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
                 'image:Image:image:NA_SCENE',
-                'titre:Titre::bold',
+                'titre:Titre:bold',
                 'episodeParent.titre:Épisode',
                 'numero:Ordre:number',
                 'lieu.nom:Lieu',

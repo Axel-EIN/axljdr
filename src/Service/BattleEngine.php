@@ -165,7 +165,7 @@ class BattleEngine
             throw new \DomainException('La posture se choisit avant les initiatives, puis au tour du personnage à partir du round 2.');
         }
 
-        $this->takeStance($battle, $combatant, $stance, $dodgeResult, !$battle->isQuick());
+        $this->takeStance($battle, $combatant, $stance, $dodgeResult);
     }
 
     public function canChangeStance(Battle $battle, Combatant $combatant): bool
@@ -416,7 +416,7 @@ class BattleEngine
         }, $targetIds);
     }
 
-    private function takeStance(Battle $battle, Combatant $actor, string $stance, $dodgeResult, bool $requireDodge = true): void
+    private function takeStance(Battle $battle, Combatant $actor, string $stance, $dodgeResult): void
     {
         $stats = $this->stats->of($actor);
         $tn = $stats['nd'];
@@ -426,16 +426,12 @@ class BattleEngine
             $tn += self::ASSAULT_TN;
         } elseif ($stance === Combatant::STANCE_DEFENSE) {
             $tn += $stats['rings']['air'] + $stats['defense'];
-        } elseif ($stance === Combatant::STANCE_DODGE) {
+        } elseif ($stance === Combatant::STANCE_DODGE && !$battle->isQuick()) {
             [$rolled, $kept, $bonus] = $this->dodgeFormula($actor);
-
-            if (!$battle->isManual()) {
-                $dodge = $this->dice->roll($rolled, $kept);
-            } elseif ($requireDodge || ($dodgeResult !== null && $dodgeResult !== '')) {
-                $dodge = $this->dice->manual($this->required($dodgeResult, "Saisissez le résultat du jet d'Esquive."));
-            }
-
-            $tn += $dodge === null ? 0 : $dodge['total'] + $bonus;
+            $dodge = $battle->isManual()
+                ? $this->dice->manual($this->required($dodgeResult, "Saisissez le résultat du jet d'Esquive."))
+                : $this->dice->roll($rolled, $kept);
+            $tn += $dodge['total'] + $bonus;
         }
 
         $actor->setStanceTn($tn);

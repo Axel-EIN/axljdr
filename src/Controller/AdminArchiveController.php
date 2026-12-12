@@ -36,7 +36,7 @@ class AdminArchiveController extends AbstractController
             'article' => 'une',
             'table_cols' => [
                 'image:Image:image:NA_ARCHIVE',
-                'titre:Titre::bold',
+                'titre:Titre:bold',
                 'auteur:Auteur',
                 'contenu:Texte:bool',
                 'access:Accès:access',

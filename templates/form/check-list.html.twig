@@ -1,0 +1,33 @@
+{% block check_list_widget -%}
+    <div id="{{ id }}" class="check-list" data-check-list>
+        <div class="check-list-search">
+            <input type="search" class="form-control form-control-sm" placeholder="Chercher…" aria-label="Chercher dans la liste" aria-controls="{{ id }}-options" autocomplete="off" data-check-list-search>
+        </div>
+        <p class="check-list-summary" aria-live="polite" data-check-list-summary></p>
+        <div id="{{ id }}-options" class="check-list-options">
+            {%- for group_label, choice in choices -%}
+                {%- if choice is iterable -%}
+                    <div class="check-list-group" role="group" aria-label="{{ group_label }}" data-check-list-group>
+                        <p class="check-list-group-title" aria-hidden="true">{{ group_label }}</p>
+                        {%- for key, option in choice -%}
+                            {{- block('check_list_option') -}}
+                        {%- endfor -%}
+                    </div>
+                {%- else -%}
+                    {%- set key = group_label -%}
+                    {{- block('check_list_option') -}}
+                {%- endif -%}
+            {%- endfor -%}
+            <p class="check-list-empty" hidden data-check-list-empty>Aucun résultat.</p>
+        </div>
+    </div>
+{%- endblock %}
+
+{% block check_list_option -%}
+    {%- set child = form[key] -%}
+    <label class="check-list-option" data-check-list-option>
+        <input type="checkbox" id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" value="{{ child.vars.value }}"{% if child.vars.checked %} checked{% endif %}{% if child.vars.disabled %} disabled{% endif %}>
+        <span>{{ child.vars.label }}</span>
+    </label>
+    {%- do child.setRendered() -%}
+{%- endblock %}

@@ -6,11 +6,14 @@ use App\Entity\Lieu;
 use App\Entity\PlanMarker;
 use App\Service\Exploration;
 use App\Service\Visibility;
+use App\Tests\EntityFactoryTrait;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class ExplorationTest extends TestCase
 {
+    use EntityFactoryTrait;
+
     public function testOwnLevelsFollowTheMapOrder(): void
     {
         $location = $this->location(1)->setPlanMap('plan.jpg')->setSurroundingsMap('around.jpg');
@@ -157,6 +160,25 @@ class ExplorationTest extends TestCase
         $this->assertNull($this->exploration([1])->trail($palace)[0]['url']);
     }
 
+    public function testTrailTellsWhichAncestorsAreExplorable(): void
+    {
+        $province = $this->location(1);
+        $city = $this->location(2)->setParent($province)->setPlanMap('plan.jpg');
+        $palace = $this->location(3)->setParent($city);
+
+        $trail = $this->exploration()->trail($palace);
+
+        $this->assertSame([false, true], array_column($trail, 'explorable'));
+    }
+
+    public function testTrailNeverOffersToExploreAnUnreadableAncestor(): void
+    {
+        $city = $this->location(1)->setPlanMap('plan.jpg');
+        $palace = $this->location(2)->setParent($city);
+
+        $this->assertFalse($this->exploration([1])->trail($palace)[0]['explorable']);
+    }
+
     private function exploration(array $unreadable = [], array $unlisted = [], bool $gameMaster = false): Exploration
     {
         $visibility = $this->createMock(Visibility::class);
@@ -175,13 +197,5 @@ class ExplorationTest extends TestCase
         $location->getMarkers()->add($marker);
 
         return $marker;
-    }
-
-    private function location(int $id): Lieu
-    {
-        $location = new Lieu();
-        (new \ReflectionProperty(Lieu::class, 'id'))->setValue($location, $id);
-
-        return $location;
     }
 }

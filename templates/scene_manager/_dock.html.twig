@@ -1,0 +1,55 @@
+{% set levels = constant('App\\Entity\\PlayState::LEVEL_LABELS') %}
+{% set stage = state.mode == 'stage' ? state.stage : null %}
+{% set place = state.mode in ['stage', 'exploration'] ? state.location : null %}
+{% set ambience = [state.timeOfDay ? constant('App\\Entity\\Ambience::TIMES')[state.timeOfDay], state.weather ? constant('App\\Entity\\Ambience::WEATHERS')[state.weather]]|filter(label => label) %}
+{% set tiles = [
+  {id: 'stages', label: 'Scènes de jeu', icon: 'fa-images'},
+  {id: 'cast', label: 'Groupe', icon: 'fa-users'},
+  {id: 'location', label: 'Lieu', icon: 'fa-compass'},
+  {id: 'ambience', label: 'Ambiance', icon: 'fa-cloud-sun'},
+  {id: 'battle', label: 'Combat', icon: 'fa-khanda'},
+] %}
+<nav class="scene-manager-dock" aria-label="Blocs de la régie" data-part="dock">
+  {% for tile in tiles %}
+    <button type="button" class="scene-manager-tile" data-drawer="{{ tile.id }}" aria-controls="scene-manager-pane-{{ tile.id }}" aria-expanded="false" aria-keyshortcuts="{{ loop.index }}">
+      <span class="scene-manager-tile-key" aria-hidden="true">{{ loop.index }}</span>
+      <span class="scene-manager-tile-label"><i class="fa-solid {{ tile.icon }}" aria-hidden="true"></i> {{ tile.label }}</span>
+      <span class="scene-manager-tile-value">
+        {% if tile.id == 'stages' %}
+          {% if stage %}
+            <img class="scene-manager-tile-thumb" src="{{ asset(image_small(stage.image|default(NA_169))) }}" alt="" />
+            <span class="scene-manager-tile-text">{{ stage.title }}</span>
+          {% else %}
+            <span class="scene-manager-tile-text none">Aucune</span>
+          {% endif %}
+        {% elseif tile.id == 'cast' %}
+          {% if group is empty %}
+            <span class="scene-manager-tile-text none">Aucun</span>
+          {% else %}
+            <span class="scene-manager-tile-faces">
+              {% for character in group|slice(0, 5) %}
+                <img class="scene-manager-tile-face{{ character.estPj ? ' player' }}" src="{{ asset(image_small(character.icone|default(NA_PERSO_PORTRAIT))) }}" alt="" />
+              {% endfor %}
+            </span>
+            <span class="scene-manager-tile-text">{{ group|length }} {{ group|length > 1 ? 'membres' : 'membre' }}{{ state.importsGroup ? ' · import automatique' }}</span>
+          {% endif %}
+        {% elseif tile.id == 'location' %}
+          <span class="scene-manager-tile-text{{ place ? '' : ' none' }}">
+            {%- if place -%}
+              {{ place.nom }}{% if state.mode == 'exploration' and state.level %} · {{ levels[state.level] }}{% endif %}
+            {%- else -%}
+              Aucun
+            {%- endif -%}
+          </span>
+        {% elseif tile.id == 'ambience' %}
+          <span class="scene-manager-tile-text{{ ambience is empty ? ' none' }}">{{ ambience is empty ? 'Aucune' : ambience|join(' · ') }}</span>
+        {% elseif state.battle %}
+          <span class="scene-manager-tile-text">{{ state.battle.title }}</span>
+          <span class="scene-manager-tag subtle">{{ state.battle.statusLabel }}</span>
+        {% else %}
+          <span class="scene-manager-tile-text none">Aucun</span>
+        {% endif %}
+      </span>
+    </button>
+  {% endfor %}
+</nav>

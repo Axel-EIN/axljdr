@@ -1,0 +1,8 @@
+{% set live = live_battle() %}
+<a id="live-battle-bar" class="live-battle-bar{% if live and not live.participant %} spectator{% endif %}" data-url="{{ path('battle_live') }}"
+   href="{{ live ? live.url : '#' }}"{% if not live %} hidden{% endif %}>
+  <span class="badge-live-dot glow" aria-hidden="true"></span>
+  <strong>LIVE COMBAT</strong>
+  <span class="live-battle-title">{{ live ? live.battle.title }}</span>
+  <span class="live-battle-join"><span class="live-battle-label">{{ live ? live.label }}</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+</a>

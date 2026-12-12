@@ -3,10 +3,10 @@
 namespace App\Tests\Service;
 
 use App\Entity\Chapitre;
-use App\Entity\Lieu;
 use App\Repository\ChapitreRepository;
 use App\Repository\EpisodeRepository;
 use App\Service\CurrentChapter;
+use App\Tests\EntityFactoryTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -14,6 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 class CurrentChapterTest extends TestCase
 {
+    use EntityFactoryTrait;
+
     public function testFeaturedChapterIsTheOnlyCurrentChapter(): void
     {
         $chapterIds = null;
@@ -66,17 +68,6 @@ class CurrentChapterTest extends TestCase
 
     private function chapter(int $id): Chapitre
     {
-        $chapter = (new Chapitre())->setFeatured(true);
-        (new \ReflectionProperty(Chapitre::class, 'id'))->setValue($chapter, $id);
-
-        return $chapter;
-    }
-
-    private function location(int $id): Lieu
-    {
-        $location = new Lieu();
-        (new \ReflectionProperty(Lieu::class, 'id'))->setValue($location, $id);
-
-        return $location;
+        return $this->entity(Chapitre::class, ['id' => $id], (new Chapitre())->setFeatured(true));
     }
 }

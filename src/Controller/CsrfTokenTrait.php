@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 trait CsrfTokenTrait
 {
@@ -12,8 +14,23 @@ trait CsrfTokenTrait
             return true;
         }
 
-        $this->addFlash('danger', 'La page a expiré : rechargez-la et réessayez.');
+        $this->addFlash('danger', $this->expiredPageMessage());
 
         return false;
+    }
+
+    private function validHeaderToken(Request $request, string $id): bool
+    {
+        return $this->isCsrfTokenValid($id, $request->headers->get('X-CSRF-Token'));
+    }
+
+    private function expiredPageResponse(): JsonResponse
+    {
+        return $this->json(['error' => $this->expiredPageMessage()], Response::HTTP_FORBIDDEN);
+    }
+
+    private function expiredPageMessage(): string
+    {
+        return 'La page a expiré : rechargez-la et réessayez.';
     }
 }

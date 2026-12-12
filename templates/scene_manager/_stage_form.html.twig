@@ -1,0 +1,20 @@
+{% form_theme form 'form/check-list.html.twig' %}
+{{ form_start(form, {attr: {class: 'scene-manager-form', 'data-modal-submit': ''}}) }}
+  <div class="form-row">
+    <div class="col-md-6">{{ form_row(form.title) }}</div>
+    <div class="col-md-6">{{ form_row(form.location) }}</div>
+
+    <div class="col-md-6 form-group">
+      {{ include('scene_manager/_image_input.html.twig', {field: form.image, current: stage.image, remove: 'remove_image', label: 'Image (1920×1080 16:9 recommandé)'}, with_context = false) }}
+    </div>
+    <div class="col-md-6">{{ form_row(form.characters) }}</div>
+
+    <div class="col-md-6">{{ form_row(form.timeOfDay) }}</div>
+    <div class="col-md-6">{{ form_row(form.weather) }}</div>
+  </div>
+
+  <div class="scene-manager-form-actions">
+    <button type="button" class="btn-medium btn-quaternary-style" data-dismiss="modal">Annuler</button>
+    <button type="submit" class="btn-medium btn-primary-style gm"><i class="fa-solid fa-check" aria-hidden="true"></i>&nbsp;&nbsp;{{ stage.id ? 'Enregistrer' : 'Créer' }}</button>
+  </div>
+{{ form_end(form) }}

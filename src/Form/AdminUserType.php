@@ -40,7 +40,7 @@ class AdminUserType extends AbstractType
                 'required' => false,
                 'choices' => [
                     'Joueur' => 'ROLE_PLAYER',
-                    'Maître du Jeu' => 'ROLE_GM',
+                    'MJ' => 'ROLE_GM',
                     'Administrateur' => 'ROLE_ADMIN',
                 ]
             ])

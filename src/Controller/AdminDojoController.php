@@ -45,7 +45,7 @@ class AdminDojoController extends AbstractController
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
                 'image:Image:image:NA_ECOLE',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'classe.nom:Classe',
                 'clan.nom:Clan',
                 'bonusStatNom:Bonus',

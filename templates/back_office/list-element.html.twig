@@ -14,6 +14,7 @@
     {% endif %}
 
     {% set table_cols = table_cols|default([])|filter(c => c is not empty) %}
+    {% set definite_label = label_definite(label, article|default('un')) %}
     {% set filters = table_filters(elements, table_filters|default([])) %}
 
     <section>
@@ -31,6 +32,7 @@
                     {% endfor %}
                 </form>
             {% endif %}
+            {% block list_tools %}{% endblock %}
             <a href="{{ path('admin_' ~ element ~ '_create') }}" class="btn-medium btn-primary-style gm ml-auto" data-table-filters-create>
                 <i class="fas fa-plus-square"></i>&nbsp;&nbsp;{{create_label}} {{label}}
             </a>
@@ -49,88 +51,88 @@
 
             {% for record in elements %}
                 {% set row = loop.index0 %}
+                {% set name = element_name(record) %}
                 <tr{% for filter in filters %} data-filter-{{ loop.index0 }}="{{ filter.values[row] }}"{% endfor %}>
                     {% for col in table_cols %}
                         {% set parts = col|split(':') %}
                         {% set path = parts[0] %}
                         {% set format = parts[2]|default(null) %}
-                        {% set extra = parts[3]|default(null) %}
-                        {% set bold_class = (format not in ['symbol','image'] and extra == 'bold') ? ' extrabold' : '' %}
+                        {% set col_option = parts[3]|default(null) %}
                         {% set val = table_value(record, path) %}
 
                         {% if format == 'bool' %}
-                            <td class="text-center align-middle{{ bold_class }}">
+                            <td class="text-center align-middle">
                                 {% if val is not empty %}<i class="fas fa-check text-success"></i>{% endif %}
                             </td>
                         {% elseif format == 'status' %}
-                            <td class="text-center align-middle{{ bold_class }}">{{ status_label(val) }}</td>
+                            <td class="text-center align-middle">{{ status_label(val) }}</td>
                         {% elseif format == 'faction' %}
-                            <td class="text-center align-middle{{ bold_class }}">{{ faction_label(val) }}</td>
+                            <td class="text-center align-middle">{{ faction_label(val) }}</td>
                         {% elseif format == 'access' %}
-                            <td class="text-center align-middle{{ bold_class }}">{{ access_label(val, record.manualUnlock|default(false)) }}</td>
+                            <td class="text-center align-middle">{{ access_label(val, record.manualUnlock|default(false)) }}</td>
                         {% elseif format == 'date' %}
-                            <td class="text-center align-middle{{ bold_class }}">{{ val ? val|date('d/m/Y H:i') : '' }}</td>
+                            <td class="text-center align-middle">{{ val ? val|date('d/m/Y H:i') : '' }}</td>
                         {% elseif format == 'list' %}
-                            <td class="text-left align-middle{{ bold_class }}">{{ val|map(v => v.nom)|join(', ') }}</td>
+                            <td class="text-left align-middle">{{ val|map(v => attribute(v, col_option|default('nom')))|join(', ') }}</td>
                         {% elseif format == 'number' %}
-                            <td class="text-right align-middle{{ bold_class }}">{{ val }}</td>
+                            <td class="text-right align-middle">{{ val }}</td>
                         {% elseif format == 'symbol' %}
-                            {% set extra_resolved = extra %}
-                            {% if extra_resolved is not empty and '{' in extra_resolved %}
-                                {% if record.genre is defined %}{% set extra_resolved = extra_resolved|replace({'{genre}': record.genre|default('')}) %}{% endif %}
-                                {% if record.anneau is defined %}{% set extra_resolved = extra_resolved|replace({'{anneau}': record.anneau|default('')}) %}{% endif %}
-                                {% if extra_resolved ends with '_' %}{% set extra_resolved = extra_resolved|slice(0, -1) %}{% endif %}
+                            {% set placeholder_key = col_option %}
+                            {% if placeholder_key is not empty and '{' in placeholder_key %}
+                                {% if record.genre is defined %}{% set placeholder_key = placeholder_key|replace({'{genre}': record.genre|default('')}) %}{% endif %}
+                                {% if record.anneau is defined %}{% set placeholder_key = placeholder_key|replace({'{anneau}': record.anneau|default('')}) %}{% endif %}
+                                {% if placeholder_key ends with '_' %}{% set placeholder_key = placeholder_key|slice(0, -1) %}{% endif %}
                             {% endif %}
-                            {% set placeholder = (extra_resolved is not empty and _context[extra_resolved] is defined) ? _context[extra_resolved] : NA_ICON %}
+                            {% set placeholder = (placeholder_key is not empty and _context[placeholder_key] is defined) ? _context[placeholder_key] : NA_ICON %}
                             <td class="text-center align-middle">
                                 <a href="{{ path('admin_' ~ element ~ '_edit', {id: record.id}) }}">
-                                    <img class="border-soft" src="{{ asset(image_small(val|default(placeholder))) }}" loading="lazy" alt="{{ parts[1]|default(parts[0]) }}" style="width: 48px; height: 48px; object-fit: cover;" />
+                                    <img class="admin-element-symbol border-soft" src="{{ asset(image_small(val|default(placeholder))) }}" loading="lazy" alt="{{ parts[1]|default(parts[0]) }} : {{ name }}" />
                                 </a>
                             </td>
                         {% elseif format == 'image' %}
-                            {% set extra_resolved = extra %}
-                            {% if extra_resolved is not empty and '{' in extra_resolved %}
-                                {% if record.genre is defined %}{% set extra_resolved = extra_resolved|replace({'{genre}': record.genre|default('')}) %}{% endif %}
-                                {% if record.anneau is defined %}{% set extra_resolved = extra_resolved|replace({'{anneau}': record.anneau|default('')}) %}{% endif %}
-                                {% if extra_resolved ends with '_' %}{% set extra_resolved = extra_resolved|slice(0, -1) %}{% endif %}
+                            {% set placeholder_key = col_option %}
+                            {% if placeholder_key is not empty and '{' in placeholder_key %}
+                                {% if record.genre is defined %}{% set placeholder_key = placeholder_key|replace({'{genre}': record.genre|default('')}) %}{% endif %}
+                                {% if record.anneau is defined %}{% set placeholder_key = placeholder_key|replace({'{anneau}': record.anneau|default('')}) %}{% endif %}
+                                {% if placeholder_key ends with '_' %}{% set placeholder_key = placeholder_key|slice(0, -1) %}{% endif %}
                             {% endif %}
-                            {% set placeholder = (extra_resolved is not empty and _context[extra_resolved] is defined) ? _context[extra_resolved] : NA_169 %}
+                            {% set placeholder = (placeholder_key is not empty and _context[placeholder_key] is defined) ? _context[placeholder_key] : NA_169 %}
                             <td class="text-center align-middle">
                                 <a href="{{ path('admin_' ~ element ~ '_edit', {id: record.id}) }}">
-                                    <img class="border-soft" src="{{ asset(image_small(val|default(placeholder))) }}" loading="lazy" alt="{{ parts[1]|default(parts[0]) }}" style="height: 64px; width: auto; max-width: 160px; object-fit: cover;" />
+                                    <img class="admin-element-image border-soft" src="{{ asset(image_small(val|default(placeholder))) }}" loading="lazy" alt="{{ parts[1]|default(parts[0]) }} : {{ name }}" />
                                 </a>
                             </td>
                         {% elseif format == 'color' %}
-                            <td class="text-center align-middle{{ bold_class }}">
+                            <td class="text-center align-middle">
                                 {{ val }}
                                 {% if val is not empty %}
-                                    <div class="border-soft" style="margin: 4px auto 0; width: 64px; height: 32px; background-color: {{ val starts with '#' ? val : '#' ~ val }};"></div>
+                                    <div class="admin-element-color border-soft" style="background-color: {{ val starts with '#' ? val : '#' ~ val }};"></div>
                                 {% endif %}
                             </td>
                         {% else %}
-                            <td class="text-left align-middle{{ bold_class }}">{{ val }}</td>
+                            <td class="text-left align-middle{{ format == 'bold' ? ' extrabold' }}">{{ val }}</td>
                         {% endif %}
                     {% endfor %}
 
                     <td class="text-center align-middle">
-                        <a class="wrapper-icon-btn-small edit" href="{{ path('admin_' ~ element ~ '_edit', {id: record.id}) }}">
-                            <i class="fas fa-edit"></i>
+                        <a class="wrapper-icon-btn-small edit" href="{{ path('admin_' ~ element ~ '_edit', {id: record.id}) }}" aria-label="Modifier {{ definite_label }} « {{ name }} »" title="Modifier">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
                         </a>
                     </td>
                     <td class="text-center align-middle">
                         <form method="post" action="{{ path('admin_' ~ element ~ '_delete', {'id': record.id}) }}"
-                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet élément ?');"
-                              style="display:inline;">
+                              class="admin-element-delete"
+                              data-confirm="Supprimer définitivement {{ definite_label }} « {{ name }} » ?{% if delete_warnings[record.id] is defined %} {{ delete_warnings[record.id] }}{% endif %}">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete' ~ record.id) }}" />
-                            <button type="submit" class="wrapper-icon-btn-small delete" style="background:transparent; border:0; padding:0;">
-                                <i class="fas fa-trash-alt"></i>
+                            <button type="submit" class="wrapper-icon-btn-small delete" aria-label="Supprimer {{ definite_label }} « {{ name }} »" title="Supprimer">
+                                <i class="fas fa-trash-alt" aria-hidden="true"></i>
                             </button>
                         </form>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="{{ table_cols|length + 2 }}">Il n'y a pas encore {{ labels|lower matches '/^[aeiouyéèêh]/u' ? "d'" : 'de ' }}{{ labels|lower }}.</td>
+                    <td colspan="{{ table_cols|length + 2 }}">Il n'y a pas encore {{ label_partitive(labels) }}.</td>
                 </tr>
             {% endfor %}
         </table>

@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Scène de jeu {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ include('play/_stylesheets.html.twig', with_context = false) }}
+    {% if character %}
+        <link rel="stylesheet" href="{{ asset('css/components/character-status.css') }}" />
+    {% endif %}
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+    {% set game_master = is_granted(constant('App\\Security\\GameMasterVoter::GAME_MASTER')) %}
+    <main class="scene-player" data-scene-player data-battle-view="{{ constant('App\\Controller\\BattleController::VIEW_PLAYER') }}"{% if app.user %} data-battle-token="{{ csrf_token(constant('App\\Controller\\BattleController::CSRF_TOKEN')) }}"{% endif %} data-version-url="{{ path('play_version') }}" data-frame-url="{{ path('play_frame') }}">
+        <h1 class="sr-only">Scène de jeu</h1>
+        <div class="scene-player-screen" data-scene-player-screen aria-live="polite">
+            <div class="scene-player-layer">{{ frame|raw }}</div>
+        </div>
+
+        {% if character or game_master %}
+            <div class="scene-player-corner">
+                {% if character %}
+                    <button type="button" class="scene-player-chip corner scene-player-panel-toggle{{ status.maxHp ? ' hp' }}"{% if status.maxHp %} style="--hp: {{ status.hp / status.maxHp }};"{% endif %} data-scene-player-panel-toggle aria-controls="scene-player-panel" aria-expanded="false">
+                        <img class="scene-player-chip-icon" src="{{ asset(image_small(character.icone|default(NA_PERSO_PORTRAIT))) }}" alt="" />
+                        <span class="scene-player-chip-label">Mon personnage</span>
+                    </button>
+                {% endif %}
+                {% if game_master %}
+                    <a class="scene-player-chip corner" href="{{ path('scene_manager') }}" target="_blank" rel="noopener">
+                        <span class="scene-player-chip-icon"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></span>
+                        <span class="scene-player-chip-label">Gestionnaire de scènes</span>
+                    </a>
+                {% endif %}
+                {% if character %}
+                    <aside id="scene-player-panel" class="scene-player-panel character-status-backdrop" aria-label="Mon personnage" {{ include('parts/character-status-backdrop.html.twig', {character}, with_context = false) }} hidden>
+                        {{ include('parts/character-status.html.twig', {character, status}, with_context = false) }}
+                    </aside>
+                {% endif %}
+            </div>
+        {% endif %}
+    </main>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ include('play/_scripts.html.twig', with_context = false) }}
+    {% if character %}
+        <script src="{{ asset('scripts/character-status.js') }}"></script>
+    {% endif %}
+{% endblock %}

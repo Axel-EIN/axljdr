@@ -44,7 +44,7 @@ class AdminEpisodeController extends AbstractController
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
                 'image:Image:image:NA_SESSION',
-                'titre:Titre::bold',
+                'titre:Titre:bold',
                 'chapitreParent.titre:Chapitre',
                 'numero:Ordre:number',
                 'numeroSaison:Enième:number',

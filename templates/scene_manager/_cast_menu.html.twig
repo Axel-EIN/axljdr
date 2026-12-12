@@ -1,0 +1,14 @@
+<div class="dropdown-menu dropdown-dark{{ side == 'right' ? ' dropdown-menu-right' }}" data-action-group>
+  <h3 class="dropdown-header">{{ character.nomComplet }}</h3>
+  {% if not known %}
+    <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_reveal_character', {id: character.id}) }}" data-confirm="Révéler {{ character.nomComplet }} au Groupe des joueurs ? Le personnage est débloqué sur tout le site. Le changement est permanent.">
+      <i class="fa-solid fa-unlock fa-fw" aria-hidden="true"></i>&nbsp;&nbsp;Révéler
+    </button>
+  {% endif %}
+  <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_cast_swap', {id: character.id}) }}">
+    <i class="fa-solid {{ side == 'left' ? 'fa-arrow-right' : 'fa-arrow-left' }} fa-fw" aria-hidden="true"></i>&nbsp;&nbsp;{{ side == 'left' ? 'Passer à droite' : 'Passer à gauche' }}
+  </button>
+  <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_cast_remove', {id: character.id}) }}">
+    <i class="fa-solid fa-xmark fa-fw" aria-hidden="true"></i>&nbsp;&nbsp;Retirer de la scène
+  </button>
+</div>

@@ -39,7 +39,7 @@ class AdminSheetController extends AbstractController
             ],
             'table_cols' => [
                 'personnage.icone:Portrait:symbol',
-                'personnage.prenom:Prénom::bold',
+                'personnage.prenom:Prénom:bold',
                 'creationExp:XPcreate:number',
                 'avantage1:av1:bool',
                 'avantage2:av2:bool',

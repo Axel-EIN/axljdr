@@ -1,0 +1,58 @@
+{% set times = constant('App\\Entity\\Ambience::TIMES') %}
+{% set weathers = constant('App\\Entity\\Ambience::WEATHERS') %}
+{% set gm = gm|default(false) %}
+{% set time_label = time_of_day ? times[time_of_day] : 'Moment de la journée non défini' %}
+{% set weather_label = weather ? weathers[weather] : 'Aucune météo' %}
+{% set ambience = [
+  {field: 'time_of_day', value: time_of_day, label: time_label, action: 'changer le moment de la journée', icon: time_of_day ? constant('App\\Entity\\Ambience::TIME_ICONS')[time_of_day] : 'fa-clock', choices: constant('App\\Entity\\Ambience::TIME_CHOICES')},
+  {field: 'weather', value: weather, label: weather_label, action: 'changer la météo', icon: weather ? constant('App\\Entity\\Ambience::WEATHER_ICONS')[weather] : 'fa-wind', choices: constant('App\\Entity\\Ambience::WEATHER_CHOICES')},
+]|filter(item => gm or item.value) %}
+{% if gm or location or ambience is not empty %}
+  <div class="scene-player-badges">
+    {% if gm or location %}
+      {% set place %}
+        {% if location and location.icone %}
+          <img class="scene-player-badge-image" src="{{ asset(location.icone) }}" alt="" />
+        {% else %}
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        {% endif %}
+      {% endset %}
+      {% if gm %}
+        {% set place_label = location ? location.nom ~ ' : explorer ou changer de lieu' : 'Choisir le lieu de la scène' %}
+        <div class="dropdown">
+          <button type="button" class="scene-player-chip inset scene-player-badge" data-toggle="dropdown" aria-expanded="false" title="{{ place_label }}">
+            {{ place }}
+            <span class="sr-only">{{ place_label }}</span>
+          </button>
+          {{ include('scene_manager/_place_menu.html.twig', {location, places: places|default([]), markers: markers|default([])}, with_context = false) }}
+        </div>
+      {% else %}
+        <p class="scene-player-chip inset scene-player-badge" title="{{ location.nom }}">
+          {{ place }}
+          <span class="sr-only">{{ location.nom }}</span>
+        </p>
+      {% endif %}
+    {% endif %}
+
+    {% if ambience is not empty %}
+      <div class="scene-player-ambience"{% if gm %} data-action-group{% endif %}>
+        {% for item in ambience %}
+          {% if gm %}
+            <div class="dropdown">
+              <button type="button" class="scene-player-chip inset scene-player-badge-small" data-toggle="dropdown" aria-expanded="false" title="{{ item.label }} : {{ item.action }}">
+                <i class="fa-solid {{ item.icon }}" aria-hidden="true"></i>
+                <span class="sr-only">{{ item.label }} : {{ item.action }}</span>
+              </button>
+              {{ include('scene_manager/_ambience_menu.html.twig', {field: item.field, current: item.value, choices: item.choices}, with_context = false) }}
+            </div>
+          {% else %}
+            <p class="scene-player-chip inset scene-player-badge-small" title="{{ item.label }}">
+              <i class="fa-solid {{ item.icon }}" aria-hidden="true"></i>
+              <span class="sr-only">{{ item.label }}</span>
+            </p>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

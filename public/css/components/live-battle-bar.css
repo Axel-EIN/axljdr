@@ -1,0 +1,40 @@
+.live-battle-bar {
+    position: relative;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 1rem;
+    background-color: var(--color-primarydarker);
+    color: var(--color-white);
+    text-decoration: none;
+
+    &[hidden] { display: none; }
+
+    &:hover {
+        --live-dot-state: paused;
+
+        color: var(--color-white);
+        text-decoration: none;
+        background-color: var(--color-primary);
+    }
+
+    .live-battle-title { font-weight: bold; }
+
+    .live-battle-join {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: var(--fontsize-small);
+        opacity: 0.8;
+    }
+
+    &.spectator {
+        --live-dot-color: var(--color-primary);
+
+        background-color: var(--color-blackobsidian);
+
+        &:hover { background-color: var(--color-primarydarker); }
+    }
+}

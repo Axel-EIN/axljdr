@@ -36,7 +36,7 @@ class AdminClassController extends AbstractController
             'table_cols' => [
                 'image:Image:image:NA_CLASS',
                 'icone:Icone:symbol:NA_CLASS_ICO',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'couleur:Couleur:color',
                 'citation:Citation:bool',
                 'description:Description:bool',

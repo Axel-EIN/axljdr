@@ -1,0 +1,45 @@
+.quick-stats {
+  td { vertical-align: middle; }
+
+  .quick-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+
+    .form-control {
+      width: 3.75rem;
+      min-width: 3.75rem;
+      text-align: center;
+    }
+
+    .quick-stat-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .quick-stat-step {
+      width: 1.35rem;
+      height: 1rem;
+      padding: 0;
+      border: 1px solid var(--color-paperdeep);
+      border-radius: 0.2rem;
+      background-color: var(--color-paperlight);
+      color: var(--color-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color var(--motion-hover);
+
+      &:hover,
+      &:focus-visible { border-color: var(--accent); }
+    }
+
+    .quick-stat-hp {
+      font-size: var(--fontsize-small);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+}

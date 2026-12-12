@@ -2,14 +2,16 @@
 
 namespace App\Tests\Service;
 
-use App\Entity\Lieu;
 use App\Repository\ParticipationRepository;
 use App\Repository\SceneRepository;
 use App\Service\AppearanceRanker;
+use App\Tests\EntityFactoryTrait;
 use PHPUnit\Framework\TestCase;
 
 class AppearanceRankerTest extends TestCase
 {
+    use EntityFactoryTrait;
+
     public function testLocationsFollowTheirLastSceneThenKeepTheirOrder(): void
     {
         $unseen = $this->location(1);
@@ -22,13 +24,5 @@ class AppearanceRankerTest extends TestCase
         $ranker = new AppearanceRanker($this->createMock(ParticipationRepository::class), $scenes);
 
         $this->assertSame([$recent, $old, $unseen, $otherUnseen], $ranker->sortLocations([$unseen, $old, $otherUnseen, $recent]));
-    }
-
-    private function location(int $id): Lieu
-    {
-        $location = new Lieu();
-        (new \ReflectionProperty(Lieu::class, 'id'))->setValue($location, $id);
-
-        return $location;
     }
 }

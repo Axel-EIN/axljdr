@@ -1,0 +1,12 @@
+<label for="{{ field.vars.id }}">{{ label }}</label>
+<img class="scene-manager-form-preview" src="{{ asset(current|default(NA_169)) }}" alt="" data-image-preview />
+<input type="file" id="{{ field.vars.id }}" name="{{ field.vars.full_name }}" class="form-control-file{{ field.vars.valid ? '' : ' is-invalid' }}" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="{{ field.vars.id }}-type-error" data-image-input />
+<div id="{{ field.vars.id }}-type-error" class="invalid-feedback" data-image-error hidden>L'image doit être au format JPG, PNG, GIF ou WebP.</div>
+{{ form_errors(field) }}
+{% do field.setRendered %}
+{% if current %}
+  <div class="form-check">
+    <input type="checkbox" class="form-check-input" id="scene-manager-{{ remove }}" name="{{ remove }}" value="1" />
+    <label class="form-check-label" for="scene-manager-{{ remove }}">Supprimer l'image</label>
+  </div>
+{% endif %}

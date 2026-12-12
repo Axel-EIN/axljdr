@@ -1,0 +1,13 @@
+<div class="scene-player-frame" data-part="gm_scene">
+  {% if battle_state %}
+    {{ include('play/_battle.html.twig', {battle: battle_state}, with_context = false) }}
+  {% elseif state.mode == 'stage' and state.stage %}
+    {{ include('play/_stage.html.twig', {stage: state.stage, cast, players, players_outside_cast, npcs_outside_cast, gm: true}, with_context = false) }}
+  {% elseif state.mode == 'exploration' and state.location %}
+    <div class="scene-player-exploration">
+      {{ include('parts/exploration.html.twig', {location: state.location, locations, live: 'gm', start: state.level, start_marker: state.marker, variant: 'compact'}, with_context = false) }}
+    </div>
+  {% else %}
+    {{ include('play/_idle.html.twig', {text: 'Aucune partie en cours. Montrez une Scène de jeu ou explorez un lieu.'}, with_context = false) }}
+  {% endif %}
+</div>

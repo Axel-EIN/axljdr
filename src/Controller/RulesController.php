@@ -279,17 +279,17 @@ class RulesController extends AbstractController
             return $response;
         }
 
-        $otherObjects = array_filter(
+        $otherObjects = $visibility->readableOnly(array_filter(
             $objectRepository->findBy(['categorie' => $object->getCategorie()], ['nom' => 'ASC']),
-            fn (Objet $other) => $other->getId() !== $object->getId() && $visibility->isListed($other)
-        );
+            fn (Objet $other) => $other->getId() !== $object->getId()
+        ));
 
         return $this->render('rules/object-detail.html.twig', [
             'record' => $object,
             'name' => $object->getNom(),
             'entity' => 'object',
             'category' => 'rules',
-            'other_objects' => array_slice(array_values($otherObjects), 0, 12),
+            'other_objects' => array_slice($otherObjects, 0, 12),
         ]);
     }
 

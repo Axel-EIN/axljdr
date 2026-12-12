@@ -7,7 +7,20 @@
     <link rel="stylesheet" href="{{asset('css/components/episode-card.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/map.css')}}" />
     <link rel="stylesheet" href="{{asset('css/components/xp-bar.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/components/character-status.css')}}" />
     <link rel="stylesheet" href="{{asset('css/pages/news.css')}}" />
+{% endblock %}
+
+{% block section_aside1 %}
+    {% if featured_chapter %}
+        <a class="featured-chapter" href="{{ path('story_season', {id: featured_chapter.saisonParent.id}) }}#read-head-ch-id{{ featured_chapter.id }}" style="--chapter-color: {{ featured_chapter.couleur }};">
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+            <span class="featured-chapter-text">
+                <span class="featured-chapter-label">Chapitre mis en avant</span>
+                <span class="featured-chapter-title">Chapitre {{ featured_chapter.numero }} : {{ featured_chapter.titre }}</span>
+            </span>
+        </a>
+    {% endif %}
 {% endblock %}
 
 {% block section_content1 %}
@@ -132,43 +145,9 @@
     <div class="col-12 col-lg-5 news-aside">
 
         {% if my_character %}
-            <div class="card card-body participations-card"
-                style="--character-image: url('{{ asset(my_character.illustration|default(NA_PERSO_ILLU)) }}');{% if my_character.clan %} --faction-color: {{ my_character.clan.couleur }};{% endif %}">
-                <div class="character-status">
-                    <div class="status-head">
-                        <h3 class="status-name font-present text-white">{{ my_character.nomComplet }}</h3>
-                        <span class="badge-rank-{{ my_summary.rank }} large animation-pop" style="--delay: 450ms;">RANG {{ my_summary.rank }}</span>
-                    </div>
-                    {% set wound_levels = constant('App\\Entity\\FichePersonnage::NIVEAUX_BLESSURE')|keys %}
-                    {% if my_summary.maxHp %}
-                        <div class="status-hp-bar">
-                            {% for level in wound_levels %}
-                                <span class="filled animation-light-on" style="--i: {{ loop.index }};" title="{{ level }}"></span>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                    <div class="status-body">
-                        <nav class="status-actions" aria-label="Raccourcis du personnage">
-                            <a class="status-link" href="{{ path('characters_profile', {id: my_character.id}) }}" aria-label="Voir le profil">
-                                <i class="fa-solid fa-user" aria-hidden="true"></i>
-                                <span class="hover-tooltip below">Voir le profil</span>
-                            </a>
-                            {% if my_character.fichePersonnage %}
-                                <a class="status-link" href="{{ path('characters_sheet', {id: my_character.fichePersonnage.id}) }}" aria-label="Voir la Fiche de Jeu">
-                                    <i class="fa-solid fa-scroll" aria-hidden="true"></i>
-                                    <span class="hover-tooltip below">Voir la Fiche de Jeu</span>
-                                </a>
-                            {% endif %}
-                            <a class="status-link" href="{{ path('map') }}" aria-label="Voir sur la carte">
-                                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-                                <span class="hover-tooltip below">Voir sur la carte</span>
-                            </a>
-                        </nav>
-                        {% if my_summary.maxHp %}
-                            <div class="status-hp-values text-your-xp">{{ my_summary.maxHp }} / {{ my_summary.maxHp }}<span class="status-label">{{ wound_levels|first }}</span></div>
-                        {% endif %}
-                    </div>
-                </div>
+            <div class="card card-body participations-card character-status-backdrop"
+                {{ include('parts/character-status-backdrop.html.twig', {character: my_character}, with_context = false) }}>
+                {{ include('parts/character-status.html.twig', {character: my_character, status: my_status}, with_context = false) }}
 
                 {% if map_visible %}
                     <div class="participations-map d-none d-lg-block">
@@ -322,4 +301,5 @@
 {% block javascripts %}
     {{ parent() }}
     {% if map_visible %}<script src="{{ asset('scripts/clouds.js') }}"></script><script src="{{ asset('scripts/map.js') }}"></script>{% endif %}
+    {% if my_character %}<script src="{{ asset('scripts/character-status.js') }}"></script>{% endif %}
 {% endblock %}

@@ -64,6 +64,18 @@ class VisibilityTest extends TestCase
         $this->assertTrue($visibility->isUnseen($this->location(3, Access::SECRET)));
     }
 
+    public function testReadableOnlyDropsWhatThePlayerListsWithoutReading(): void
+    {
+        $visibility = $this->visibility(false, ['location' => [3 => new \DateTime()]]);
+        $public = $this->location(1, Access::PUBLIC);
+        $locked = $this->location(2, Access::LOCKED);
+        $unlocked = $this->location(3, Access::LOCKED);
+        $secret = $this->location(4, Access::SECRET);
+
+        $this->assertTrue($visibility->isListed($locked));
+        $this->assertSame([$public, $unlocked], $visibility->readableOnly([5 => $public, 6 => $locked, 7 => $unlocked, 8 => $secret]));
+    }
+
     public function testMapSpotIsTheLocationWhenItIsPlaced(): void
     {
         $location = $this->location(1, Access::SECRET)->setLocX('10')->setLocY('20');

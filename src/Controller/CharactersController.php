@@ -27,6 +27,7 @@ use App\Service\Visibility;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Asset\Packages;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Response;
@@ -374,7 +375,7 @@ class CharactersController extends AbstractController
         $form->handleRequest($request);
 
         if (!$form->isSubmitted() || !$form->isValid()) {
-            $this->addFlash('danger', "La fiche n'a pas pu être modifiée : données invalides.");
+            $this->addFlash('danger', "La fiche n'a pas pu être modifiée. " . $this->formErrors($form));
 
             return $this->redirectToRoute('characters_sheet', ['id' => $sheet->getId()]);
         }
@@ -429,6 +430,18 @@ class CharactersController extends AbstractController
         }
 
         return $this->redirectToRoute('characters_profile', ['id' => $character->getId()]);
+    }
+
+    private function formErrors(FormInterface $form): string
+    {
+        $messages = [];
+
+        foreach ($form->getErrors(true) as $error) {
+            $label = $error->getOrigin()?->getConfig()->getOption('label');
+            $messages[] = $label ? $label . ' : ' . $error->getMessage() : $error->getMessage();
+        }
+
+        return $messages ? implode(' ', $messages) : 'Données invalides.';
     }
 
     private function withoutHtml(?string $text): ?string

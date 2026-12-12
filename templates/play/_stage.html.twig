@@ -1,0 +1,46 @@
+{% set srcset = stage.image ? image_srcset(stage.image) : null %}
+{% set self = self|default(null) %}
+{% set gm = gm|default(false) %}
+<div class="scene-player-stage" data-stage="{{ stage.id }}">
+  <img class="scene-player-image" src="{{ asset(stage.image|default(NA_169)) }}"
+    {% if srcset %}srcset="{{ srcset }}" sizes="100vw"{% endif %}
+    alt="" draggable="false" />
+
+  {% if cast is not empty or gm %}
+    <div class="scene-player-cast">
+      {% for side in ['left', 'right'] %}
+        {% set members = cast|filter(entry => entry.side == side) %}
+        {% if members is not empty or gm %}
+          <ul class="scene-player-cast-side {{ side }}" aria-label="{{ side == 'left' ? 'Personnages présents à gauche' : 'Personnages présents à droite' }}">
+            {% for entry in members %}
+              {% set character = entry.character %}
+              {% set face %}
+                <span class="scene-player-cast-face">
+                  <img class="scene-player-cast-portrait" src="{{ asset(image_small(character.icone|default(NA_PERSO_PORTRAIT))) }}" alt="" />
+                  {% if not entry.known %}
+                    <span class="scene-player-cast-hidden" title="Inconnu du Groupe des joueurs"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i><span class="sr-only">Inconnu du Groupe des joueurs</span></span>
+                  {% endif %}
+                </span>
+                <span class="scene-player-cast-name" title="{{ character.nomComplet }}">{{ character.prenom ?: character.nomComplet }}</span>
+              {% endset %}
+              <li class="scene-player-cast-member animation-enter{{ entry.known ? '' : ' unknown' }}{{ character.id == self ? ' self' }}{{ gm ? ' dropup' }}" style="--i: {{ loop.index }};" data-character="{{ character.id }}">
+                {% if gm %}
+                  <button type="button" class="scene-player-cast-button" data-toggle="dropdown" aria-expanded="false" title="Actions pour {{ character.nomComplet }}">{{ face }}</button>
+                  {{ include('scene_manager/_cast_menu.html.twig', {character, known: entry.known, side}, with_context = false) }}
+                {% else %}
+                  {{ face }}
+                {% endif %}
+              </li>
+            {% endfor %}
+            {% if gm %}
+              <li class="scene-player-cast-member dropup">
+                {{ include('scene_manager/_cast_add.html.twig', {side, players, players_outside_cast, npcs_outside_cast}, with_context = false) }}
+                <span class="scene-player-cast-name invisible" aria-hidden="true">&nbsp;</span>
+              </li>
+            {% endif %}
+          </ul>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

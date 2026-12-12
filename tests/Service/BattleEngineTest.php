@@ -350,6 +350,36 @@ class BattleEngineTest extends TestCase
 
         $engine->setStance($battle, $a, Combatant::STANCE_DODGE, false);
         $this->assertSame(Combatant::STANCE_DODGE, $a->getStance());
+        $this->assertSame(20, $a->getStanceTn());
+
+        $engine->setStance($battle, $a, Combatant::STANCE_DODGE, false, '12');
+        $this->assertSame(20, $a->getStanceTn());
+    }
+
+    public function testAutomaticDodgeStanceRollsNothingInQuickPlay(): void
+    {
+        [$engine, $battle, $a] = $this->duel(Battle::MODE_AUTO);
+        $battle->setPlayMode(Battle::PLAY_QUICK);
+        $engine->start($battle);
+        $this->faces = [5, 5, 5, 5, 5];
+
+        $engine->setStance($battle, $a, Combatant::STANCE_DODGE, false);
+
+        $this->assertSame(20, $a->getStanceTn());
+        $this->assertSame([5, 5, 5, 5, 5], $this->faces);
+        $this->assertNull(end($this->events)->getPayload()['roll']);
+    }
+
+    public function testAutomaticDodgeStanceRollsInFullPlay(): void
+    {
+        [$engine, $battle, $a] = $this->duel(Battle::MODE_AUTO);
+        $engine->start($battle);
+        $this->faces = [5, 5, 5, 5, 5];
+
+        $engine->setStance($battle, $a, Combatant::STANCE_DODGE, false);
+
+        $this->assertSame(37, $a->getStanceTn());
+        $this->assertNotNull(end($this->events)->getPayload()['roll']);
     }
 
     public function testRoundOneLocksTheStanceAndRoundTwoOpensItAtTheTurn(): void

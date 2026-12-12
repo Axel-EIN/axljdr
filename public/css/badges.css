@@ -188,3 +188,50 @@
     letter-spacing: 0.08em;
   }
 }
+
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 0.6em;
+  border-radius: 0.25rem;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-family: 'Barlow';
+  font-size: var(--fontsize-mini);
+  font-weight: 700;
+  line-height: var(--leading-1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color var(--motion-hover);
+
+  &:is(a):hover,
+  &:is(a):focus-visible {
+    background-color: var(--color-primarydark);
+    color: var(--color-white);
+    text-decoration: none;
+  }
+}
+
+.badge-live-dot {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background-color: var(--live-dot-color, var(--color-white));
+  animation: badge-live-pulse 1.6s ease-in-out infinite;
+  animation-play-state: var(--live-dot-state, running);
+
+  &.glow {
+    width: 0.6em;
+    height: 0.6em;
+    box-shadow: 0 0 0.5rem var(--live-dot-color, var(--color-white));
+  }
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@keyframes badge-live-pulse {
+  50% { opacity: 0.25; }
+}

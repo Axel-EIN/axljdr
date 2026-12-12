@@ -3,16 +3,19 @@
 namespace App\Tests\Service;
 
 use App\Entity\Access;
-use App\Entity\Lieu;
 use App\Entity\PlanMarker;
 use App\Repository\UnlockRepository;
 use App\Service\CurrentChapter;
 use App\Service\CurrentPlayer;
 use App\Service\Visibility;
+use App\Tests\EntityFactoryTrait;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Security\Core\Security;
 
 class VisibilityTest extends TestCase
 {
+    use EntityFactoryTrait;
+
     public function testGameMasterReadsEveryLocation(): void
     {
         $visibility = $this->visibility(true);
@@ -96,26 +99,106 @@ class VisibilityTest extends TestCase
         $this->assertTrue($this->visibility(true)->isMarkerShown($secret));
     }
 
+    public function testGameMasterInPartyModeNoLongerSeesEverything(): void
+    {
+        [$visibility, $player] = $this->partyVisibility([]);
+        $secret = $this->location(1, Access::SECRET);
+
+        $this->assertTrue($visibility->isListed($secret));
+        $player->asParty([$this->character(10)], function () use ($visibility, $secret) {
+            $this->assertFalse($visibility->isListed($secret));
+            $this->assertFalse($visibility->isReadable($secret));
+        });
+    }
+
+    public function testPartyModeIsRestoredAfterAnExceptionDuringTheRender(): void
+    {
+        [$visibility, $player] = $this->partyVisibility([]);
+        $secret = $this->location(1, Access::SECRET);
+
+        try {
+            $player->asParty([$this->character(10)], function () {
+                throw new \RuntimeException('render');
+            });
+            $this->fail('The exception must reach the caller.');
+        } catch (\RuntimeException $exception) {
+        }
+
+        $this->assertTrue($visibility->isReadable($secret));
+    }
+
+    public function testPartyUnlocksAreAddedUp(): void
+    {
+        [$visibility, $player] = $this->partyVisibility([10 => [1], 11 => [2]]);
+        $first = $this->location(1, Access::LOCKED);
+        $second = $this->location(2, Access::LOCKED);
+        $third = $this->location(3, Access::LOCKED);
+
+        $player->asParty([$this->character(10), $this->character(11)], function () use ($visibility, $first, $second, $third) {
+            $this->assertTrue($visibility->isExplored($first));
+            $this->assertTrue($visibility->isExplored($second));
+            $this->assertFalse($visibility->isExplored($third));
+        });
+    }
+
+    public function testTheSameVisibilityGivesOneStatePerPerspective(): void
+    {
+        [$visibility, $player] = $this->partyVisibility([10 => [1]]);
+        $locked = $this->location(1, Access::LOCKED);
+        $party = [$this->character(10)];
+
+        $this->assertSame(Visibility::LOCKED, $visibility->state($locked));
+        $this->assertSame(Visibility::UNLOCKED, $player->asParty($party, fn () => $visibility->state($locked)));
+        $this->assertSame(Visibility::LOCKED, $visibility->state($locked));
+        $this->assertSame(Visibility::UNLOCKED, $player->asParty($party, fn () => $visibility->state($locked)));
+    }
+
+    public function testGmOnlyMarkerIsHiddenFromTheGameMasterInPartyMode(): void
+    {
+        [$visibility, $player] = $this->partyVisibility([]);
+        $secret = (new PlanMarker())->setGmOnly(true);
+
+        $this->assertTrue($visibility->isMarkerShown($secret));
+        $this->assertFalse($player->asParty([$this->character(10)], fn () => $visibility->isMarkerShown($secret)));
+    }
+
+    private function partyVisibility(array $unlockedByCharacter): array
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(true);
+        $player = new CurrentPlayer($security);
+
+        $repository = $this->createMock(UnlockRepository::class);
+        $repository->method('findUnlockedIds')->willReturn([]);
+        $repository->method('mapForCharacters')->willReturnCallback(function (array $characters) use ($unlockedByCharacter) {
+            $map = [];
+            foreach ($characters as $character) {
+                foreach ($unlockedByCharacter[$character->getId()] ?? [] as $locationId) {
+                    $map['location'][$locationId] = new \DateTime();
+                }
+            }
+
+            return $map;
+        });
+
+        $chapter = $this->createMock(CurrentChapter::class);
+        $chapter->method('isRevealed')->willReturn(false);
+
+        return [new Visibility($player, $repository, $chapter), $player];
+    }
+
     private function visibility(bool $gameMaster, array $unlocks = [], bool $revealed = false): Visibility
     {
         $player = $this->createMock(CurrentPlayer::class);
         $player->method('seesAll')->willReturn($gameMaster);
 
         $repository = $this->createMock(UnlockRepository::class);
-        $repository->method('mapForCharacter')->willReturn($unlocks);
+        $repository->method('mapForCharacters')->willReturn($unlocks);
         $repository->method('findUnlockedIds')->willReturn([]);
 
         $chapter = $this->createMock(CurrentChapter::class);
         $chapter->method('isRevealed')->willReturn($revealed);
 
         return new Visibility($player, $repository, $chapter);
-    }
-
-    private function location(int $id, int $access): Lieu
-    {
-        $location = (new Lieu())->setAccess($access);
-        (new \ReflectionProperty(Lieu::class, 'id'))->setValue($location, $id);
-
-        return $location;
     }
 }

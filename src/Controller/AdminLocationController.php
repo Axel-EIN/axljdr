@@ -47,7 +47,7 @@ class AdminLocationController extends AbstractController
       'table_cols' => [
         'image:Image:image:NA_LIEU',
         'icone:Icone:symbol:NA_LIEU_ICO',
-        'nom:Nom::bold',
+        'nom:Nom:bold',
         'surnom',
         'clan.nom:Clan',
         'type:Type',

@@ -1,0 +1,42 @@
+{% set quick_stats = constant('App\\Entity\\Combatant::QUICK_STATS') %}
+{% set defaults = constant('App\\Service\\CharacterStats::QUICK_DEFAULTS') %}
+{% set steps = constant('App\\Service\\CharacterStats::QUICK_STEPS') %}
+{% set dice = constant('App\\Service\\CharacterStats::DICE_QUICK_STATS') %}
+{% set sans_fiche = battle ? battle.combatants|filter(c => not c.hasSheet) : [] %}
+{% if sans_fiche is not empty %}
+    <div class="col-12 mt-3">
+        <h2 class="label-amerigo">Statistiques rapides des PNJs sans fiche</h2>
+        <div class="table-responsive">
+            <table class="{{ table_class|default('admin-element-list') }} quick-stats" data-hp-table="{{ quick_hp_table()|json_encode }}">
+                <tr>
+                    <th class="text-left">PNJ</th>
+                    {% for label in quick_stats %}<th>{{ label }}</th>{% endfor %}
+                </tr>
+                {% for combatant in sans_fiche %}
+                    {% set name = combatant.personnage.nomComplet %}
+                    <tr>
+                        <td class="extrabold">{{ name }} <small>(camp {{ combatant.side }})</small></td>
+                        {% for key, label in quick_stats %}
+                            {% set value = combatant.quickStats[key]|default(defaults[key]) %}
+                            <td>
+                                <div class="quick-stat">
+                                    <input class="form-control form-control-sm" type="text" name="quick[{{ combatant.id }}][{{ key }}]" value="{{ value }}" data-quick-stat="{{ key }}"{% if key in dice %} data-dice{% endif %} aria-label="{{ label }} de {{ name }}" />
+                                    {% for step in steps[key] %}
+                                        <div class="quick-stat-steps">
+                                            <button type="button" class="quick-stat-step" data-step="{{ step }}" title="+{{ step }}" aria-label="{{ label }} de {{ name }} : +{{ step }}">+</button>
+                                            <button type="button" class="quick-stat-step" data-step="-{{ step }}" title="−{{ step }}" aria-label="{{ label }} de {{ name }} : −{{ step }}">−</button>
+                                        </div>
+                                    {% endfor %}
+                                    {% if key == 'terre' %}
+                                        <span class="quick-stat-hp" data-quick-hp>{{ quick_hp(value) }} PV</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <p class="text-small">Chaque champ part de la valeur de base d'un PNJ. Un champ vide reprend cette valeur. Le total de PV suit la Terre.</p>
+    </div>
+{% endif %}

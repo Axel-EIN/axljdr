@@ -48,3 +48,4 @@ security:
     access_control:
         - { path: ^/admin/user, roles: ROLE_ADMIN }
         - { path: ^/admin, roles: ROLE_GM }
+        - { path: ^/scene-manager, roles: GAME_MASTER }

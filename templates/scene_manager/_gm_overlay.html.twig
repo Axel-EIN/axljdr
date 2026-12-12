@@ -1,7 +1,7 @@
 <div class="scene-manager-overlay" data-part="gm_overlay">
   {% set ambient = not state.battle or state.battle.stage %}
   {{ include('play/_ambience.html.twig', {time_of_day: ambient ? state.timeOfDay : null, weather: ambient ? state.weather : null}, with_context = false) }}
-  {% if state.mode == 'stage' or (state.battle and state.battle.stage) %}
+  {% if state.mode == 'stage' or (state.battle and state.battle.stage and state.stage) %}
     {{ include('play/_badges.html.twig', {time_of_day: state.timeOfDay, weather: state.weather, location: state.location, places, markers: place_markers, gm: true}, with_context = false) }}
   {% endif %}
   {% if state.mode == 'exploration' %}

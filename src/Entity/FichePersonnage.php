@@ -19,6 +19,13 @@ class FichePersonnage
 {
     public const SKILL_SLOTS = 20;
 
+    public const MODIFIER_MIN = -20;
+    public const MODIFIER_MAX = 20;
+    public const DICE_MODIFIER_MAX = 10;
+    public const DICE_MODIFIER_PATTERN = '(10|\d)g(10|\d)';
+    public const DICE_MODIFIER_FORMAT = '/^' . self::DICE_MODIFIER_PATTERN . '$/';
+    public const DICE_MODIFIER_MESSAGE = 'Le format doit être XgY, avec X et Y entre 0 et ' . self::DICE_MODIFIER_MAX . ' (ex : 1g0, 2g1).';
+
     public const PV_INDEMNE_PAR_TERRE = 5;
     public const PV_BLESSURE_PAR_TERRE = 2;
     public const NIVEAUX_BLESSURE = [
@@ -94,26 +101,31 @@ class FichePersonnage
 
     /**
      * @ORM\Column(type="integer", nullable=true)
+     * @Assert\Range(min=FichePersonnage::MODIFIER_MIN, max=FichePersonnage::MODIFIER_MAX, notInRangeMessage="Le modificateur doit être compris entre {{ min }} et {{ max }}.")
      */
     private $reductionModifier;
 
     /**
      * @ORM\Column(type="integer", nullable=true)
+     * @Assert\Range(min=FichePersonnage::MODIFIER_MIN, max=FichePersonnage::MODIFIER_MAX, notInRangeMessage="Le modificateur doit être compris entre {{ min }} et {{ max }}.")
      */
     private $ndModifier;
 
     /**
      * @ORM\Column(type="string", length=10, nullable=true)
+     * @Assert\Regex(pattern=FichePersonnage::DICE_MODIFIER_FORMAT, message=FichePersonnage::DICE_MODIFIER_MESSAGE)
      */
     private $dmgModifier;
 
     /**
      * @ORM\Column(type="integer", nullable=true)
+     * @Assert\Range(min=FichePersonnage::MODIFIER_MIN, max=FichePersonnage::MODIFIER_MAX, notInRangeMessage="Le modificateur doit être compris entre {{ min }} et {{ max }}.")
      */
     private $initiativeModifier;
 
     /**
      * @ORM\Column(type="string", length=10, nullable=true)
+     * @Assert\Regex(pattern=FichePersonnage::DICE_MODIFIER_FORMAT, message=FichePersonnage::DICE_MODIFIER_MESSAGE)
      */
     private $attaqueModifier;
 
@@ -248,6 +260,16 @@ class FichePersonnage
      * @ORM\Column(type="smallint")
      */
     private $vide;
+
+    /**
+     * @ORM\Column(type="integer", options={"default": 0})
+     */
+    private $woundsTaken = 0;
+
+    /**
+     * @ORM\Column(type="integer", options={"default": 0})
+     */
+    private $voidSpent = 0;
 
     /**
      * @ORM\ManyToMany(targetEntity=Sort::class)
@@ -530,6 +552,32 @@ class FichePersonnage
         return $this->getTerre() * (self::PV_INDEMNE_PAR_TERRE + $niveauxBlesses * self::PV_BLESSURE_PAR_TERRE);
     }
 
+    public static function woundLevelOf(int $terre, int $wounds): array
+    {
+        $labels = array_keys(self::NIVEAUX_BLESSURE);
+        $last = count($labels) - 1;
+        $index = 0;
+        $threshold = $terre * self::PV_INDEMNE_PAR_TERRE;
+
+        while ($index < $last && $wounds > $threshold) {
+            $index++;
+            $threshold += $terre * self::PV_BLESSURE_PAR_TERRE;
+        }
+
+        return [
+            'index' => $index,
+            'label' => $labels[$index],
+            'out' => $index === $last,
+        ];
+    }
+
+    public static function knockOutWoundsOf(int $terre): int
+    {
+        $niveauxAvantHorsDeCombat = count(self::NIVEAUX_BLESSURE) - 2;
+
+        return $terre * (self::PV_INDEMNE_PAR_TERRE + $niveauxAvantHorsDeCombat * self::PV_BLESSURE_PAR_TERRE) + 1;
+    }
+
     public function bonusAttribut(string $nom): int
     {
         $bonus = 0;
@@ -627,6 +675,30 @@ class FichePersonnage
     public function setVide(int $vide): self
     {
         $this->vide = $vide;
+
+        return $this;
+    }
+
+    public function getWoundsTaken(): int
+    {
+        return $this->woundsTaken;
+    }
+
+    public function setWoundsTaken(int $woundsTaken): self
+    {
+        $this->woundsTaken = max(0, $woundsTaken);
+
+        return $this;
+    }
+
+    public function getVoidSpent(): int
+    {
+        return $this->voidSpent;
+    }
+
+    public function setVoidSpent(int $voidSpent): self
+    {
+        $this->voidSpent = max(0, $voidSpent);
 
         return $this;
     }

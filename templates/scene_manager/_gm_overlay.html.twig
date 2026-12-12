@@ -1,0 +1,20 @@
+<div class="scene-manager-overlay" data-part="gm_overlay">
+  {% set ambient = not state.battle or state.battle.stage %}
+  {{ include('play/_ambience.html.twig', {time_of_day: ambient ? state.timeOfDay : null, weather: ambient ? state.weather : null}, with_context = false) }}
+  {% if state.mode == 'stage' or (state.battle and state.battle.stage) %}
+    {{ include('play/_badges.html.twig', {time_of_day: state.timeOfDay, weather: state.weather, location: state.location, places, markers: place_markers, gm: true}, with_context = false) }}
+  {% endif %}
+  {% if state.mode == 'exploration' %}
+    <div class="scene-manager-scene-actions">
+      {% if state.stage %}
+        <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_back') }}" title="Revenir à « {{ state.stage.title }} »"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>&nbsp;&nbsp;Revenir à la scène</button>
+      {% endif %}
+      <button type="button" class="btn-medium btn-quaternary-style light" data-modal-form="{{ path('scene_manager_stage_pick') }}" data-title="Lancer une scène"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i>&nbsp;&nbsp;Lancer une scène</button>
+    </div>
+  {% endif %}
+  {% if state.paused %}
+    <p class="scene-manager-note"><i class="fa-solid fa-pause" aria-hidden="true"></i> En pause : les joueurs voient l'écran de pause</p>
+  {% else %}
+    <p class="scene-manager-note" data-gm-only-image hidden><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> Image non montrée aux joueurs (MJ seulement)</p>
+  {% endif %}
+</div>

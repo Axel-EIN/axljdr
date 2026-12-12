@@ -43,7 +43,7 @@ class AdminChapterController extends AbstractController
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
                 'image:Image:image:NA_CHAPITRE',
-                'titre:Titre::bold',
+                'titre:Titre:bold',
                 'saisonParent.titre:Saison',
                 'numero:Ordre:number',
                 'couleur:Couleur:color',

@@ -245,7 +245,7 @@ class ScenePlayer
 
     public function changeLocation(?Lieu $location): bool
     {
-        if ($this->state()->getMode() !== PlayState::STAGE) {
+        if (!$this->locationChangeable()) {
             throw new \InvalidArgumentException('Montrez une Scène de jeu avant de changer son lieu.');
         }
 
@@ -493,6 +493,18 @@ class ScenePlayer
         $levels = $this->visibility->mapSpot($location) === null ? [] : [PlayState::MAP];
 
         return array_merge($levels, array_column($this->exploration->levels($location), 'key'));
+    }
+
+    private function locationChangeable(): bool
+    {
+        $state = $this->state();
+        $battle = $state->getBattle();
+
+        if ($battle !== null) {
+            return $battle->getStage() !== null && $state->getStage() !== null;
+        }
+
+        return $state->getMode() === PlayState::STAGE;
     }
 
     private function playersFirst(array $characters): array

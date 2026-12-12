@@ -12,6 +12,24 @@
     @media (prefers-reduced-motion: reduce) { animation: none; }
   }
 
+  &.play {
+    --mist-strength: 2.4;
+
+    z-index: 2;
+    animation: animation-fade 3s ease-out both;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgb(from var(--color-whitefog) r g b / 45%), rgb(from var(--color-whitefog) r g b / 18%) 55%, rgb(from var(--color-whitefog) r g b / 6%)),
+        radial-gradient(ellipse at 50% 85%, rgb(from var(--color-whitefog) r g b / 25%), transparent 70%);
+    }
+
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+  }
+
   &.map {
     --mist-strength: 1.5;
     --mist-stretch: 1.4;

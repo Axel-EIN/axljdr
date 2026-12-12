@@ -1,25 +1,10 @@
-{% set flash_types = {
-    success: {title: 'Succès !', icon: 'fa-check', role: 'status'},
-    warning: {title: 'Attention !', icon: 'fa-exclamation', role: 'alert'},
-    danger: {title: 'Attention !', icon: 'fa-xmark', role: 'alert'},
-} %}
-{% set flashes = app.flashes(flash_types|keys) %}
+{% set flashes = app.flashes(flash_types()|keys) %}
 {% set index = 0 %}
 
 <div class="flash-stack">
     {% for type, messages in flashes %}
         {% for message in messages %}
-            <div class="flash {{ type }}" role="{{ flash_types[type].role }}" style="--i: {{ index }}" data-flash>
-                <span class="flash-seal"><i class="fa-solid {{ flash_types[type].icon }}" aria-hidden="true"></i></span>
-                <span class="flash-text">
-                    <span class="flash-title">{{ flash_types[type].title }}</span>
-                    <span class="flash-message">{{ message }}</span>
-                </span>
-                <button type="button" class="flash-close" aria-label="Fermer" data-flash-close>
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-                <span class="flash-timer" data-flash-timer></span>
-            </div>
+            {{ include('parts/flash.html.twig', {type, message, index}, with_context = false) }}
             {% set index = index + 1 %}
         {% endfor %}
     {% endfor %}

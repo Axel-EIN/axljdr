@@ -27,6 +27,6 @@
     <button type="button" class="btn-medium btn-quaternary-style light" data-screens-toggle><i class="fa-solid fa-table-columns" aria-hidden="true" data-screens-icon></i>&nbsp;&nbsp;<span data-screens-label>Deux écrans</span></button>
     <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_refresh') }}"><i class="fa-solid fa-rotate" aria-hidden="true"></i>&nbsp;&nbsp;Rafraîchir les écrans</button>
     <a class="btn-medium btn-quaternary-style light" href="{{ path('play') }}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>&nbsp;&nbsp;Ouvrir l'écran des joueurs</a>
-    <a class="btn-medium btn-quaternary-style light" href="{{ path('admin_stage') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>&nbsp;&nbsp;Quitter</a>
+    <a class="btn-medium btn-quaternary-style light" href="{{ is_granted('ROLE_GM') ? path('admin_stage') : path('play') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>&nbsp;&nbsp;Quitter</a>
   </div>
 </header>

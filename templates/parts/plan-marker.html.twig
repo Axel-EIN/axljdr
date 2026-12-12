@@ -3,8 +3,9 @@
 {% set classes = 'plan-marker' ~ (color ? ' tint-' ~ color) ~ (marker.gmOnly|default(false) ? ' gm-only') ~ (variant ? ' ' ~ variant) %}
 {% set style = variant == 'static' or marker.x|default(null) is null ? '' : '--x: ' ~ marker.x ~ '%; --y: ' ~ marker.y ~ '%;' %}
 {% if variant is null %}
+  {% set live = live|default(null) %}
   {% set linked = marker.target and element_readable(marker.target) %}
-  {% set tip_id = 'plan-marker-tip-' ~ (scope|default(null) ? scope ~ '-') ~ marker.id %}
+  {% set tip_id = 'plan-marker-tip-' ~ (live ? live ~ '-') ~ (scope|default(null) ? scope ~ '-') ~ marker.id %}
   <button type="button" class="{{ classes }}" style="{{ style }}" aria-controls="{{ tip_id }}" aria-expanded="false">
     <span class="plan-marker-label" aria-hidden="true">{{ marker.label|default('•') }}</span>
     <span class="sr-only">{{ marker.title }}</span>
@@ -13,7 +14,7 @@
   <div id="{{ tip_id }}" class="plan-marker-tip tint-{{ marker.color }}" style="{{ style }}" hidden>
     <div class="plan-marker-tip-card">
       {% if marker.image is not empty %}
-        <button type="button" class="plan-marker-tip-image-open" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}" aria-label="Voir l'image" title="Voir l'image">
+        <button type="button" class="plan-marker-tip-image-open" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}" data-marker="{{ marker.id }}" aria-label="Voir l'image" title="Voir l'image">
           <img class="plan-marker-tip-image" src="{{ asset(image_small(marker.image)) }}" alt="" loading="lazy" />
           <span class="plan-marker-tip-image-icon" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
         </button>
@@ -22,23 +23,30 @@
         {{ include('parts/plan-marker.html.twig', {marker, variant: 'static'}, with_context = false) }}
         <span class="plan-marker-tip-title">{{ marker.title }}</span>
       </div>
+      {% if marker.gmOnly|default(false) %}
+        <p class="plan-marker-tip-gm" data-gm-only-note><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> MJ seulement</p>
+      {% endif %}
       {% if marker.text is not empty %}
         <p class="plan-marker-tip-text">{{ marker.text|text }}</p>
       {% endif %}
       {% set target = marker.target %}
       {% set deeper = {surroundings: linked and (target.hasExterior or target.hasInterior), exterior: linked and target.hasInterior} %}
-      {% set viewable = linked and not marker.self and scope|default(null) != target.id %}
-      {% set explorable = linked and (marker.self ? deeper[marker.plan]|default(false) : target.explorable) %}
-      {% if viewable or explorable or marker.image is not empty %}
+      {% set viewable = not live and linked and not marker.self and scope|default(null) != target.id %}
+      {% set explorable = live != 'public' and linked and (marker.self ? deeper[marker.plan]|default(false) : target.explorable) %}
+      {% set revealable = live == 'gm' and marker.gmOnly %}
+      {% if viewable or explorable or revealable or marker.image is not empty %}
         <div class="plan-marker-tip-actions">
           {% if marker.image is not empty %}
-            <button type="button" class="plan-marker-tip-view link-strong" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}"><i class="fa-solid fa-image" aria-hidden="true"></i> Voir l'image</button>
+            <button type="button" class="plan-marker-tip-view link-strong" data-marker-image="{{ asset(marker.image) }}" data-marker-title="{{ marker.title }}" data-marker="{{ marker.id }}"><i class="fa-solid fa-image" aria-hidden="true"></i> Voir l'image</button>
           {% endif %}
           {% if viewable %}
             <a class="plan-marker-tip-link link-strong" href="{{ path('world_location', {id: target.id}) }}">Voir {{ target.nom }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           {% endif %}
           {% if explorable %}
             <button type="button" class="plan-marker-tip-explore link-strong" data-explore="{{ path('world_location_exploration', {id: target.id}) }}" data-location="{{ target.id }}">Explorer <i class="fa-solid fa-compass" aria-hidden="true"></i></button>
+          {% endif %}
+          {% if revealable %}
+            <button type="button" class="plan-marker-tip-reveal link-strong" data-reveal-marker="{{ path('scene_manager_reveal_marker', {id: marker.id}) }}" data-marker="{{ marker.id }}">Révéler <i class="fa-solid fa-eye" aria-hidden="true"></i></button>
           {% endif %}
         </div>
       {% endif %}

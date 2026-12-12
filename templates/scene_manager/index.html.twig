@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestionnaire de scènes {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ include('play/_stylesheets.html.twig', with_context = false) }}
+    <link rel="stylesheet" href="{{ asset('css/components/check-list.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/components/quick-stats.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/pages/scene-manager.css') }}" />
+{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+    <main class="scene-manager on-image" data-scene-manager data-token="{{ csrf_token('scene-player') }}" data-battle-token="{{ csrf_token(constant('App\\Controller\\BattleController::CSRF_TOKEN')) }}" data-battles-url="{{ path('scene_manager_battles') }}" data-follow-url="{{ path('scene_manager_follow') }}">
+        {{ include('scene_manager/_bar.html.twig') }}
+
+        <div class="scene-manager-screens single" data-screens>
+            <section class="scene-manager-screen players" aria-labelledby="scene-manager-players-title">
+                <h2 id="scene-manager-players-title" class="scene-manager-screen-title"><i class="fa-solid fa-tv" aria-hidden="true"></i> Écran des joueurs</h2>
+                <div class="scene-player preview" data-scene-player data-battle-view="{{ constant('App\\Controller\\BattleController::VIEW_PUBLIC') }}" data-version-url="{{ path('play_version') }}" data-frame-url="{{ path('play_frame') }}">
+                    <div class="scene-player-screen" data-scene-player-screen>
+                        <div class="scene-player-layer">{{ frame|raw }}</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="scene-manager-screen" aria-labelledby="scene-manager-gm-title">
+                <h2 id="scene-manager-gm-title" class="scene-manager-screen-title"><i class="fa-solid fa-eye" aria-hidden="true"></i> Vue du MJ</h2>
+                <div class="scene-player preview">
+                    <div class="scene-player-screen" data-scene-manager-gm>
+                        {{ include('scene_manager/_gm_scene.html.twig') }}
+                        {{ include('scene_manager/_gm_overlay.html.twig') }}
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {{ include('scene_manager/_dock.html.twig') }}
+
+        <div class="scene-manager-drawer" data-drawer-panel hidden>
+            {% for pane in ['stages', 'cast', 'location', 'ambience', 'battle'] %}
+                <div class="scene-manager-pane animation-enter" id="scene-manager-pane-{{ pane }}" data-pane="{{ pane }}" hidden>
+                    {{ include('scene_manager/_' ~ pane ~ '.html.twig') }}
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    {{ include('parts/flash-messages.html.twig', with_context = false) }}
+    {% for type in flash_types()|keys %}
+        <template data-flash-template="{{ type }}">{{ include('parts/flash.html.twig', {type, message: ''}, with_context = false) }}</template>
+    {% endfor %}
+
+    <template data-modal-loading>
+        <p class="scene-manager-loading" role="status">
+            <span class="ink-spinner once dark" aria-hidden="true"></span>
+            Chargement…
+        </p>
+    </template>
+    <template data-stage-delete-template>
+        <button type="button" class="btn-medium btn-quaternary-style scene-manager-form-delete" data-stage-delete><i class="fa-solid fa-trash" aria-hidden="true"></i>&nbsp;&nbsp;Supprimer</button>
+    </template>
+
+    <div class="modal fade" id="scene-manager-modal" tabindex="-1" aria-labelledby="scene-manager-modal-title" aria-hidden="true" data-backdrop="static" data-modal>
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content bg-paper">
+                <div class="modal-header">
+                    <h2 class="modal-title heading-present compact" id="scene-manager-modal-title" data-modal-title></h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" data-modal-body></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ include('play/_scripts.html.twig', with_context = false) }}
+    <script src="{{ asset('scripts/check-list.js') }}"></script>
+    <script src="{{ asset('scripts/quick-stats.js') }}"></script>
+    <script src="{{ asset('scripts/scene-manager.js') }}"></script>
+{% endblock %}

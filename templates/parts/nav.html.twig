@@ -16,6 +16,10 @@
   </div>
 {% endif %}
 
+{% if not compact %}
+  {{ include('parts/live-battle-bar.html.twig') }}
+{% endif %}
+
 {% set nav_sections = [
   { label: 'Accueil',     route: 'news',       active_routes: ['news'] },
   { label: 'Aventure',    route: 'story',      active_routes: ['story', 'story_season', 'story_episode'] },
@@ -69,6 +73,12 @@
       </ul>
 
       <div class="nav-tools">
+        {% if play_live() %}
+          <div class="nav-live">
+            {{ include('parts/badge-live.html.twig', {href: path('play')}, with_context = false) }}
+          </div>
+        {% endif %}
+
         {% if with_search %}
           <button
             class="search-toggle" type="button"

@@ -1,0 +1,21 @@
+{% form_theme form 'form/check-list.html.twig' %}
+<div class="col-12">
+  {{ form_start(form) }}
+    <div class="row form-wrapper">
+      <div class="col-6">{{ form_row(form.title) }}</div>
+      <div class="col-6">{{ form_row(form.location) }}</div>
+
+      <div class="col-8 mt-3 mb-5">
+        {{ include('parts/image-field.html.twig', {
+            field: form.image, input_id: 'admin_stage_image', prefix: 'image', current: stage.image|default(null),
+            fallback: NA_169, label: 'Image (1920×1080 16:9 recommandé)', width: 1920, height: 1080 }) }}
+      </div>
+      <div class="col-4 mt-3 mb-5">{{ form_row(form.characters) }}</div>
+
+      <div class="col-6">{{ form_row(form.timeOfDay) }}</div>
+      <div class="col-6">{{ form_row(form.weather) }}</div>
+
+      {{ include('/btns/btn-form.html.twig') }}
+    </div>
+  {{ form_end(form) }}
+</div>

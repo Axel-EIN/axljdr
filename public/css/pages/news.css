@@ -201,25 +201,41 @@
   }
 }
 
-.participations-card {
-  --faction-tint:
-    color-mix(in srgb, var(--faction-color, transparent) 60%, transparent);
-  --illustration-offset: -2.5rem;
+.featured-chapter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--chapter-color);
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+  color: inherit;
 
-  background-image:
-    url('../../assets/ui/paper-aged.jpg'),
-    linear-gradient(to bottom, rgb(0 0 0 / 0.65) 0, transparent 7rem),
-    linear-gradient(
-      to bottom,
-      rgb(255 255 255 / 0) 0%,
-      var(--color-white) 60%),
-    linear-gradient(var(--faction-tint), var(--faction-tint)),
-    var(--character-image);
-  background-position: top left, top right, top right, top right, right 0 top var(--illustration-offset);
-  background-size: auto, cover, cover, cover, cover;
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  background-blend-mode: multiply, normal, normal, normal, normal;
-  background-color: var(--faction-tint);
+  &:hover {
+    background-color: var(--color-black25);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  > i { color: var(--chapter-color); }
+
+  .featured-chapter-text {
+    display: flex;
+    flex-direction: column;
+    line-height: var(--leading-1);
+  }
+
+  .featured-chapter-label {
+    color: var(--color-graymist);
+    font-size: var(--fontsize-small);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .featured-chapter-title { font-weight: 700; }
+}
+
+.participations-card {
   border: 0;
   gap: 0.25rem;
 
@@ -238,95 +254,14 @@
       1px -1px 0 var(--outline),
       -1px 1px 0 var(--outline),
       0 0 8px var(--color-white);
+
+    .character-status + & { margin-top: 1rem; }
   }
 
   > .participations-map {
     margin-top: 1rem;
 
     & + .news-subtitle { margin-top: 1rem; }
-  }
-
-  .character-status {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-
-    & + .news-subtitle { margin-top: 1rem; }
-
-    .status-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-
-      .status-name {
-        margin: 0;
-        font-size: var(--fontsize-bigger);
-      }
-    }
-
-    .status-hp-bar {
-      display: flex;
-      gap: 3px;
-
-      > span {
-        flex: 1;
-        height: 0.75rem;
-        border-radius: 2px;
-        background-color: var(--color-blacktar);
-        box-shadow: inset 0 0 0 1px var(--color-black50);
-
-        &.filled { background: linear-gradient(to bottom, var(--flash-green), var(--flash-green-darker)); }
-      }
-    }
-
-    .status-body {
-      --illustration-space: 5rem;
-
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      min-height: var(--illustration-space);
-    }
-
-    .status-hp-values {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      line-height: var(--leading-1);
-      font-size: var(--fontsize-bigger);
-      .status-label {
-        font-size: var(--fontsize-large);
-      }
-    }
-
-    .status-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: var(--spacer-semi);
-
-      .status-link {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        color: var(--color-blacktar);
-
-        > i {
-          display: inline-flex;
-          justify-content: center;
-          align-items: center;
-          width: 2.25rem;
-          height: 2.25rem;
-          border-radius: 50%;
-          background-color: var(--color-white50);
-          -webkit-backdrop-filter: blur(4px);
-          backdrop-filter: blur(4px);
-          font-size: var(--fontsize-base);
-        }
-      }
-    }
   }
 }
 
@@ -339,21 +274,21 @@
     color: var(--color-white);
   }
 
+  .news-aside > & {
+    @media (min-width: 992px) {
+      flex: 1 1 0;
+      height: 0;
+      min-height: 24rem;
+    }
+  }
+
   .ranking-list {
     --rows: 22;
 
     max-height: calc(var(--rows) * 4.75rem);
     overflow-y: auto;
-  }
 
-  @media (min-width: 992px) {
-    .news-aside > & {
-      flex: 1 1 0;
-      height: 0;
-      min-height: 24rem;
-    }
-
-    .ranking-list {
+    @media (min-width: 992px) {
       flex: 1 1 0;
       min-height: 0;
       max-height: none;
@@ -364,8 +299,8 @@
 .discoveries-card {
   > .news-qualifier { margin-top: 0.75rem; }
 
-  @media (min-width: 992px) {
-    .news-aside > & { flex: 1 0 auto; }
+  .news-aside > & {
+    @media (min-width: 992px) { flex: 1 0 auto; }
   }
 }
 

@@ -9,6 +9,7 @@ use App\Entity\Monnaie;
 use App\Entity\Ring;
 use App\Entity\Sort;
 use App\Entity\Status;
+use App\Repository\PlayStateRepository;
 use App\Service\BannerQuotes;
 use App\Service\CurrentPlayer;
 use App\Service\ElementUrl;
@@ -38,8 +39,9 @@ class AppExtension extends AbstractExtension
     private $partLinker;
     private $bannerQuotes;
     private $exploration;
+    private $playStateRepository;
 
-    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, BannerQuotes $bannerQuotes, Exploration $exploration)
+    public function __construct(Visibility $visibility, ElementUrl $elementUrl, ImageTone $imageTone, TableFilter $tableFilter, CurrentPlayer $currentPlayer, ImageNormalizer $imageNormalizer, Packages $packages, RichText $richText, PartLinker $partLinker, BannerQuotes $bannerQuotes, Exploration $exploration, PlayStateRepository $playStateRepository)
     {
         $this->visibility = $visibility;
         $this->elementUrl = $elementUrl;
@@ -52,9 +54,10 @@ class AppExtension extends AbstractExtension
         $this->partLinker = $partLinker;
         $this->bannerQuotes = $bannerQuotes;
         $this->exploration = $exploration;
+        $this->playStateRepository = $playStateRepository;
     }
 
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('relief', [$this, 'titleRelief']),
@@ -62,11 +65,10 @@ class AppExtension extends AbstractExtension
             new TwigFilter('list_items', [$this, 'linesToList']),
             new TwigFilter('pricer', [$this, 'formatPrice']),
             new TwigFilter('expected_roll', [$this, 'expectedRoll']),
-            new TwigFilter('sortByField', [$this, 'sortByField']),
         ];
     }
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction('roll_map', [$this, 'getRollMap']),
@@ -107,6 +109,7 @@ class AppExtension extends AbstractExtension
             new TwigFunction('table_value', [$this->tableFilter, 'valueOf']),
             new TwigFunction('navigating_character', [$this->currentPlayer, 'navigatingCharacter']),
             new TwigFunction('is_gm', [$this->currentPlayer, 'seesAll']),
+            new TwigFunction('play_live', [$this->playStateRepository, 'isLive']),
         ];
     }
 
@@ -162,7 +165,7 @@ class AppExtension extends AbstractExtension
         return Ring::TRAIT_LABELS[$trait] ?? $trait;
     }
 
-    public function getRollMap()
+    public function getRollMap(): array
     {
         return [
             1  => [1 => 6.10],
@@ -188,8 +191,12 @@ class AppExtension extends AbstractExtension
             || ($this->visibility->isReadable($episode) && !$episode->getScenes()->isEmpty());
     }
 
-    public function titleRelief($title)
+    public function titleRelief(?string $title): ?string
     {
+        if ($title === null) {
+            return null;
+        }
+
         $title = preg_replace(
             '/(?<!\p{L})(' . implode('|', self::SMALL_WORDS) . ')\s+/ui',
             '<span class="small-word">$1</span>&nbsp;',
@@ -203,22 +210,13 @@ class AppExtension extends AbstractExtension
         return $title;
     }
 
-    public function linesToList($text)
+    public function linesToList(?string $text): string
     {
-        $lines = explode("\n", $text);
-
-        $listedText = "";
-        foreach($lines as $line)
-        {
-          $listedText .= "<li>" . $line . "</li>";
-        }
-
-        return $listedText;
+        return implode('', array_map(fn (string $line) => '<li>' . $line . '</li>', explode("\n", (string) $text)));
     }
 
-    public function formatPrice($price)
+    public function formatPrice(?int $price): string
     {
-
         $remainder = $price;
         $html = '';
 
@@ -242,7 +240,7 @@ class AppExtension extends AbstractExtension
         return $html;
     }
 
-    public function expectedRoll($rollOrDamage, $traitOrBonusDice = 0)
+    public function expectedRoll($rollOrDamage, $traitOrBonusDice = 0): float
     {
       $rollParts = explode('g', (string) $rollOrDamage);
 
@@ -274,37 +272,5 @@ class AppExtension extends AbstractExtension
 
       $map = $this->getRollMap();
       return ($map[$rolledDice][$keptDice] ?? 0) + $bonus;
-    }
-
-    public function sortByField($content, $sort_by, $direction = 'asc'){
-        if (is_a($content, 'Doctrine\ORM\PersistentCollection')) {
-            $content = $content->toArray();
-        }
-        if (!is_array($content)) {
-            throw new \InvalidArgumentException('Variable passed to the sortByField filter is not an array');
-        } elseif (count($content) < 1) { return $content; } else { @usort($content, function ($a, $b) use ($sort_by, $direction) { $flip = ($direction === 'desc') ? -1 : 1; if (is_array($a)) $a_sort_value = $a[$sort_by]; else if (method_exists($a, 'get' . ucfirst($sort_by))) $a_sort_value = $a->{'get' . ucfirst($sort_by)}();
-                else
-                    $a_sort_value = $a->$sort_by;
-                if (is_array($b))
-                    $b_sort_value = $b[$sort_by];
-                else if (method_exists($b, 'get' . ucfirst($sort_by)))
-                    $b_sort_value = $b->{'get' . ucfirst($sort_by)}();
-                else
-                    $b_sort_value = $b->$sort_by;
-                if ($a_sort_value == $b_sort_value) {
-                    return 0;
-                } else if ($a_sort_value > $b_sort_value) {
-                    return (1 * $flip);
-                } else {
-                    return (-1 * $flip);
-                }
-            });
-        }
-        return $content;
-    }
-
-    public function getName()
-    {
-        return 'sortbyfield_extension';
     }
 }

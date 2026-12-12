@@ -1,0 +1,25 @@
+<div class="dropdown-menu dropdown-dark scene-player-menu" data-action-group>
+  {% if location %}
+    <h3 class="dropdown-header">{{ location.nom }}</h3>
+    <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_explore') }}" data-fields="{{ {location: location.id}|json_encode }}">
+      <i class="fa-solid fa-compass fa-fw" aria-hidden="true"></i>&nbsp;&nbsp;Explorer
+    </button>
+    {% if markers is not empty %}
+      <div class="dropdown-divider"></div>
+      <h3 class="dropdown-header">Sous-lieux</h3>
+      {% for marker in markers %}
+        <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_explore') }}" data-fields="{{ {location: location.id, level: constant('App\\Entity\\PlayState::MARKER'), marker: marker.id}|json_encode }}">
+          <i class="fa-solid fa-location-dot fa-fw" aria-hidden="true"></i>&nbsp;&nbsp;{{ marker.title }}
+        </button>
+      {% endfor %}
+    {% endif %}
+    <div class="dropdown-divider"></div>
+  {% endif %}
+  <h3 class="dropdown-header">{{ location ? 'Changer de lieu' : 'Choisir un lieu' }}</h3>
+  {% if location %}
+    <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_location') }}" data-fields="{{ {location: ''}|json_encode }}">Aucun lieu</button>
+  {% endif %}
+  {% for place in places|filter(place => place is not same as(location)) %}
+    <button type="button" class="dropdown-item" data-action="{{ path('scene_manager_location') }}" data-fields="{{ {location: place.id}|json_encode }}">{{ place.nom }}</button>
+  {% endfor %}
+</div>

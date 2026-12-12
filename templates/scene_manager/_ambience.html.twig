@@ -1,0 +1,16 @@
+{% set groups = [
+  {id: 'time', title: 'Moment de la journée', field: 'time_of_day', current: state.timeOfDay, choices: constant('App\\Entity\\Ambience::TIME_CHOICES')},
+  {id: 'weather', title: 'Météo', field: 'weather', current: state.weather, choices: constant('App\\Entity\\Ambience::WEATHER_CHOICES')},
+] %}
+<section class="scene-manager-panel" aria-labelledby="scene-manager-ambience-title" data-part="ambience" data-action-group>
+  <h2 id="scene-manager-ambience-title" class="scene-manager-panel-title">Ambiance</h2>
+
+  {% for group in groups %}
+    <h3 id="scene-manager-{{ group.id }}-title" class="scene-manager-subtitle">{{ group.title }}</h3>
+    <div class="scene-manager-choices" role="group" aria-labelledby="scene-manager-{{ group.id }}-title">
+      {% for key, label in group.choices %}
+        <button type="button" class="scene-manager-choice" aria-pressed="{{ (group.current ?? '') == key ? 'true' : 'false' }}" data-action="{{ path('scene_manager_ambience') }}" data-fields="{{ {field: group.field, value: key}|json_encode }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>

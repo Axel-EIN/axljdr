@@ -1,6 +1,13 @@
+{% form_theme form 'form/check-list.html.twig' %}
 <div class="col-12">
     {{ form_start(form) }}
         <div class="row form-wrapper">
+            {% if form.vars.submitted and not form.vars.valid %}
+                <div class="col-12 alert alert-danger" role="alert">
+                    La fiche n'a pas été enregistrée : corrigez les champs signalés en rouge.
+                    {{ form_errors(form) }}
+                </div>
+            {% endif %}
             <div class="col-6">{{ form_row(form.personnage) }}</div>
             <div class="col-6">{{ form_row(form.creationExp) }}</div>
             <div class="col-4">{{ form_row(form.armure) }}</div>
@@ -26,6 +33,9 @@
 
             <div class="col-2">{{ form_row(form.reductionModifier) }}</div>
             <div class="col-2">{{ form_row(form.ndModifier) }}</div>
+            <div class="col-2">{{ form_row(form.initiativeModifier) }}</div>
+            <div class="col-3">{{ form_row(form.attaqueModifier) }}</div>
+            <div class="col-3">{{ form_row(form.dmgModifier) }}</div>
             <div class="col-2">{{ form_row(form.honneur) }}</div>
             <div class="col-2">{{ form_row(form.gloire) }}</div>
             <div class="col-2">{{ form_row(form.infamie) }}</div>
@@ -67,6 +77,12 @@
                 <h3>Magie</h3>
                 <hr>
                 {{ form_row(form.knownSpells) }}
+            </div>
+
+            <div class="col-12 mt-4">
+                <h3>Inventaire</h3>
+                <hr>
+                {{ form_row(form.inventoryItems) }}
             </div>
 
             {{ include('/btns/btn-form.html.twig') }}

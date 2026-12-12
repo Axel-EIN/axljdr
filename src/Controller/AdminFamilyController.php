@@ -42,7 +42,7 @@ class AdminFamilyController extends AbstractController
             'table_filters' => self::TABLE_FILTERS,
             'table_cols' => [
                 'mon:Mon:symbol:NA_MON',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'clan.nom:Clan',
                 'chef.prenom:Chef',
                 'bonusStatNom:Trait Bonus',

@@ -36,7 +36,7 @@ class AdminLibraryController extends AbstractController
             'article' => 'une',
             'table_cols' => [
                 'image:Image:image:NA_LIBRARY',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'entity:Entité',
                 'base:Base',
                 'pdf:PDF:bool',

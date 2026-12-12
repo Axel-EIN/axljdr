@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ battle.title }} {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('build/battle/battle.css', 'battle') }}" />
+{% endblock %}
+
+{% block nav %}
+    {{ include('parts/nav.html.twig', {compact: true}) }}
+{% endblock %}
+
+{% block body %}
+    <main id="battle-root"
+          data-state="{{ state|json_encode }}"
+          data-url="{{ path('battle', {id: battle.id}) }}"
+          data-dead-mark="{{ asset('assets/ui/mort.png') }}"
+          data-csrf="{{ csrf_token(constant('App\\Controller\\BattleController::CSRF_TOKEN')) }}">
+    </main>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('build/battle/battle.js', 'battle') }}"></script>
+{% endblock %}

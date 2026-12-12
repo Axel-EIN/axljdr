@@ -300,6 +300,8 @@
       object-fit: cover;
 
       &.portrait { object-position: center 20%; }
+
+      @media (max-width: 767.98px) { aspect-ratio: 3 / 1; }
     }
 
     .map-panel-body {
@@ -315,6 +317,19 @@
       gap: 0.5rem;
 
       > * { justify-content: center; }
+
+      @media (max-width: 767.98px) {
+        position: sticky;
+        z-index: 1;
+        bottom: 0;
+        flex-direction: row;
+        margin: 0 -1rem -1rem;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid rgb(from var(--color-earthlight) r g b / 40%);
+        background-color: var(--color-blackonyx);
+
+        > * { flex: 1; }
+      }
     }
 
     .map-panel-title {
@@ -573,6 +588,8 @@
     transform: translate(-50%, calc(-50% - var(--current-size) / 2 - 32px));
     filter: drop-shadow(0 4px 10px var(--color-black50));
     white-space: nowrap;
+    opacity: var(--ui-opacity, 1);
+    visibility: var(--ui-visibility, inherit);
   }
 
   .other-location-marker {
@@ -824,6 +841,15 @@
     transition: max-height var(--motion-hover), margin-top var(--motion-hover), opacity var(--motion-hover);
   }
 
+  .scene-player:not(.preview) & {
+    .map-label-name { font-size: clamp(var(--fontsize-base), min(2.8vh, 1.6vw), var(--fontsize-large)); }
+
+    .map-label-details {
+      max-height: 1.5em;
+      font-size: clamp(var(--fontsize-mini), min(2vh, 1.2vw), var(--fontsize-regular));
+    }
+  }
+
   &.compact {
     .other-location-marker:not([href]:hover, .target) & {
       gap: 0.35rem;
@@ -866,6 +892,12 @@
     }
 
     .labels-hidden & { opacity: 0; }
+
+    .scene-player:not(.preview) & {
+      max-width: 16rem;
+
+      .map-label-name { font-size: clamp(var(--fontsize-small), min(2.4vh, 1.4vw), var(--fontsize-medium)); }
+    }
   }
 
   &.current {

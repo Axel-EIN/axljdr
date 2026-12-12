@@ -1,0 +1,10 @@
+{% form_theme form 'form/check-list.html.twig' %}
+<div class="{{ col }}">{{ form_row(form.title) }}</div>
+<div class="{{ col }}">{{ form_row(form.scene) }}</div>
+<div class="{{ col }}">{{ form_row(form.playMode) }}</div>
+<div class="{{ col }}">{{ form_row(form.mode) }}</div>
+
+<div class="{{ col }}">{{ form_row(form.sideA) }}</div>
+<div class="{{ col }}">{{ form_row(form.sideB) }}</div>
+
+{{ include('admin_battle/_quick_stats.html.twig', {battle, table_class: table_class|default(null)}, with_context = false) }}

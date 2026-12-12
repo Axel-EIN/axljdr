@@ -70,7 +70,7 @@ class AdminCharacterType extends AbstractType
                 'empty_data' => null,
             ])
             ->add('gmNotes', TextareaType::class, [
-                'label' => 'Notes du Maître de Jeu',
+                'label' => 'Notes du MJ',
                 'required' => false,
                 'empty_data' => null,
             ])

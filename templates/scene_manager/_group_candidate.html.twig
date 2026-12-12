@@ -1,0 +1,7 @@
+<li data-candidate="{{ character.nomComplet }}">
+  <button type="button" class="scene-manager-pick-item" data-action="{{ path('scene_manager_group_add', {id: character.id}) }}">
+    <img class="scene-manager-portrait" src="{{ asset(image_small(character.icone|default(NA_PERSO_PORTRAIT))) }}" alt="" loading="lazy" />
+    <span class="scene-manager-name">{{ character.nomComplet }}</span>
+    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+  </button>
+</li>

@@ -1,0 +1,32 @@
+<header class="scene-manager-bar" data-part="bar">
+  <h1 class="scene-manager-title"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i> Gestionnaire de scènes</h1>
+
+  <div class="scene-manager-status">
+    {% if state.live %}
+      {{ include('parts/badge-live.html.twig', with_context = false) }}
+      {% if state.paused %}
+        <span class="scene-manager-state paused"><i class="fa-solid fa-pause" aria-hidden="true"></i> En pause</span>
+      {% endif %}
+    {% else %}
+      <span class="scene-manager-state">Aucune partie en cours</span>
+    {% endif %}
+  </div>
+
+  <div class="scene-manager-actions">
+    {% if state.mode == 'stage' %}
+      <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_battle_quick') }}" data-fields="{{ {in_scene: '1'}|json_encode }}" data-confirm="Lancer le combat de la scène, dans son lieu et son moment ? Camp A à gauche, camp B à droite."{% if not sides_ready %} disabled title="Placez au moins un participant de chaque côté de la scène."{% endif %}><i class="fa-solid fa-khanda" aria-hidden="true"></i>&nbsp;&nbsp;Lancer un combat</button>
+    {% endif %}
+    {% if state.live %}
+      {% if state.paused %}
+        <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_resume') }}"><i class="fa-solid fa-play" aria-hidden="true"></i>&nbsp;&nbsp;Reprendre la partie</button>
+      {% else %}
+        <button type="button" class="btn-medium btn-primary-style gm" data-action="{{ path('scene_manager_pause') }}"><i class="fa-solid fa-pause" aria-hidden="true"></i>&nbsp;&nbsp;Pause de la partie</button>
+      {% endif %}
+      <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_end') }}" data-confirm="Terminer la partie ? Les écrans reviennent à l'écran d'attente ; l'ambiance et les participants sont effacés."><i class="fa-solid fa-stop" aria-hidden="true"></i>&nbsp;&nbsp;Fin de partie</button>
+    {% endif %}
+    <button type="button" class="btn-medium btn-quaternary-style light" data-screens-toggle><i class="fa-solid fa-table-columns" aria-hidden="true" data-screens-icon></i>&nbsp;&nbsp;<span data-screens-label>Deux écrans</span></button>
+    <button type="button" class="btn-medium btn-quaternary-style light" data-action="{{ path('scene_manager_refresh') }}"><i class="fa-solid fa-rotate" aria-hidden="true"></i>&nbsp;&nbsp;Rafraîchir les écrans</button>
+    <a class="btn-medium btn-quaternary-style light" href="{{ path('play') }}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>&nbsp;&nbsp;Ouvrir l'écran des joueurs</a>
+    <a class="btn-medium btn-quaternary-style light" href="{{ path('admin_stage') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>&nbsp;&nbsp;Quitter</a>
+  </div>
+</header>

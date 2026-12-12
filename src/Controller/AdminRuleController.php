@@ -36,7 +36,7 @@ class AdminRuleController extends AbstractController
             'article' => 'une',
             'table_cols' => [
                 'image:Image:image:NA_RULE',
-                'nom:Nom::bold',
+                'nom:Nom:bold',
                 'base:base:bool',
                 'numero:Ordre:number',
                 'pdf:PDF:bool',

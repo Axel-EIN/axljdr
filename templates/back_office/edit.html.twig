@@ -1,7 +1,9 @@
 {% extends 'back_office/index.html.twig' %}
-{% block title %}Modifier {{article}} {{label}} | {{ parent() }}{% endblock %}
-{% block h1 %}Modifier {{article}} {{label}}{% endblock %}
+{% block title %}{{ block('h1') }} | {{ parent() }}{% endblock %}
+{% block h1 %}
+    {%- set edited_name = element_name(_context[entity]|default(null)) -%}
+    {{- edited_name ? 'Modifier ' ~ label_definite(label, article) ~ ' « ' ~ edited_name ~ ' »' : 'Modifier ' ~ article ~ ' ' ~ label -}}
+{% endblock %}
 {% block child %}
-    {{ include('back_office/text-syntax-help.html.twig') }}
-    {{ include('admin_' ~ entity ~ '/_form.html.twig', {'button_label': 'Modifier', 'button_gm': true}) }}
+    {{ include('back_office/form-page.html.twig', {button_label: 'Enregistrer'}) }}
 {% endblock %}

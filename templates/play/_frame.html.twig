@@ -1,0 +1,20 @@
+<div class="scene-player-frame" data-scene-frame data-version="{{ version }}">
+  {% if paused %}
+    {{ include('play/_pause.html.twig', with_context = false) }}
+  {% elseif mode == 'battle' %}
+    {{ include('play/_battle.html.twig', {battle}, with_context = false) }}
+  {% elseif mode == 'stage' %}
+    {{ include('play/_stage.html.twig', {stage, cast, self: self|default(null)}, with_context = false) }}
+  {% elseif mode == 'exploration' and spot %}
+    <div class="scene-player-exploration">
+      {{ include('parts/exploration.html.twig', {location: spot.location, locations, live: 'public', start: spot.level, start_marker: spot.marker}, with_context = false) }}
+    </div>
+  {% else %}
+    {{ include('play/_idle.html.twig', with_context = false) }}
+  {% endif %}
+
+  {{ include('play/_ambience.html.twig', {time_of_day, weather}, with_context = false) }}
+  {% if not paused and (mode == 'stage' or (mode == 'battle' and battle.battle.inScene)) %}
+    {{ include('play/_badges.html.twig', {time_of_day, weather, location}, with_context = false) }}
+  {% endif %}
+</div>

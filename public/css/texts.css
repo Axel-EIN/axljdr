@@ -161,12 +161,24 @@ mark {
   text-transform: uppercase;
 }
 
-label.required::after {
-  content: " *requis";
-  color: var(--color-primary);
-  font-size: 0.75em;
-  font-weight: normal;
-  margin-left: 0.25rem;
+label.required {
+  &::after {
+    content: " *requis";
+    color: var(--color-primary);
+    font-size: 0.75em;
+    font-weight: normal;
+    margin-left: 0.25rem;
+  }
+
+  &:has(> .invalid-feedback) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+
+    > .invalid-feedback {
+      order: 1;
+    }
+  }
 }
 
 .font-regular {
